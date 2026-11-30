@@ -563,7 +563,11 @@ h1, h2, h3, p { margin-top: 0; }
 .quiz-question label { display: flex; gap: 8px; margin: 8px 0; color: #d4d2ca; font-size: 12px; cursor: pointer; }
 .quiz-question.is-correct { border-color: var(--green); }
 .quiz-question.is-wrong { border-color: #d9674f; }
-.quiz-explain { margin-top: 10px !important; color: var(--muted) !important; font-size: 12px !important; }
+.quiz-explain, .quiz-review-item { margin-top: 10px; padding: 12px; border-left: 3px solid var(--safety); background: var(--panel-soft); color: var(--paper); font-size: 13px; line-height: 1.5; }
+.quiz-explain p, .quiz-review-item p { margin: 4px 0; }
+.quiz-missed { margin: 20px 0; }
+.quiz-review-item { margin: 12px 0; }
+.quiz-review-item h4 { margin: 0 0 8px; }
 .quiz-submit { padding: 11px 20px; border: 0; background: var(--safety); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 .quiz-score { margin-top: 14px; padding: 14px; border: 1px solid var(--safety); color: var(--paper); font-size: 15px; font-weight: 700; }
 .forum-form { display: grid; gap: 12px; max-width: 560px; }
