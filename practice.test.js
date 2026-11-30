@@ -154,3 +154,32 @@ test("every incorrect plumbing choice has its own explanation in each year and t
     }
   }
 });
+
+test("spaced review schedules misses now, spaces correct answers out, and resets on a new miss", () => {
+  const { context } = setup();
+  const items = context.testTrade.practiceBank[1];
+  const day = 86400000;
+  const summary = (now) => vm.runInContext(`reviewSummary(${now})`, context);
+  context.items = items;
+  assert.equal(summary(0).tracked, 0);
+  vm.runInContext("recordReview(items, [false, true, null], 0)", context);
+  assert.equal(summary(0).due.length, 1);
+  assert.equal(summary(0).due[0].q, "What is PEX?");
+  assert.equal(summary(day).due.length, 2);
+
+  vm.runInContext("recordReview([items[0]], [true], 1000)", context);
+  assert.equal(summary(1000).due.length, 0);
+  assert.equal(summary(1000 + 2 * day).due.length, 1);
+  for (let i = 0; i < 5; i += 1) vm.runInContext("recordReview([items[0]], [true], 0)", context);
+  assert.equal(summary(0).learned, 1);
+  vm.runInContext("recordReview([items[0]], [false], 5)", context);
+  assert.equal(summary(5).learned, 0);
+  assert.equal(summary(5).due.length, 1);
+});
+
+test("the practice page offers a review only when questions are due", () => {
+  const { context } = setup();
+  assert.doesNotMatch(vm.runInContext("renderReviewCard()", context), /data-quiz="review"/);
+  vm.runInContext("recordReview(P.practiceBank[1], [false, false], Date.now())", context);
+  assert.match(vm.runInContext("renderReviewCard()", context), /data-quiz="review"/);
+});
