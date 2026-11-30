@@ -13,7 +13,7 @@ Apprenticeship requirements, training length, funding, and certification can var
 
 Forum discussions and buy/sell listings appear only in the trade where they were posted. They are public and can be read without an account.
 
-Each trade guide has a matching game using that trade's glossary. Completed rounds advance automatically. It is an informal study aid, not official exam or safety guidance.
+Each trade guide has a matching game using that trade's glossary. Completed rounds advance automatically, with points, streaks and levels during each play session. It is an informal study aid, not official exam or safety guidance.
 
 ## Updating the site
 
