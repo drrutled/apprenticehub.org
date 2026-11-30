@@ -8,7 +8,7 @@ function openSite(storage, hash = "#home-view", catalog = []) {
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       hidden: false, value: id === "province-select" ? "Ontario" : "", textContent: "",
-      offsetHeight: 76, handlers: {}, addEventListener(event, handler) { this.handlers[event] = handler; }, setAttribute() {}, focus() {}
+      offsetHeight: 76, handlers: {}, addEventListener(event, handler) { this.handlers[event] = handler; }, setAttribute() {}, querySelectorAll() { return []; }, focus() {}
     });
     return elements.get(id);
   }
@@ -50,6 +50,51 @@ test("directory shows batches and search still finds trades beyond the first bat
   search.value = "";
   search.handlers.input();
   assert.equal((grid.innerHTML.match(/class="trade-card"/g) || []).length, 6);
+});
+
+test("popular trades appear first only in the unfiltered directory without duplication", () => {
+  const catalog = [
+    ["automotive-service-technician", "Automotive Service Technician"],
+    ["carpenter", "Carpenter"],
+    ["heavy-duty-technician", "Heavy Duty Equipment Technician"],
+    ["drywall-finisher-plasterer", "Drywall Finisher and Plasterer"],
+    ["welder", "Welder"],
+    ["baker", "Baker"]
+  ].map(([id, name]) => ({ id, name, title: name, category: "Trade", summary: "Trade", icon: "", insight: {} }));
+  const site = openSite({ getItem: () => null }, "#home-view", catalog);
+  const grid = site.element("trade-grid");
+  const ids = () => [...grid.innerHTML.matchAll(/href="#trade\/([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(ids(), ["electrician", "plumbing", "automotive-service-technician", "carpenter", "heavy-duty-technician", "drywall-finisher-plasterer"]);
+  assert.equal(site.element("popular-trade-note").hidden, false);
+  site.element("show-more-trades").handlers.click();
+  assert.equal(new Set(ids()).size, ids().length);
+  assert.ok(ids().includes("baker"));
+  const search = site.element("trade-search");
+  search.value = "welder";
+  search.handlers.input();
+  assert.deepEqual(ids(), ["welder"]);
+  assert.equal(site.element("popular-trade-note").hidden, true);
+  search.value = "";
+  search.handlers.input();
+  site.element("trade-groups").handlers.click({ target: { closest: () => ({ dataset: { group: "construction" } }) } });
+  assert.deepEqual(ids(), ["carpenter", "electrician", "drywall-finisher-plasterer", "plumbing"]);
+  assert.equal(site.element("popular-trade-note").hidden, true);
+});
+
+test("featured guides exist in the actual trade catalog", () => {
+  const context = vm.createContext({});
+  for (const file of ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"]) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  }
+  const html = fs.readFileSync(`${__dirname}/index.html`, "utf8");
+  for (const [, file] of html.matchAll(/src="\/(trades\/[^"]+\.js)"/g)) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  }
+  const catalog = vm.runInContext("tradeCatalog", context);
+  const site = openSite({ getItem: () => null }, "#home-view", catalog);
+  const ids = [...site.element("trade-grid").innerHTML.matchAll(/href="#trade\/([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(ids, ["electrician", "plumbing", "automotive-service-technician", "carpenter", "heavy-duty-technician", "drywall-finisher-plasterer"]);
+  assert.equal(vm.runInContext("Object.keys(tradePacks).length", context), 54);
 });
 
 test("last viewed trade is remembered across visits and replaced by another trade", () => {
