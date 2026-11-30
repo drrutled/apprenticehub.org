@@ -44,3 +44,7 @@ GitHub Pages publishes the `main` branch from the repository root. The custom do
 3. Put the project URL and anon key in `forum-config.js` (the anon key is public by design; row level security protects data).
 4. Enable email sign-in in Authentication settings, and set `https://apprenticehub.org/` as the site URL. Password reset emails return users to this URL.
 5. After signing up on the site, add your user id to the `admins` table to moderate (see the end of the schema file).
+
+## Trade identity, trust and comparison
+
+Each trade guide uses an accent colour for its trade type, shows an at-a-glance summary, and ends with a study-aid notice, official-source links and a "Report it" correction email link. The home page shortcut returns to the last guide section viewed on this browser. `#compare` shows two trades side by side, and the roadmap section has a print-friendly study plan.
