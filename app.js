@@ -24,7 +24,7 @@ const trades = [
     category: "Fabrication · HVAC · Construction",
     summary: "Shape, assemble, and install metal products and systems - from ventilation ductwork to roofing and architectural cladding.",
     work: "Sheet metal workers measure, lay out, cut, form, join, and install sheet metal. Work can happen in a fabrication shop or on a job site, including heating, ventilation, and air-conditioning systems, roofing, cladding, and custom metalwork.",
-    duration: "Usually 3–5 years",
+    duration: "About 4–5 years, depending on province (Ontario: 9,000 hours, about 5 years)",
     durationUrl: "https://www.jobbank.gc.ca/marketreport/requirements/4756/ca",
     profileUrl: "https://red-seal.ca/_conf/assets/custom/docms/sheetmetalwork/tp.pdf",
     union: "SMART Canada",
@@ -303,6 +303,22 @@ function reportErrorLink(trade, section) {
   return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 }
 
+function renderProvincePanel(province, trade) {
+  const rules = provincialRules[province];
+  if (!rules) return "";
+  const comp = rules.comp ? `<li><strong>Workers' compensation:</strong> ${linkOrText(escapeHtml(rules.comp[0]), rules.comp[1])}</li>` : "";
+  const notes = rules.notes.map((note) => `<li>${note}</li>`).join("");
+  return `<section class="province-panel" aria-label="${escapeHtml(province)} apprenticeship details">
+    <h2>In ${escapeHtml(province)}</h2>
+    <ul>
+      <li><strong>Apprenticeship authority:</strong> ${linkOrText(escapeHtml(rules.authority), rules.url || nationalResources.provinces)}</li>
+      <li><strong>Workplace safety:</strong> ${linkOrText(escapeHtml(rules.safety), rules.safetyUrl)}</li>
+      ${comp}${notes}
+    </ul>
+    <p class="fine-print">Hours, number of levels, and whether this trade is compulsory differ by province. Ask the authority for ${escapeHtml(trade.name)} in ${escapeHtml(province)} before you plan.</p>
+  </section>`;
+}
+
 function renderTrustNote(trade, section) {
   return `<aside class="trust-note" aria-label="About this guide's information">
     <strong>Study aid, not official advice.</strong>
@@ -389,6 +405,7 @@ function renderDetail(trade, section = "overview") {
     <div class="detail-region"><label class="detail-province">Your province or territory
       <select id="detail-province-select">${Array.from(provinceSelect.options, (option) => `<option value="${escapeHtml(option.value)}"${option.value === province ? " selected" : ""}>${escapeHtml(option.textContent)}</option>`).join("")}</select>
       </label><span>Training length, entry requirements, grants, and certification can vary by location.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>
+    ${section === "overview" ? renderProvincePanel(province, trade) : ""}
     ${subNav}
     ${section === "roadmap" ? '<div class="print-bar"><button type="button" id="print-plan">Print my study plan</button><span>Saves paper or PDF from your browser, with your checked-off steps.</span></div>' : ""}
     ${section !== "overview" ? `<div class="section-body">${renderSheetMetalSection(section)}</div>` : `${tiles}${startHere}<div class="facts-grid" aria-label="Apprenticeship overview">

@@ -219,3 +219,13 @@ test("the compare page shows two trades and falls back for unknown trades", () =
   assert.match(root.innerHTML, /Plumbing/);
   assert.match(root.innerHTML, /Typical training length/);
 });
+
+test("guide overview shows the selected province's authority and the sheet metal length mentions Ontario's 5 years", () => {
+  const site = openSite({ getItem: () => null });
+  site.context.escapeHtml = (text) => String(text);
+  const html = site.context.renderProvincePanel("Alberta", { name: "Welder" });
+  assert.match(html, /Alberta/);
+  assert.match(html, /Apprenticeship and Industry Training/);
+  assert.match(html, /Welder in Alberta/);
+  assert.match(vm.runInContext(`trades.find((trade) => trade.id === "sheet-metal").duration`, site.context), /Ontario: 9,000 hours/);
+});

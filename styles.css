@@ -747,3 +747,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   a { color: #000; text-decoration: none; }
   * { color: #000 !important; box-shadow: none !important; }
 }
+
+.province-panel { margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--safety); background: var(--panel); font-size: 13px; line-height: 1.6; }
+.province-panel h2 { margin: 0 0 8px; font-size: 16px; }
+.province-panel ul { margin: 0; padding-left: 18px; color: #d4d2ca; }
+.province-panel a { color: var(--safety); }
