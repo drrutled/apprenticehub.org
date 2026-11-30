@@ -613,6 +613,10 @@ h1, h2, h3, p { margin-top: 0; }
 .learning-feedback p, .learning-result { margin: 16px 0 !important; color: var(--paper) !important; }
 .learning-feedback button { margin-bottom: 12px; }
 .learning-back { display: block; margin-top: 16px; }
+.learning-review { margin: 16px 0; padding: 14px; border: 1px solid var(--line); background: var(--panel-soft); }
+.learning-review summary { color: var(--safety); font-weight: 700; cursor: pointer; }
+.learning-review-item { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.6; }
+.learning-review-item p { margin-top: 5px; }
 
 /* ---------- Polish pass ---------- */
 #detail-title:focus { outline: none; }

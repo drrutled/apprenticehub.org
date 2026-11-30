@@ -15,7 +15,7 @@ Forum discussions and buy/sell listings appear only in the trade where they were
 
 Each trade guide has a matching game using that trade's glossary. Completed rounds advance automatically, with points, streaks and levels during each play session. It is an informal study aid, not official exam or safety guidance.
 
-The learning path uses each trade's existing year-grouped practice questions: beginner (year 1), intermediate (years 2–3), and journeyperson prep (year 4). Learners can choose or replay any stage; getting at least four of five questions right marks it complete. Progress is saved on the current device in browser storage when available. Groupings are approximate, not official exam content or a guarantee of passing.
+The learning path uses each trade's existing year-grouped practice questions: beginner (year 1), intermediate (years 2–3), and journeyperson prep (year 4). Learners can choose or replay any stage; getting at least four of five questions right marks it complete. Questions advance automatically after a reading interval; learners can pause or review answers after each round. Answers include the existing explanation, related glossary entries when terms match, and a link to the trade reference. Progress is saved on the current device in browser storage when available. Groupings are approximate, not official exam content or a guarantee of passing.
 
 ## Updating the site
 
