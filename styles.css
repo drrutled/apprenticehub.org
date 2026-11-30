@@ -592,6 +592,20 @@ h1, h2, h3, p { margin-top: 0; }
 .matching-choice:hover, .matching-choice:focus-visible, .matching-choice[aria-pressed="true"] { border-color: var(--safety); outline: 2px solid var(--safety); outline-offset: -2px; }
 .matching-choice.is-matched { border-color: var(--green); background: rgba(131,180,154,.12); color: #c9e5d6; cursor: default; }
 .matching-status { margin: 16px 0 !important; color: var(--paper) !important; }
+.learning-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.learning-stage { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--line); border-left: 3px solid var(--safety); background: var(--panel-soft); color: var(--paper); font: inherit; text-align: left; cursor: pointer; }
+.learning-stage:hover:not(:disabled), .learning-stage:focus-visible { border-color: var(--safety); outline: 2px solid var(--safety); outline-offset: -2px; }
+.learning-stage span, .learning-stage small { color: #c0c2bd; font-size: 12px; line-height: 1.4; }
+.learning-stage small { color: var(--safety); }
+.learning-stage:disabled { border-left-color: var(--line); opacity: .7; cursor: default; }
+.learning-stage:disabled small { color: var(--muted); }
+.learning-question { margin: 18px 0 12px; font-size: 16px; line-height: 1.5; }
+.learning-question:focus { outline: none; }
+.learning-choices { display: grid; gap: 8px; }
+.matching-choice.is-incorrect { border-color: #d9674f; background: rgba(217,103,79,.12); }
+.learning-feedback p, .learning-result { margin: 16px 0 !important; color: var(--paper) !important; }
+.learning-feedback button { margin-bottom: 12px; }
+.learning-back { display: block; margin-top: 16px; }
 
 /* ---------- Polish pass ---------- */
 #detail-title:focus { outline: none; }
@@ -659,6 +673,7 @@ h1, h2, h3, p { margin-top: 0; }
   .detail-province { flex: auto; width: 100%; }
   .tile-grid, .tool-grid { grid-template-columns: 1fr; }
   .matching-columns { grid-template-columns: 1fr; }
+  .learning-stages { grid-template-columns: 1fr; }
   .ref-table { display: block; overflow-x: auto; }
   .glossary { grid-template-columns: 1fr; gap: 2px; }
   .glossary dd { margin-bottom: 10px; }
