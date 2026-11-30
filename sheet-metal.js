@@ -491,10 +491,12 @@ function renderSheetMetalSection(section) {
 function quizAnswerFeedback(item, pick, glossary) {
   const correct = pick === item.answer;
   const choice = pick === null ? "Not answered" : escapeHtml(item.options[pick]);
+  const reason = !correct && pick !== null && item.wrongExplanations?.[pick];
   const terms = relatedLearningTerms(item, glossary).map(([term, definition]) =>
     `<p><strong>${escapeHtml(term)}:</strong> ${escapeHtml(definition)}</p>`).join("");
   return `<p><strong>${correct ? "Correct" : "Needs review"}</strong></p>
     ${correct ? "" : `<p><strong>Your answer:</strong> ${choice}</p>`}
+    ${reason ? `<p><strong>Why that choice is wrong:</strong> ${escapeHtml(reason)}</p>` : ""}
     <p><strong>Correct answer:</strong> ${escapeHtml(item.options[item.answer])}</p>
     <p><strong>Why this answer fits:</strong> ${escapeHtml(item.explain)}</p>
     ${terms}`;
