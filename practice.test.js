@@ -131,3 +131,26 @@ test("every incorrect electrician year 1 choice has its own explanation", () => 
     }
   }
 });
+
+test("every incorrect plumbing choice has its own explanation in each year and the mock exam", () => {
+  const { context } = setup();
+  vm.runInContext(fs.readFileSync(`${__dirname}/plumbing.js`, "utf8"), context);
+  const bank = vm.runInContext("tradePacks.plumbing.practiceBank", context);
+  for (const year of [1, 2, 3, 4]) {
+    assert.ok(bank[year].length > 0);
+    for (const question of bank[year]) {
+      assert.equal(question.wrongExplanations.length, question.options.length, question.q);
+      for (let i = 0; i < question.options.length; i++) {
+        const feedback = context.quizAnswerFeedback(question, i, []);
+        if (i === question.answer) {
+          assert.equal(question.wrongExplanations[i], null, question.q);
+          assert.doesNotMatch(feedback, /Why that choice is wrong/);
+        } else {
+          assert.ok(question.wrongExplanations[i], question.q);
+          assert.match(feedback, /Why that choice is wrong/);
+          assert.ok(feedback.includes(context.escapeHtml(question.wrongExplanations[i])), question.q);
+        }
+      }
+    }
+  }
+});
