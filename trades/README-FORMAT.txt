@@ -18,6 +18,8 @@ Required keys
   mediaGroups          5 groups: official resources, video searches, and 3 audio levels
   introVideo           optional { id, title }: YouTube video ID and accessible title, shown first in Videos & audio
   practiceBank         { 1: [], 2: [], 3: [], 4: [] } question rows: { q, options[4], answer, explain }
+                       Optional wrongExplanations: array aligned with options, with null for the correct
+                       answer and a plain-language explanation for each incorrect choice.
   roadmapSteps         6 year-by-year steps
   glossary             [[term, definition], ...]
   cards                flashcards

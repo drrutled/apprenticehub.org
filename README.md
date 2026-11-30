@@ -19,7 +19,7 @@ Each trade guide has a matching game using that trade's glossary. Completed roun
 
 The learning path uses each trade's existing year-grouped practice questions: beginner (year 1), intermediate (years 2–3), and journeyperson prep (year 4). Learners can choose or replay any stage; getting at least four of five questions right marks it complete. Learners advance when ready and can review answers after each round. Answers include the existing explanation, related glossary entries when terms match, and a link to the trade reference. Progress is saved on the current device in browser storage when available. Groupings are approximate, not official exam content or a guarantee of passing.
 
-After submitting a year test or mock exam, learners can review missed and unanswered questions with their selection, the correct answer, the existing explanation, and related glossary context when available. Explanations do not necessarily describe why each individual incorrect option is wrong.
+After submitting a year test or mock exam, learners can review missed and unanswered questions with their selection, the correct answer, the existing explanation, and related glossary context when available. Construction Electrician year 1 questions also have explanations for each incorrect choice. Other questions do not yet necessarily explain why each individual incorrect option is wrong.
 
 ## Updating the site
 

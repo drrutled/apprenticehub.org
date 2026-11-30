@@ -34,7 +34,7 @@ function setup() {
     id: "plumbing", name: "Plumbing", store: "test",
     glossary: [["PEX", "Flexible water pipe."]],
     practiceBank: { 1: [
-      { q: "What is PEX?", options: ["A pipe", "A <tool>"], answer: 0, explain: "PEX is a flexible pipe." },
+      { q: "What is PEX?", options: ["A pipe", "A <tool>"], answer: 0, explain: "PEX is a flexible pipe.", wrongExplanations: [null, "PEX is pipe, not a <tool>."] },
       { q: "Which fitting?", options: ["First", "Second"], answer: 1, explain: "Second fits this example." }
     ] }
   };
@@ -76,10 +76,12 @@ test("mock results review wrong and unanswered questions and allow retry", () =>
   area.form.handlers.submit({ preventDefault() {}, target: area.form });
   assert.match(area.result.textContent, /0 of 2 \(0%\)/);
   assert.match(area.fields[0].note.innerHTML, /Your answer:.*A &lt;tool&gt;/);
+  assert.match(area.fields[0].note.innerHTML, /Why that choice is wrong:.*PEX is pipe, not a &lt;tool&gt;/);
   assert.match(area.fields[0].note.innerHTML, /Correct answer:.*A pipe/);
   assert.match(area.fields[0].note.innerHTML, /PEX is a flexible pipe/);
   assert.match(area.fields[0].note.innerHTML, /Flexible water pipe/);
   assert.match(area.fields[1].note.innerHTML, /Not answered/);
+  assert.doesNotMatch(area.fields[1].note.innerHTML, /Why that choice is wrong/);
   assert.match(area.review.innerHTML, /Review your missed questions/);
   assert.match(area.review.innerHTML, /#trade\/plumbing\/reference/);
   assert.equal(saved.get("test-scores"), '{"mock":0}');
@@ -103,6 +105,29 @@ test("year tests review only missed questions and do not duplicate results on re
   assert.match(area.result.textContent, /1 of 2 \(50%\)/);
   assert.match(area.review.innerHTML, /Which fitting/);
   assert.doesNotMatch(area.review.innerHTML, /What is PEX/);
+  assert.doesNotMatch(area.fields[0].note.innerHTML, /Why that choice is wrong/);
+  assert.doesNotMatch(area.fields[1].note.innerHTML, /Why that choice is wrong/);
   area.form.handlers.submit(event);
   assert.equal(area.review.children.length, 1);
+});
+
+test("every incorrect electrician year 1 choice has its own explanation", () => {
+  const { context } = setup();
+  context.plumbingSections = [];
+  vm.runInContext(fs.readFileSync(`${__dirname}/electrician.js`, "utf8"), context);
+  const questions = vm.runInContext("tradePacks.electrician.practiceBank[1]", context);
+  for (const question of questions) {
+    assert.equal(question.wrongExplanations.length, question.options.length, question.q);
+    for (let i = 0; i < question.options.length; i++) {
+      const feedback = context.quizAnswerFeedback(question, i, []);
+      if (i === question.answer) {
+        assert.equal(question.wrongExplanations[i], null, question.q);
+        assert.doesNotMatch(feedback, /Why that choice is wrong/);
+      } else {
+        assert.ok(question.wrongExplanations[i], question.q);
+        assert.match(feedback, /Why that choice is wrong/);
+        assert.ok(feedback.includes(question.wrongExplanations[i].replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;")));
+      }
+    }
+  }
 });
