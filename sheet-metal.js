@@ -236,6 +236,32 @@ function readScores() {
   try { return JSON.parse(localStorage.getItem(`${P.store}-scores`) || "{}"); } catch { return {}; }
 }
 
+// Spaced review: each question sits in a box (1-5); correct answers move it up and push its next review further out.
+const reviewIntervalDays = [0, 1, 3, 7, 14, 30];
+const reviewDay = 86400000;
+
+function readReview() {
+  try { return JSON.parse(localStorage.getItem(`${P.store}-review`) || "{}"); } catch { return {}; }
+}
+
+function recordReview(items, results, now = Date.now()) {
+  const review = readReview();
+  items.forEach((item, i) => {
+    if (results[i] === null) return;
+    const box = results[i] ? Math.min(5, (review[item.q]?.box || 0) + 1) : 1;
+    review[item.q] = { box, due: now + (results[i] ? reviewIntervalDays[box] * reviewDay : 0) };
+  });
+  try { localStorage.setItem(`${P.store}-review`, JSON.stringify(review)); } catch { /* storage unavailable */ }
+}
+
+function reviewSummary(now = Date.now()) {
+  const review = readReview();
+  const all = Object.values(P.practiceBank).flat();
+  const due = all.filter((item) => review[item.q] && review[item.q].due <= now);
+  const learned = all.filter((item) => review[item.q]?.box >= 5).length;
+  return { due, learned, tracked: all.filter((item) => review[item.q]).length };
+}
+
 function saveScore(key, percent) {
   const scores = readScores();
   scores[key] = Math.max(scores[key] || 0, percent);
@@ -290,6 +316,17 @@ function renderSheetMetalLearn() {
     </section>`).join("");
 }
 
+function renderReviewCard() {
+  const { due, learned, tracked } = reviewSummary();
+  const text = !tracked
+    ? "Take any practice test. Questions you miss come back here at the right time, so they stick."
+    : due.length
+      ? `${due.length} ${due.length === 1 ? "question is" : "questions are"} ready to review. ${learned} of ${tracked} tracked questions are learned.`
+      : `Nothing due right now. ${learned} of ${tracked} tracked questions are learned. Check back tomorrow.`;
+  return `<section class="content-block review-card"><h2>Daily review</h2><p>${text}</p>
+    ${due.length ? `<p><button class="quiz-start" type="button" data-quiz="review"><strong>Start review</strong><small>${Math.min(due.length, 10)} questions</small></button></p>` : ""}</section>`;
+}
+
 function renderSheetMetalPractice() {
   const scores = readScores();
   const best = (key) => (scores[key] === undefined ? "" : ` · Best ${scores[key]}%`);
@@ -300,6 +337,7 @@ function renderSheetMetalPractice() {
     <section class="content-block"><h2>Practice tests</h2>
       <p>Original study questions written for ApprenticeHub. They are not official Red Seal questions, and the real exam's content, length, and format differ by trade and jurisdiction. After submitting, review your answers and explanations. Check the Red Seal site for exam details. Scores are saved only in this browser.</p>
     </section>
+    ${renderReviewCard()}
     <section class="content-block"><h2>Mock Red Seal-style exam</h2>
       <p>All ${total} questions across every year, shuffled. A 70% mark is used as the pass target for this practice exam.</p>
       <p><button class="quiz-start" type="button" data-quiz="mock"><strong>Start mock exam</strong><small>${total} questions${best("mock")}</small></button></p>
@@ -507,7 +545,7 @@ function startQuiz(key, area, retry) {
   const questions = retry ? shuffle(retry) : key === "mock"
     ? shuffle(Object.values(P.practiceBank).flat())
     : shuffle(P.practiceBank[Number(key.split("-")[1])]);
-  const title = retry ? "Retry: questions you missed" : key === "mock" ? "Mock Red Seal-style exam" : `Year ${key.split("-")[1]} test`;
+  const title = key === "review" ? "Daily review" : retry ? "Retry: questions you missed" : key === "mock" ? "Mock Red Seal-style exam" : `Year ${key.split("-")[1]} test`;
   const picks = new Array(questions.length).fill(null);
 
   const form = questions.map((item, i) => `
@@ -550,6 +588,7 @@ function startQuiz(key, area, retry) {
       note.innerHTML = quizAnswerFeedback(item, picks[i], trade.glossary);
       fieldset.querySelectorAll("input").forEach((input) => { input.disabled = true; });
     });
+    recordReview(questions, picks.map((pick, i) => (pick === null ? null : pick === questions[i].answer)));
     const percent = Math.round((correct / questions.length) * 100);
     if (!retry) saveScore(key, percent);
     const verdict = key === "mock" ? (percent >= 70 ? " Above the 70% target." : " Below the 70% target. Review and try again.") : "";
@@ -605,7 +644,8 @@ function bindSheetMetalSection(section, root) {
   if (section !== "practice") return;
   const area = root.querySelector("#quiz-area");
   root.querySelectorAll("[data-quiz]").forEach((button) => {
-    button.addEventListener("click", () => startQuiz(button.dataset.quiz, area));
+    button.addEventListener("click", () => startQuiz(button.dataset.quiz, area,
+      button.dataset.quiz === "review" ? reviewSummary().due.slice(0, 10) : undefined));
   });
 }
 

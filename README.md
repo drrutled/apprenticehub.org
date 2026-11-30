@@ -48,3 +48,5 @@ GitHub Pages publishes the `main` branch from the repository root. The custom do
 ## Trade identity, trust and comparison
 
 Each trade guide shows an at-a-glance summary, and ends with a study-aid notice, official-source links and a "Report it" correction email link. The home page shortcut returns to the last guide section viewed on this browser. `#compare` shows two trades side by side, and the roadmap section has a print-friendly study plan.
+
+Practice tests include a Daily review: questions are tracked per trade in this browser (local storage), missed questions return immediately and correct ones return after 1, 3, 7, 14 and 30 days.
