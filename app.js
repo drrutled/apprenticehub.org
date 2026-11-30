@@ -151,6 +151,10 @@ const tradeGroupOf = {
 let activeGroup = "all";
 const tradePageSize = 6;
 let visibleTradeCount = tradePageSize;
+const popularTradeIds = [
+  "electrician", "plumbing", "automotive-service-technician",
+  "carpenter", "heavy-duty-technician", "drywall-finisher-plasterer"
+];
 
 const homeView = document.getElementById("home-view");
 const detailView = document.getElementById("detail-view");
@@ -161,6 +165,7 @@ const provinceSelect = document.getElementById("province-select");
 const locationNote = document.getElementById("location-note");
 const resultCount = document.getElementById("result-count");
 const showMoreTrades = document.getElementById("show-more-trades");
+const popularTradeNote = document.getElementById("popular-trade-note");
 const recentTradeLink = document.getElementById("recent-trade");
 const recentTradeName = document.getElementById("recent-trade-name");
 const recentTradeStatus = document.getElementById("recent-trade-status");
@@ -208,9 +213,15 @@ function externalLink(url, label, description) {
 
 function renderTrades() {
   const query = searchInput.value.trim().toLowerCase();
-  const matches = trades.filter((trade) => (activeGroup === "all" || tradeGroupOf[trade.id] === activeGroup)).filter((trade) =>
+  let matches = trades.filter((trade) => (activeGroup === "all" || tradeGroupOf[trade.id] === activeGroup)).filter((trade) =>
     `${trade.name} ${trade.category} ${trade.summary} ${trade.id === "plumbing" ? "plumber" : ""} ${trade.id === "electrician" ? "construction electrician" : ""} ${trade.title || ""} ${trade.aliases || ""}`.toLowerCase().includes(query)
   );
+  const showPopular = activeGroup === "all" && !query;
+  popularTradeNote.hidden = !showPopular;
+  if (showPopular) {
+    const featured = popularTradeIds.flatMap((id) => matches.filter((trade) => trade.id === id));
+    matches = [...featured, ...matches.filter((trade) => !popularTradeIds.includes(trade.id))];
+  }
   const upcoming = activeGroup !== "all" ? [] : upcomingTrades.filter((name) => !tradeCatalog.some((t) => t.title === name) && name.toLowerCase().includes(query));
   const count = matches.length + upcoming.length;
   resultCount.textContent = count > visibleTradeCount
