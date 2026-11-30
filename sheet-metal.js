@@ -9,6 +9,7 @@ const sheetMetalSections = [
   { id: "practice", label: "Practice tests" },
   { id: "reference", label: "Reference" },
   { id: "flashcards", label: "Flashcards" },
+  { id: "games", label: "Learning games" },
   { id: "progress", label: "My progress" },
   { id: "jobs", label: "Jobs" },
   { id: "forum", label: "Forum" },
@@ -474,6 +475,7 @@ function renderSheetMetalRules() {
 
 function renderSheetMetalSection(section) {
   if (section === "flashcards") return renderSheetMetalFlashcards();
+  if (section === "games") return renderMatchingGame(P);
   if (section === "progress") return renderSheetMetalProgress();
   if (section === "rules") return renderSheetMetalRules();
   if (section === "roadmap") return renderSheetMetalRoadmap();
@@ -560,6 +562,7 @@ function bindSheetMetalSection(section, root) {
     return;
   }
   if (section === "flashcards") { bindFlashcards(root); return; }
+  if (section === "games") { bindMatchingGame(root, P); return; }
   if (section === "roadmap") {
     root.querySelectorAll("[data-road]").forEach((box) => box.addEventListener("change", () => {
       let saved = {};

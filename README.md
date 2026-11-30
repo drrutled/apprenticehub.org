@@ -13,6 +13,8 @@ Apprenticeship requirements, training length, funding, and certification can var
 
 Forum discussions and buy/sell listings appear only in the trade where they were posted. They are public and can be read without an account.
 
+Each trade guide has a matching game using that trade's glossary. It is an informal study aid, not official exam or safety guidance.
+
 ## Updating the site
 
 - `index.html` contains the page structure.

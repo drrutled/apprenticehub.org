@@ -9,6 +9,7 @@ const plumbingSections = [
   { id: "practice", label: "Practice tests" },
   { id: "reference", label: "Reference" },
   { id: "flashcards", label: "Flashcards" },
+  { id: "games", label: "Learning games" },
   { id: "progress", label: "My progress" },
   { id: "jobs", label: "Jobs" },
   { id: "forum", label: "Forum" },
