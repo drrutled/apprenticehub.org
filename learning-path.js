@@ -7,7 +7,7 @@ const learningStages = [
 function renderLearningPath(trade) {
   return `<section class="content-block">
     <h2>${escapeHtml(trade.name)} learning path</h2>
-    <p>Choose your level. Get 4 out of 5 right to complete it, and replay whenever you like. Questions advance automatically; pause anytime to read longer.</p>
+    <p>Choose your level. Get 4 out of 5 right to complete it, and replay whenever you like. Read each answer at your own pace, then select Next.</p>
     <p class="study-aid-notice"><strong>Study aid only:</strong> These are not official exam questions and cannot guarantee a pass. Later levels use later-year topics; difficulty and local requirements vary.</p>
     <div id="learning-path"></div>
   </section>`;
@@ -27,7 +27,6 @@ function relatedLearningTerms(question, glossary) {
 
 function bindLearningPath(root, trade) {
   const path = root.querySelector("#learning-path");
-  let pendingTimer = null;
   const storageKey = `learning-path-stages-${trade.id}`;
   let completed = 0;
   let storageWarning = "";
@@ -43,9 +42,7 @@ function bindLearningPath(root, trade) {
     storageWarning = "Progress cannot be saved on this device. It will last only while this page is open.";
   }
 
-  function showStages(message = "", focusResult = true, review = []) {
-    clearTimeout(pendingTimer);
-    pendingTimer = null;
+  function showStages(message = "", review = []) {
     path.innerHTML = `
       ${message ? `<p class="learning-result" id="learning-result" role="status" tabindex="-1">${escapeHtml(message)}</p>` : ""}
       ${storageWarning ? `<p class="forum-msg" role="status">${escapeHtml(storageWarning)}</p>` : ""}
@@ -63,7 +60,7 @@ function bindLearningPath(root, trade) {
         </button>`;
       }).join("")}</div>`;
     path.querySelectorAll("[data-stage]").forEach((button) => button.addEventListener("click", () => startStage(Number(button.dataset.stage))));
-    if (message && focusResult) path.querySelector("#learning-result").focus({ preventScroll: true });
+    if (message) path.querySelector("#learning-result").focus({ preventScroll: true });
   }
 
   function startStage(stageIndex) {
@@ -122,19 +119,12 @@ function bindLearningPath(root, trade) {
           <p><strong>Why:</strong> ${escapeHtml(question.explain)}</p>
           ${details}
           <p><a href="#trade/${encodeURIComponent(trade.id)}/reference" target="_blank" rel="noopener noreferrer">Explore ${escapeHtml(trade.name)} reference ↗</a></p>
-          <p class="fine-print" id="learning-timing">The ${questionIndex === 4 ? "result" : "next question"} appears automatically. Pause to read longer.</p>
-          <button class="quiz-start" id="learning-pause" type="button" aria-pressed="false">Pause</button>`;
-        const pauseButton = feedback.querySelector("#learning-pause");
-        const readingText = [question.q, question.options[question.answer], question.explain, ...terms.flat()].join(" ");
-        const delay = Math.max(12000, readingText.trim().split(/\s+/).length * 400);
-        const advance = () => {
-          pendingTimer = null;
-          if (!path.isConnected) return;
-          const keepFocus = feedback.contains(document.activeElement);
+          <button class="quiz-submit" id="learning-next" type="button">${questionIndex === questions.length - 1 ? "See result" : "Next"}</button>`;
+        feedback.querySelector("#learning-next").addEventListener("click", () => {
           questionIndex++;
           if (questionIndex < questions.length) {
             showQuestion();
-            if (keepFocus) path.querySelector("#learning-question").focus({ preventScroll: true });
+            path.querySelector("#learning-question").focus({ preventScroll: true });
           } else {
             const passed = correct >= 4;
             if (passed && !(completed & (1 << stageIndex))) {
@@ -149,19 +139,8 @@ function bindLearningPath(root, trade) {
             const result = passed
               ? stageIndex === 2 ? `You got ${correct} out of 5. Journeyperson prep complete! Keep practising and review official exam resources.` : `You got ${correct} out of 5. ${stage.name} complete! Try ${learningStages[stageIndex + 1].name} or replay any stage.`
               : `You got ${correct} out of 5. You need 4 to complete this stage. Review the explanations and try again.`;
-            showStages(result, keepFocus, review);
+            showStages(result, review);
           }
-        };
-        pendingTimer = setTimeout(advance, delay);
-        pauseButton.addEventListener("click", () => {
-          const paused = pauseButton.getAttribute("aria-pressed") === "true";
-          pauseButton.setAttribute("aria-pressed", String(!paused));
-          pauseButton.textContent = paused ? "Pause" : "Resume";
-          feedback.querySelector("#learning-timing").textContent = paused
-            ? "Automatic advance resumed."
-            : "Paused. Select Resume when you are ready for automatic advance.";
-          if (paused) pendingTimer = setTimeout(advance, delay);
-          else { clearTimeout(pendingTimer); pendingTimer = null; }
         });
         feedback.focus({ preventScroll: true });
       }));
