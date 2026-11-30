@@ -1,0 +1,108 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+class Element {
+  constructor() {
+    this.handlers = {};
+    this.classList = { add() {} };
+    this.style = {};
+    this.children = [];
+    this.disabled = false;
+  }
+  addEventListener(event, callback) { this.handlers[event] = callback; }
+  appendChild(child) { this.children.push(child); }
+  scrollIntoView() {}
+  focus() {}
+}
+
+function setup() {
+  const saved = new Map();
+  const context = vm.createContext({
+    localStorage: { getItem: (key) => saved.get(key) || null, setItem: (key, value) => saved.set(key, value) },
+    document: { createElement: () => new Element() },
+    FormData: class {
+      constructor(form) { this.answers = form.answers; }
+      get(key) { return this.answers[key] ?? null; }
+      keys() { return Object.keys(this.answers)[Symbol.iterator](); }
+    }
+  });
+  vm.runInContext(fs.readFileSync(`${__dirname}/learning-path.js`, "utf8"), context);
+  vm.runInContext(fs.readFileSync(`${__dirname}/sheet-metal.js`, "utf8"), context);
+  context.testTrade = {
+    id: "plumbing", name: "Plumbing", store: "test",
+    glossary: [["PEX", "Flexible water pipe."]],
+    practiceBank: { 1: [
+      { q: "What is PEX?", options: ["A pipe", "A <tool>"], answer: 0, explain: "PEX is a flexible pipe." },
+      { q: "Which fitting?", options: ["First", "Second"], answer: 1, explain: "Second fits this example." }
+    ] }
+  };
+  vm.runInContext("P = testTrade; shuffle = (list) => [...list]", context);
+  const area = new Element();
+  Object.defineProperty(area, "innerHTML", {
+    set(html) {
+      this.html = html;
+      this.form = new Element();
+      this.form.answers = {};
+      this.fields = Array.from(html.matchAll(/class="quiz-question"/g), () => {
+        const field = new Element();
+        field.note = new Element();
+        field.inputs = [new Element(), new Element()];
+        field.querySelector = () => field.note;
+        field.querySelectorAll = () => field.inputs;
+        return field;
+      });
+      this.submit = new Element();
+      this.form.querySelector = () => this.submit;
+      this.form.querySelectorAll = () => this.fields;
+      this.result = new Element();
+      this.review = new Element();
+      this.bar = new Element();
+      this.progress = new Element();
+    }
+  });
+  area.querySelector = (selector) => ({
+    "#quiz-form": area.form, "#quiz-result": area.result, "#quiz-review": area.review,
+    ".quiz-bar span": area.bar, ".quiz-progress small": area.progress
+  })[selector];
+  return { context, area, saved };
+}
+
+test("mock results review wrong and unanswered questions and allow retry", () => {
+  const { context, area, saved } = setup();
+  context.startQuiz("mock", area);
+  area.form.answers = { q0: "1" };
+  area.form.handlers.submit({ preventDefault() {}, target: area.form });
+  assert.match(area.result.textContent, /0 of 2 \(0%\)/);
+  assert.match(area.fields[0].note.innerHTML, /Your answer:.*A &lt;tool&gt;/);
+  assert.match(area.fields[0].note.innerHTML, /Correct answer:.*A pipe/);
+  assert.match(area.fields[0].note.innerHTML, /PEX is a flexible pipe/);
+  assert.match(area.fields[0].note.innerHTML, /Flexible water pipe/);
+  assert.match(area.fields[1].note.innerHTML, /Not answered/);
+  assert.match(area.review.innerHTML, /Review your missed questions/);
+  assert.match(area.review.innerHTML, /#trade\/plumbing\/reference/);
+  assert.equal(saved.get("test-scores"), '{"mock":0}');
+  assert.equal(area.fields[0].inputs[0].disabled, true);
+  area.review.children[0].handlers.click();
+  assert.match(area.html, /Retry: questions you missed/);
+  assert.equal(area.fields.length, 2);
+  area.form.answers = { q0: "0", q1: "1" };
+  area.form.handlers.submit({ preventDefault() {}, target: area.form });
+  assert.match(area.result.textContent, /2 of 2 \(100%\)/);
+  assert.equal(area.review.children.length, 0);
+  assert.equal(saved.get("test-scores"), '{"mock":0}');
+});
+
+test("year tests review only missed questions and do not duplicate results on resubmit", () => {
+  const { context, area } = setup();
+  context.startQuiz("year-1", area);
+  area.form.answers = { q0: "0", q1: "0" };
+  const event = { preventDefault() {}, target: area.form };
+  area.form.handlers.submit(event);
+  assert.match(area.result.textContent, /1 of 2 \(50%\)/);
+  assert.match(area.review.innerHTML, /Which fitting/);
+  assert.doesNotMatch(area.review.innerHTML, /What is PEX/);
+  area.form.handlers.submit(event);
+  assert.equal(area.review.children.length, 1);
+});

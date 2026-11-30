@@ -298,7 +298,7 @@ function renderSheetMetalPractice() {
   const total = Object.values(P.practiceBank).reduce((n, list) => n + list.length, 0);
   return `
     <section class="content-block"><h2>Practice tests</h2>
-      <p>Original study questions written for ApprenticeHub. They are not official Red Seal questions, and the real exam's content, length, and format differ by trade and jurisdiction. Check the Red Seal site for exam details. Scores are saved only in this browser.</p>
+      <p>Original study questions written for ApprenticeHub. They are not official Red Seal questions, and the real exam's content, length, and format differ by trade and jurisdiction. After submitting, review your answers and explanations. Check the Red Seal site for exam details. Scores are saved only in this browser.</p>
     </section>
     <section class="content-block"><h2>Mock Red Seal-style exam</h2>
       <p>All ${total} questions across every year, shuffled. A 70% mark is used as the pass target for this practice exam.</p>
@@ -306,7 +306,7 @@ function renderSheetMetalPractice() {
     </section>
     <section class="content-block"><h2>Tests by apprenticeship year</h2><div class="quiz-grid">${years}</div>
       <p class="fine-print">Year boundaries vary by province and employer, so treat these as topic groupings that follow a typical progression.</p></section>
-    <div id="quiz-area" aria-live="polite"></div>`;
+    <div id="quiz-area"></div>`;
 }
 
 
@@ -488,7 +488,20 @@ function renderSheetMetalSection(section) {
   return "";
 }
 
+function quizAnswerFeedback(item, pick, glossary) {
+  const correct = pick === item.answer;
+  const choice = pick === null ? "Not answered" : escapeHtml(item.options[pick]);
+  const terms = relatedLearningTerms(item, glossary).map(([term, definition]) =>
+    `<p><strong>${escapeHtml(term)}:</strong> ${escapeHtml(definition)}</p>`).join("");
+  return `<p><strong>${correct ? "Correct" : "Needs review"}</strong></p>
+    ${correct ? "" : `<p><strong>Your answer:</strong> ${choice}</p>`}
+    <p><strong>Correct answer:</strong> ${escapeHtml(item.options[item.answer])}</p>
+    <p><strong>Why this answer fits:</strong> ${escapeHtml(item.explain)}</p>
+    ${terms}`;
+}
+
 function startQuiz(key, area, retry) {
+  const trade = P;
   const questions = retry ? shuffle(retry) : key === "mock"
     ? shuffle(Object.values(P.practiceBank).flat())
     : shuffle(P.practiceBank[Number(key.split("-")[1])]);
@@ -498,14 +511,15 @@ function startQuiz(key, area, retry) {
   const form = questions.map((item, i) => `
     <fieldset class="quiz-question"><legend>${i + 1}. ${escapeHtml(item.q)}</legend>
       ${item.options.map((opt, o) => `<label><input type="radio" name="q${i}" value="${o}"> <span>${escapeHtml(opt)}</span></label>`).join("")}
-      <p class="quiz-explain" hidden></p>
+      <div class="quiz-explain" hidden></div>
     </fieldset>`).join("");
 
   area.innerHTML = `
     <section class="content-block"><h2>${title}</h2>
       <div class="quiz-progress" aria-live="polite"><div class="quiz-bar"><span></span></div><small>0 of ${questions.length} answered</small></div>
       <form id="quiz-form">${form}<button class="quiz-submit" type="submit">Submit answers</button></form>
-      <div id="quiz-result" role="status"></div>
+      <div id="quiz-result" role="status" tabindex="-1"></div>
+      <div id="quiz-review"></div>
     </section>`;
   area.scrollIntoView({ behavior: "smooth", block: "start" });
 
@@ -517,6 +531,9 @@ function startQuiz(key, area, retry) {
   });
   quizForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    const submitButton = event.target.querySelector(".quiz-submit");
+    if (submitButton.disabled) return;
+    submitButton.disabled = true;
     const data = new FormData(event.target);
     let correct = 0;
     questions.forEach((item, i) => {
@@ -528,7 +545,7 @@ function startQuiz(key, area, retry) {
       fieldset.classList.add(ok ? "is-correct" : "is-wrong");
       const note = fieldset.querySelector(".quiz-explain");
       note.hidden = false;
-      note.textContent = `${ok ? "Correct." : `Answer: ${item.options[item.answer]}.`} ${item.explain}`;
+      note.innerHTML = quizAnswerFeedback(item, picks[i], trade.glossary);
       fieldset.querySelectorAll("input").forEach((input) => { input.disabled = true; });
     });
     const percent = Math.round((correct / questions.length) * 100);
@@ -537,15 +554,26 @@ function startQuiz(key, area, retry) {
     const result = area.querySelector("#quiz-result");
     result.textContent = `You scored ${correct} of ${questions.length} (${percent}%).${verdict}`;
     result.classList.add("quiz-score");
-    event.target.querySelector(".quiz-submit").hidden = true;
+    submitButton.hidden = true;
     const missed = questions.filter((item, i) => picks[i] !== item.answer);
+    const review = area.querySelector("#quiz-review");
     if (missed.length) {
+      review.innerHTML = `<section class="quiz-missed" aria-labelledby="quiz-missed-title">
+        <h3 id="quiz-missed-title">Review your missed questions</h3>
+        <p>Compare your answer with the correct answer and the explanation.</p>
+        ${questions.map((item, i) => picks[i] === item.answer ? "" : `<div class="quiz-review-item">
+          <h4>${i + 1}. ${escapeHtml(item.q)}</h4>
+          ${quizAnswerFeedback(item, picks[i], trade.glossary)}
+        </div>`).join("")}
+        <p><a href="#trade/${encodeURIComponent(trade.id)}/reference" target="_blank" rel="noopener noreferrer">Explore ${escapeHtml(trade.name)} reference ↗</a></p>
+      </section>`;
       const again = document.createElement("button");
       again.type = "button"; again.className = "quiz-start"; again.textContent = `Retry the ${missed.length} missed`;
       again.addEventListener("click", () => startQuiz(key, area, missed));
-      result.appendChild(document.createElement("br")); result.appendChild(again);
+      review.appendChild(again);
     }
     result.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    result.focus({ preventScroll: true });
   });
 }
 
