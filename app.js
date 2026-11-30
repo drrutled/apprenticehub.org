@@ -24,7 +24,7 @@ const trades = [
     category: "Fabrication · HVAC · Construction",
     summary: "Shape, assemble, and install metal products and systems - from ventilation ductwork to roofing and architectural cladding.",
     work: "Sheet metal workers measure, lay out, cut, form, join, and install sheet metal. Work can happen in a fabrication shop or on a job site, including heating, ventilation, and air-conditioning systems, roofing, cladding, and custom metalwork.",
-    duration: "7,200 hours (about 4 years) in most provinces; Ontario 9,000 hours, Quebec 6,000",
+    duration: "Usually about 4 years (7,200 hours); varies by province",
     durationUrl: "https://www.jobbank.gc.ca/marketreport/requirements/4756/ca",
     profileUrl: "https://red-seal.ca/_conf/assets/custom/docms/sheetmetalwork/tp.pdf",
     union: "SMART Canada",
@@ -366,11 +366,17 @@ function renderTrustNote(trade, section) {
   </aside>`;
 }
 
-function renderGlance(trade, pack) {
+function trainingLength(trade, province) {
+  const t = typeof trainingHoursData === "undefined" ? null : (trainingHoursData[trade.id] || {})[provinceCodes[province]];
+  if (!t || !t.total) return { text: trade.duration, local: false };
+  return { text: `${t.total.toLocaleString("en-CA")} hours (about ${Math.round(t.total / 1800 * 10) / 10} years) in ${province}`, local: true };
+}
+
+function renderGlance(trade, pack, province) {
   const stats = tradeStats(trade, pack);
   const chips = [
     [groupLabels[tradeGroupOf[trade.id]], "Type"],
-    [trade.duration, "Training"],
+    [trainingLength(trade, province).text, "Training"],
     ...(stats.questions ? [[stats.questions, "Practice questions"]] : []),
     ...(stats.cards ? [[stats.cards, "Flashcards"]] : []),
     ...(stats.terms ? [[stats.terms, "Glossary terms"]] : [])
@@ -437,7 +443,7 @@ function renderDetail(trade, section = "overview") {
         <p class="eyebrow">Trade guide · ${trade.category}</p>
         <h1 id="detail-title" tabindex="-1">${trade.name}</h1>
         <p>${trade.summary}</p>
-        ${renderGlance(trade, pack)}
+        ${renderGlance(trade, pack, province)}
       </div>
       <div class="detail-art">${trade.icon}</div>
     </div>
@@ -449,7 +455,7 @@ function renderDetail(trade, section = "overview") {
     ${section === "roadmap" ? '<div class="print-bar"><button type="button" id="print-plan">Print my study plan</button><span>Saves paper or PDF from your browser, with your checked-off steps.</span></div>' : ""}
     ${section !== "overview" ? `<div class="section-body">${renderSheetMetalSection(section)}</div>` : `${tiles}${startHere}<div class="facts-grid" aria-label="Apprenticeship overview">
       <div class="fact"><div class="fact-label">How training works</div><strong>Paid workplace learning plus technical instruction</strong></div>
-      <div class="fact"><div class="fact-label">How long it takes</div><strong>${trade.duration}</strong><small>Typical estimate from Job Bank; local requirements vary.</small></div>
+      <div class="fact"><div class="fact-label">How long it takes</div><strong>${trainingLength(trade, province).text}</strong><small>${trainingLength(trade, province).local ? "From the Ellis Chart for your province; confirm with the authority." : "Typical estimate from Job Bank; local requirements vary."}</small></div>
       <div class="fact"><div class="fact-label">Certification</div><strong>Ask your local authority about completion and Red Seal options</strong></div>
     </div>
     <div class="detail-columns">

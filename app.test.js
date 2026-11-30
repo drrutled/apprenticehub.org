@@ -220,14 +220,14 @@ test("the compare page shows two trades and falls back for unknown trades", () =
   assert.match(root.innerHTML, /Typical training length/);
 });
 
-test("guide overview shows the selected province's authority and the sheet metal length mentions Ontario's 9,000 hours", () => {
+test("guide overview shows the selected province's authority and the sheet metal length has a province-neutral estimate", () => {
   const site = openSite({ getItem: () => null });
   site.context.escapeHtml = (text) => String(text);
   const html = site.context.renderProvincePanel("Alberta", { name: "Welder" });
   assert.match(html, /Alberta/);
   assert.match(html, /Apprenticeship and Industry Training/);
   assert.match(html, /Welder in Alberta/);
-  assert.match(vm.runInContext(`trades.find((trade) => trade.id === "sheet-metal").duration`, site.context), /Ontario 9,000 hours/);
+  assert.match(vm.runInContext(`trades.find((trade) => trade.id === "sheet-metal").duration`, site.context), /about 4 years/);
 });
 
 test("guide province status follows the Red Seal table for every trade and province", () => {
@@ -260,4 +260,14 @@ test("training hours from the Ellis Chart show per province and are absent for t
   assert.match(html("sheet-metal", "Quebec"), /6,000/);
   assert.match(html("sheet-metal", "Nova Scotia"), /29 weeks, 4 levels/);
   assert.doesNotMatch(html("electrician", "Ontario"), /Total training hours/);
+});
+
+test("training length in the chip and overview follows the selected province", () => {
+  const { catalog } = loadRealCatalog();
+  const site = openSite({ getItem: () => null }, "#home-view", catalog);
+  vm.runInContext(fs.readFileSync(`${__dirname}/training-data.js`, "utf8"), site.context);
+  const trade = { id: "sheet-metal", duration: "fallback" };
+  assert.match(site.context.trainingLength(trade, "Ontario").text, /^9,000 hours \(about 5 years\) in Ontario/);
+  assert.match(site.context.trainingLength(trade, "Quebec").text, /^6,000 hours/);
+  assert.equal(site.context.trainingLength({ id: "welder", duration: "fallback" }, "Ontario").text, "fallback");
 });
