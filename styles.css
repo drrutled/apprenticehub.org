@@ -756,3 +756,5 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .province-status div { padding: 8px 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, .2); }
 .province-status dt { color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
 .province-status dd { margin: 2px 0 0; font-weight: 700; }
+.card-progress { margin: 0 0 10px; color: var(--safety); font-weight: 700; }
+.flashcard:disabled { cursor: default; opacity: .85; }

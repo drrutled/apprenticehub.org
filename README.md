@@ -6,6 +6,7 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 
 - A searchable directory of Red Seal trades, including full guides for Sheet Metal Worker, Plumbing, Electrician, and 51 more trades. Each guide has the same tabs: roadmap, buying tools, videos and audio, practice tests, reference, flashcards, progress, jobs, and a forum.
 - Province and territory selector with links to official apprenticeship information.
+- Flashcards (cards plus glossary terms) with "Got it" / "Still learning", saved per trade in the browser, and a Start over option.
 - Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
 - Responsive layout with no framework; the optional community features load the Supabase client.
 
