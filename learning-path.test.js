@@ -26,8 +26,7 @@ class Element {
     this.question = new Element();
     this.back = new Element();
     this.result = new Element();
-    this.pause = new Element();
-    this.timing = new Element();
+    this.next = new Element();
     this.score = new Element();
     this.correct = new Element();
     this.stars = new Element();
@@ -35,7 +34,7 @@ class Element {
   get innerHTML() { return this.html; }
   querySelectorAll(selector) { return selector === "[data-stage]" ? this.stages : this.choices; }
   querySelector(selector) {
-    return { "#learning-feedback": this.feedback, "#learning-question": this.question, "#learning-back": this.back, "#learning-pause": this.pause, "#learning-timing": this.timing, "#learning-result": this.result, "#learning-score": this.score, "#learning-correct": this.correct, "#learning-stars": this.stars }[selector];
+    return { "#learning-feedback": this.feedback, "#learning-question": this.question, "#learning-back": this.back, "#learning-next": this.next, "#learning-result": this.result, "#learning-score": this.score, "#learning-correct": this.correct, "#learning-stars": this.stars }[selector];
   }
 }
 
@@ -47,18 +46,13 @@ function harness(id, storage, bank) {
     localStorage: storage,
     shuffle: (values) => [...values],
     escapeHtml: (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
-    document: { activeElement: null },
     setTimeout: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; },
     clearTimeout: (id) => timers.delete(id)
   });
   vm.runInContext(fs.readFileSync(`${__dirname}/learning-path.js`, "utf8"), context);
   context.bindLearningPath({ querySelector: () => path }, { id, name: id, practiceBank: bank, glossary: [["Year", "A training period."]] });
   path.timers = timers;
-  path.advance = () => {
-    const [id, timer] = timers.entries().next().value;
-    timers.delete(id);
-    timer.callback();
-  };
+  path.advance = () => path.feedback.next.click();
   return path;
 }
 
@@ -168,28 +162,32 @@ test("points, answer progress and stars reflect correct and incorrect answers", 
   assert.match(path.stars.innerHTML, /is-wrong/);
 });
 
-test("feedback advances automatically and can be paused or cancelled", () => {
+test("feedback stays until the learner selects Next and the final result requires a click", () => {
   const path = harness("plumbing", { getItem: () => null }, makeBank());
   path.stages[0].click();
   path.choices[0].click();
   assert.match(path.feedback.html, /Correct answer:/);
   assert.match(path.feedback.html, /Year:.*A training period/);
   assert.match(path.feedback.html, /#trade\/plumbing\/reference/);
-  assert.doesNotMatch(path.feedback.html, /Continue/);
-  assert.equal(path.timers.size, 1);
-  assert.ok([...path.timers.values()][0].delay >= 12000);
-  path.feedback.pause.click();
+  assert.match(path.feedback.html, />Next<\/button>/);
+  assert.doesNotMatch(path.feedback.html, /Pause|automatically/);
   assert.equal(path.timers.size, 0);
-  assert.match(path.feedback.timing.textContent, /Paused/);
-  path.feedback.pause.click();
-  assert.equal(path.timers.size, 1);
+  assert.match(path.html, /Question 1 of 5/);
   path.advance();
   assert.match(path.html, /Question 2 of 5/);
   path.choices[1].click();
   assert.match(path.feedback.html, /Correct answer:/);
-  path.back.click();
+  path.advance();
+  for (let i = 0; i < 2; i++) {
+    path.choices[0].click();
+    path.advance();
+  }
+  path.choices[0].click();
+  assert.match(path.feedback.html, />See result<\/button>/);
   assert.equal(path.timers.size, 0);
-  assert.match(path.html, /Beginner/);
+  assert.match(path.html, /Question 5 of 5/);
+  path.advance();
+  assert.match(path.html, /Review your answers/);
 });
 
 test("glossary context matches complete terms and supports acronyms", () => {
