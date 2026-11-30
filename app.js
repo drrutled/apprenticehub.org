@@ -24,7 +24,7 @@ const trades = [
     category: "Fabrication · HVAC · Construction",
     summary: "Shape, assemble, and install metal products and systems - from ventilation ductwork to roofing and architectural cladding.",
     work: "Sheet metal workers measure, lay out, cut, form, join, and install sheet metal. Work can happen in a fabrication shop or on a job site, including heating, ventilation, and air-conditioning systems, roofing, cladding, and custom metalwork.",
-    duration: "About 4–5 years, depending on province (Ontario: 9,000 hours, about 5 years)",
+    duration: "7,200 hours (about 4 years) in most provinces; Ontario 9,000 hours, Quebec 6,000",
     durationUrl: "https://www.jobbank.gc.ca/marketreport/requirements/4756/ca",
     profileUrl: "https://red-seal.ca/_conf/assets/custom/docms/sheetmetalwork/tp.pdf",
     union: "SMART Canada",
@@ -309,6 +309,20 @@ const provinceCodes = {
   "Yukon": "YT", "Northwest Territories": "NT", "Nunavut": "NU"
 };
 
+function renderTrainingRows(code, trade) {
+  const t = typeof trainingHoursData === "undefined" ? null : (trainingHoursData[trade.id] || {})[code];
+  if (!t) return [];
+  const n = (v) => v.toLocaleString("en-CA");
+  const rows = [];
+  if (t.total) rows.push(["Total training hours", `${n(t.total)} (about ${Math.round(t.total / 1800 * 10) / 10} years of full-time work)`]);
+  if (t.ojt) rows.push(["On-the-job hours", n(t.ojt)]);
+  const school = [t.tech && `${n(t.tech)} hours`, t.weeks && `${t.weeks} weeks`, t.levels && `${t.levels} levels`].filter(Boolean);
+  if (school.length) rows.push(["Technical training (school)", school.join(", ")]);
+  if (t.ratio) rows.push(["Journeyperson to apprentice ratio", escapeHtml(t.ratio)]);
+  if (t.qualifier) rows.push(["Hours to challenge as a trade qualifier", n(t.qualifier)]);
+  return rows;
+}
+
 function renderProvinceStatus(province, trade) {
   const code = provinceCodes[province];
   const data = typeof provinceTradeData === "undefined" ? null : provinceTradeData[trade.id];
@@ -320,10 +334,11 @@ function renderProvinceStatus(province, trade) {
     ...(has("cert") ? [["Certification is", has("compulsory") ? "Compulsory" : "Voluntary"]] : []),
     ["Apprenticeship program", has("program") ? "Offered" : "Not listed for this trade"],
     ["Red Seal endorsement", has("endorse") ? "Available" : "Not listed for this trade"],
-    ...(local ? [["Called in this province", escapeHtml(local)]] : [])
+    ...(local ? [["Called in this province", escapeHtml(local)]] : []),
+    ...renderTrainingRows(code, trade)
   ];
   return `<dl class="province-status">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
-    <p class="fine-print">From the Red Seal trade table. Training hours and levels are set by each province; ask the authority.</p>`;
+    <p class="fine-print">From the Red Seal trade table and the Ellis Chart. Hours and levels can change; confirm with the authority.</p>`;
 }
 
 function renderProvincePanel(province, trade) {
@@ -339,7 +354,7 @@ function renderProvincePanel(province, trade) {
       <li><strong>Workplace safety:</strong> ${linkOrText(escapeHtml(rules.safety), rules.safetyUrl)}</li>
       ${comp}${notes}
     </ul>
-    <p class="fine-print">Ask the authority for hours and levels for ${escapeHtml(trade.name)} in ${escapeHtml(province)} before you plan.</p>
+    <p class="fine-print">Confirm hours and levels for ${escapeHtml(trade.name)} in ${escapeHtml(province)} with the authority before you plan.</p>
   </section>`;
 }
 
