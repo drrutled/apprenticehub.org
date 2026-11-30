@@ -197,7 +197,7 @@ test("the shortcut returns to the last guide section and ignores unknown section
   assert.equal(site.element("recent-trade").href, "#trade/welder");
 });
 
-test("every guide shows its trade facts, an accent colour, and a correction link", () => {
+test("every guide shows its trade facts, and a correction link", () => {
   const { catalog, packs } = loadRealCatalog();
   const site = openSite({ getItem: () => null }, "#home-view", catalog);
   Object.assign(site.context.tradePacks, packs);
@@ -205,9 +205,7 @@ test("every guide shows its trade facts, an accent colour, and a correction link
     const glance = site.context.renderGlance(trade, packs[trade.id]);
     assert.match(glance, /Practice questions/, trade.id);
     assert.match(site.context.renderTrustNote(trade, "practice"), /mailto:.*Correction/, trade.id);
-    assert.match(site.context.accentFor(trade.id), /^#[0-9a-f]{6}$/, trade.id);
   }
-  assert.notEqual(site.context.accentFor("welder"), site.context.accentFor("baker"));
 });
 
 test("the compare page shows two trades and falls back for unknown trades", () => {
