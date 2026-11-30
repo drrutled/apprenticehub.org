@@ -11,6 +11,8 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 
 Apprenticeship requirements, training length, funding, and certification can vary by jurisdiction. The guides link to official sources and avoid presenting one national duration as universal. Tool lists are informational, not purchase requirements. Each guide includes learning resources and an optional community forum with a buy/sell board that supports listing photos.
 
+Forum discussions and buy/sell listings appear only in the trade where they were posted. They are public and can be read without an account.
+
 ## Updating the site
 
 - `index.html` contains the page structure.

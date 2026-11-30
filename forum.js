@@ -52,10 +52,10 @@ function fDate(iso) {
   return new Date(iso).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
 }
 
-function forumShell() {
+function forumShell(trade) {
   return `
     <section class="content-block"><h2>Community forum</h2>
-      <p>Discussions, questions, and a buy and sell board for ${P.short} apprentices and journeypersons. Read without an account; sign in to post.</p>
+      <p>Discussions, questions, and a buy and sell board for ${fEsc(trade.short)} apprentices and journeypersons. Posts and listings are specific to this trade. Read without an account; sign in to post.</p>
       <div id="forum-auth" class="forum-auth"></div>
     </section>
     <div class="sub-nav" role="tablist" aria-label="Forum views">
@@ -65,15 +65,15 @@ function forumShell() {
     <div id="forum-body"></div>`;
 }
 
-function renderSheetMetalForum() {
+function renderSheetMetalForum(trade) {
   if (!forumConfigured()) {
     return `<section class="content-block"><h2>Community forum</h2>
       <p>The forum is built but not switched on yet. The site owner needs to create a Supabase project, run <code>supabase/schema.sql</code>, and add the project URL and anon key to <code>forum-config.js</code>.</p></section>`;
   }
-  return `<div id="forum-root">${forumShell()}</div>`;
+  return `<div id="forum-root">${forumShell(trade)}</div>`;
 }
 
-async function initForum(root) {
+async function initForum(root, trade) {
   const state = { user: null, profile: null, isAdmin: false, tab: "discussion", filter: "", search: "" };
   const body = root.querySelector("#forum-body");
   const authBox = root.querySelector("#forum-auth");
@@ -152,10 +152,10 @@ async function initForum(root) {
     root.querySelectorAll("[data-forum-tab]").forEach((a) => a.setAttribute("aria-current", a.dataset.forumTab === state.tab ? "page" : "false"));
     body.innerHTML = '<p class="fine-print">Loading…</p>';
     const isListing = state.tab === "listing";
-    const categories = isListing ? listingCategories : (P.forumTopics || forumTopics);
+    const categories = isListing ? listingCategories : (trade.forumTopics || forumTopics);
     const baseCols = "id,title,category,price,location,condition,image_path,status,created_at,profiles(display_name)";
     const build = (cols, pinned) => {
-      let q = db.from("posts").select(cols).eq("trade", P.id).eq("kind", state.tab).neq("status", "removed");
+      let q = db.from("posts").select(cols).eq("trade", trade.id).eq("kind", state.tab).neq("status", "removed");
       if (pinned) q = q.order("pinned", { ascending: false });
       return q.order("created_at", { ascending: false }).limit(50);
     };
@@ -201,8 +201,9 @@ async function initForum(root) {
   }
 
   function showNewPost() {
-    const isListing = state.tab === "listing";
-    const categories = (isListing ? listingCategories : (P.forumTopics || forumTopics)).map((c) => `<option>${fEsc(c)}</option>`).join("");
+    const kind = state.tab;
+    const isListing = kind === "listing";
+    const categories = (isListing ? listingCategories : (trade.forumTopics || forumTopics)).map((c) => `<option>${fEsc(c)}</option>`).join("");
     body.innerHTML = `
       <section class="content-block"><h2>${isListing ? "New listing" : "New discussion"}</h2>
         <form id="post-form" class="forum-form">
@@ -233,7 +234,7 @@ async function initForum(root) {
         } catch (err) { msg.textContent = err.message; return; }
       }
       const row = {
-        user_id: state.user.id, trade: P.id, kind: state.tab, category: f.category,
+        user_id: state.user.id, trade: trade.id, kind, category: f.category,
         title: f.title.trim(), body: f.body.trim(),
         price: isListing && f.price !== "" ? Number(f.price) : null,
         location: isListing ? (f.location || "").trim() || null : null,
@@ -248,11 +249,12 @@ async function initForum(root) {
 
   async function showPost(id) {
     body.innerHTML = '<p class="fine-print">Loading…</p>';
-    const [{ data: post, error }, { data: replies }] = await Promise.all([
-      db.from("posts").select("*,profiles(display_name)").eq("id", id).maybeSingle(),
-      db.from("replies").select("id,body,user_id,created_at,profiles(display_name)").eq("post_id", id).order("created_at")
-    ]);
+    const { data: post, error } = await db.from("posts").select("*,profiles(display_name)")
+      .eq("id", id).eq("trade", trade.id).neq("status", "removed").maybeSingle();
     if (error || !post) { body.innerHTML = '<div class="empty-state">That post is not available.</div>'; return; }
+    const { data: replies, error: repliesError } = await db.from("replies")
+      .select("id,body,user_id,created_at,profiles(display_name)").eq("post_id", id).order("created_at");
+    if (repliesError) { body.innerHTML = `<div class="empty-state">${fEsc(repliesError.message)}</div>`; return; }
     const mine = state.user && post.user_id === state.user.id;
     const isListing = post.kind === "listing";
     const replyHtml = (replies || []).map((r) => `

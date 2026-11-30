@@ -481,7 +481,7 @@ function renderSheetMetalSection(section) {
   if (section === "jobs") return renderSheetMetalJobs();
   if (section === "tools") return renderSheetMetalTools();
   if (section === "learn") return renderSheetMetalLearn();
-  if (section === "forum") return renderSheetMetalForum();
+  if (section === "forum") return renderSheetMetalForum(P);
   if (section === "practice") return renderSheetMetalPractice();
   return "";
 }
@@ -550,7 +550,7 @@ function startQuiz(key, area, retry) {
 function bindSheetMetalSection(section, root) {
   if (section === "forum") {
     const forumRoot = root.querySelector("#forum-root");
-    if (forumRoot) initForum(forumRoot);
+    if (forumRoot) initForum(forumRoot, P);
     return;
   }
   if (section === "tools") {
