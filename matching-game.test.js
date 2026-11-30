@@ -26,11 +26,13 @@ function gameHarness(glossary) {
       this.terms = [...html.matchAll(/data-term="(\d+)"/g)].map((match) => new Button("term", match[1]));
       this.meanings = [...html.matchAll(/data-definition="(\d+)"/g)].map((match) => new Button("definition", match[1]));
       this.count = {};
+      this.score = {};
+      this.streak = {};
       this.status = { focus() { document.activeElement = this; } };
     },
     querySelectorAll(selector) { return selector === "[data-term]" ? this.terms : this.meanings; },
     querySelector(selector) {
-      return { "#matching-status": this.status, "#matching-count": this.count, "[data-term]": this.terms[0] }[selector];
+      return { "#matching-status": this.status, "#matching-count": this.count, "#matching-score": this.score, "#matching-streak": this.streak, "[data-term]": this.terms[0] }[selector];
     }
   };
   const context = vm.createContext({
@@ -61,6 +63,8 @@ test("matching requires a term, handles wrong answers, and completes a round", (
     game.terms[i].click();
     game.meanings.find((button) => Number(button.dataset.definition) === i).click();
   }
+  assert.equal(game.score.textContent, "Score: 50");
+  assert.equal(game.streak.textContent, "Streak: 4");
   assert.match(game.status.textContent, /Next round coming up/);
   assert.equal(game.timers.length, 1);
   assert.equal(game.timers[0].delay, 2000);
@@ -69,6 +73,42 @@ test("matching requires a term, handles wrong answers, and completes a round", (
   assert.match(game.html, /0 \/ 4 matched/);
   assert.doesNotMatch(game.html, /New round/);
   assert.ok(game.terms.every((button) => !button.disabled));
+});
+
+test("wrong answers reset the streak and bonus without losing points", () => {
+  const game = gameHarness(Array.from({ length: 6 }, (_, index) => [`Term ${index}`, `Meaning ${index}`]));
+  for (let i = 0; i < 3; i++) {
+    game.terms[i].click();
+    game.meanings.find((button) => Number(button.dataset.definition) === i).click();
+  }
+  assert.equal(game.score.textContent, "Score: 35");
+  game.terms[3].click();
+  game.meanings.find((button) => Number(button.dataset.definition) === 3).click();
+  game.timers[0].callback();
+  assert.match(game.html, /Score: 50/);
+  assert.match(game.html, /Streak: 4/);
+  game.terms[0].click();
+  game.meanings.find((button) => Number(button.dataset.definition) !== 0).click();
+  assert.equal(game.streak.textContent, "Streak: 0");
+  assert.match(game.status.textContent, /Streak reset/);
+  game.meanings.find((button) => Number(button.dataset.definition) === 0).click();
+  assert.equal(game.score.textContent, "Score: 60");
+  assert.equal(game.streak.textContent, "Streak: 1");
+});
+
+test("levels advance automatically every three rounds and add pairs up to six", () => {
+  const game = gameHarness(Array.from({ length: 8 }, (_, index) => [`Term ${index}`, `Meaning ${index}`]));
+  for (let round = 1; round <= 7; round++) {
+    const level = Math.floor((round - 1) / 3) + 1;
+    assert.match(game.html, new RegExp(`Level ${level} .*Round ${round}`));
+    assert.equal(game.terms.length, Math.min(4 + level - 1, 6));
+    for (let i = 0; i < game.terms.length; i++) {
+      game.terms[i].click();
+      game.meanings.find((button) => Number(button.dataset.definition) === i).click();
+    }
+    if (round % 3 === 0) assert.match(game.status.textContent, /Level up!/);
+    game.timers[round - 1].callback();
+  }
 });
 
 test("the next round uses unseen terms and does not repeat a pair", () => {
