@@ -263,6 +263,12 @@ function parseRoute() {
   return { trade, section };
 }
 
+function renderTradeNav(trade, pack, section) {
+  const base = `#trade/${trade.id}`;
+  return `<nav class="sub-nav trade-nav" aria-label="${escapeHtml(trade.name)} sections">${pack.sections.map((s) =>
+    `<a href="${base}${s.id === "overview" ? "" : `/${s.id}`}"${s.id === section ? ' aria-current="page"' : ""}>${escapeHtml(s.label)}</a>`).join("")}</nav>`;
+}
+
 function renderDetail(trade, section = "overview") {
   const province = provinceSelect.value;
   const tools = trade.tools.map((tool) => `<li>${tool}</li>`).join("");
@@ -280,11 +286,7 @@ function renderDetail(trade, section = "overview") {
   const pack = useTrade(trade.id);
   const isSheetMetal = Boolean(pack);
   const base = `#trade/${trade.id}`;
-  const subNav = isSheetMetal ? `<nav class="sub-nav trade-nav" aria-label="${trade.name} quick links">${pack.sections.filter((s) => ["overview", "roadmap", "practice", "jobs"].includes(s.id)).map((s) =>
-    `<a href="${base}${s.id === "overview" ? "" : `/${s.id}`}"${s.id === section ? ' aria-current="page"' : ""}>${s.label}</a>`).join("")}</nav>
-    <label class="trade-nav-mobile">All guide sections
-      <select id="trade-section-select">${pack.sections.map((s) => `<option value="${s.id}"${s.id === section ? " selected" : ""}>${s.label}</option>`).join("")}</select>
-    </label>` : "";
+  const subNav = isSheetMetal ? renderTradeNav(trade, pack, section) : "";
   const guideLinks = isSheetMetal ? [
     ["roadmap", "Roadmap", "Year-by-year checklist to certification"],
     ["practice", "Practice tests", `${Object.values(pack.practiceBank).flat().length} questions and a mock Red Seal-style exam`],
@@ -362,9 +364,6 @@ function renderDetail(trade, section = "overview") {
     provinceSelect.dispatchEvent(new Event("change"));
     detailContent.querySelector("#detail-province-select").focus();
   });
-  detailContent.querySelector("#trade-section-select")?.addEventListener("change", (event) => {
-    window.location.hash = `${base}${event.target.value === "overview" ? "" : `/${event.target.value}`}`;
-  });
   if (section !== "overview") bindSheetMetalSection(section, detailContent);
 
   document.title = `ApprenticeHub - ${trade.name}`;
@@ -400,8 +399,6 @@ function showCurrentRoute() {
     rememberTrade(trade);
     window.scrollTo(0, 0);
     document.getElementById("detail-title").focus({ preventScroll: true });
-    const activeTab = document.querySelector(".sub-nav [aria-current='page']");
-    if (activeTab) activeTab.scrollIntoView({ block: "nearest", inline: "center" });
   } else {
     homeView.hidden = false;
     detailView.hidden = true;
