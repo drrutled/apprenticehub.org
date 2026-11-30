@@ -158,6 +158,46 @@ const searchInput = document.getElementById("trade-search");
 const provinceSelect = document.getElementById("province-select");
 const locationNote = document.getElementById("location-note");
 const resultCount = document.getElementById("result-count");
+const recentTradeLink = document.getElementById("recent-trade");
+const recentTradeName = document.getElementById("recent-trade-name");
+const recentTradeStatus = document.getElementById("recent-trade-status");
+const recentTradeKey = "apprenticehub-recent-trade";
+let recentTradeSaveFailed = false;
+
+function showRecentTrade(trade) {
+  recentTradeLink.hidden = !trade;
+  if (trade) {
+    recentTradeLink.href = `#trade/${trade.id}`;
+    recentTradeName.textContent = trade.name;
+  }
+}
+
+function rememberTrade(trade) {
+  try {
+    localStorage.setItem(recentTradeKey, trade.id);
+    recentTradeSaveFailed = false;
+    recentTradeStatus.textContent = "";
+    showRecentTrade(trade);
+  } catch (error) {
+    console.warn("Could not save the recent trade shortcut.", error);
+    recentTradeSaveFailed = true;
+    showRecentTrade(null);
+    recentTradeStatus.textContent = "Your last trade cannot be saved on this browser.";
+  }
+}
+
+function loadRecentTrade() {
+  if (recentTradeSaveFailed) return;
+  try {
+    const id = localStorage.getItem(recentTradeKey);
+    recentTradeStatus.textContent = "";
+    showRecentTrade(trades.find((trade) => trade.id === id));
+  } catch (error) {
+    console.warn("Could not load the recent trade shortcut.", error);
+    showRecentTrade(null);
+    recentTradeStatus.textContent = "Your last trade cannot be saved on this browser.";
+  }
+}
 
 function externalLink(url, label, description) {
   return `<a class="resource-link" href="${url}" target="_blank" rel="noopener noreferrer"><span><strong>${label}</strong><small>${description}</small></span><span aria-hidden="true">↗</span></a>`;
@@ -331,6 +371,7 @@ function showCurrentRoute() {
     homeView.hidden = true;
     detailView.hidden = false;
     renderDetail(trade, section);
+    rememberTrade(trade);
     window.scrollTo(0, 0);
     document.getElementById("detail-title").focus({ preventScroll: true });
     const activeTab = document.querySelector(".sub-nav [aria-current='page']");
@@ -338,6 +379,7 @@ function showCurrentRoute() {
   } else {
     homeView.hidden = false;
     detailView.hidden = true;
+    loadRecentTrade();
     document.title = "ApprenticeHub - Find your trade";
   }
 }
