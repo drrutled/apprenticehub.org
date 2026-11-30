@@ -13,6 +13,8 @@ Apprenticeship requirements, training length, funding, and certification can var
 
 Forum discussions and buy/sell listings appear only in the trade where they were posted. They are public and can be read without an account.
 
+On phones, the guide section menu stays available while scrolling. The directory's clear-filters button resets both the search and trade category, and changing the province does not reset an in-progress practice test or forum form.
+
 ## Updating the site
 
 - `index.html` contains the page structure.

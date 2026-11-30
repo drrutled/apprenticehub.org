@@ -158,6 +158,7 @@ const searchInput = document.getElementById("trade-search");
 const provinceSelect = document.getElementById("province-select");
 const locationNote = document.getElementById("location-note");
 const resultCount = document.getElementById("result-count");
+const clearTradeFilters = document.getElementById("clear-trade-filters");
 
 function externalLink(url, label, description) {
   return `<a class="resource-link" href="${url}" target="_blank" rel="noopener noreferrer"><span><strong>${label}</strong><small>${description}</small></span><span aria-hidden="true">↗</span></a>`;
@@ -171,9 +172,10 @@ function renderTrades() {
   const upcoming = activeGroup !== "all" ? [] : upcomingTrades.filter((name) => !tradeCatalog.some((t) => t.title === name) && name.toLowerCase().includes(query));
   const count = matches.length + upcoming.length;
   resultCount.textContent = `${count} ${count === 1 ? "trade" : "trades"}`;
+  clearTradeFilters.hidden = !query && activeGroup === "all";
 
   if (!count) {
-    tradeGrid.innerHTML = '<div class="empty-state">No trade matches that search. Try another name or visit the Red Seal trade list linked above.</div>';
+    tradeGrid.innerHTML = '<div class="empty-state">No trades match your search and filters. Try another name or clear the filters above.</div>';
     return;
   }
 
@@ -266,7 +268,7 @@ function renderDetail(trade, section = "overview") {
       <select id="detail-province-select">${Array.from(provinceSelect.options, (option) => `<option value="${escapeHtml(option.value)}"${option.value === province ? " selected" : ""}>${escapeHtml(option.textContent)}</option>`).join("")}</select>
       </label><span>Training length, entry requirements, grants, and certification can vary by location.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>
     ${subNav}
-    ${section !== "overview" ? `<div class="section-body">${renderSheetMetalSection(section)}</div>` : `${tiles}${startHere}<div class="facts-grid" aria-label="Apprenticeship overview">
+    ${section !== "overview" ? `<div class="section-body" tabindex="-1">${renderSheetMetalSection(section)}</div>` : `${tiles}${startHere}<div class="facts-grid" aria-label="Apprenticeship overview">
       <div class="fact"><div class="fact-label">How training works</div><strong>Paid workplace learning plus technical instruction</strong></div>
       <div class="fact"><div class="fact-label">How long it takes</div><strong>${trade.duration}</strong><small>Typical estimate from Job Bank; local requirements vary.</small></div>
       <div class="fact"><div class="fact-label">Certification</div><strong>Ask your local authority about completion and Red Seal options</strong></div>
@@ -305,6 +307,7 @@ function renderDetail(trade, section = "overview") {
 
 function showCurrentRoute() {
   const quizView = document.getElementById("quiz-view");
+  const previousTrade = !detailView.hidden ? detailView.dataset.trade : "";
   const authParams = new URLSearchParams(window.location.hash.slice(1));
   if (authParams.get("type") === "recovery" || authParams.has("error_description")) {
     homeView.hidden = true;
@@ -329,15 +332,35 @@ function showCurrentRoute() {
   if (trade) {
     homeView.hidden = true;
     detailView.hidden = false;
+    detailView.dataset.trade = trade.id;
     renderDetail(trade, section);
-    window.scrollTo(0, 0);
-    document.getElementById("detail-title").focus({ preventScroll: true });
-    const activeTab = document.querySelector(".sub-nav [aria-current='page']");
-    if (activeTab) activeTab.scrollIntoView({ block: "nearest", inline: "center" });
+    const nav = detailContent.querySelector(".trade-nav");
+    const activeTab = nav?.querySelector("[aria-current='page']");
+    if (nav && activeTab && nav.clientWidth) {
+      const tabRect = activeTab.getBoundingClientRect();
+      const navRect = nav.getBoundingClientRect();
+      if (tabRect.right > navRect.right || tabRect.left < navRect.left) {
+        nav.scrollLeft += tabRect.left - navRect.left - 20;
+      }
+    }
+    const sectionBody = detailContent.querySelector(".section-body");
+    if (previousTrade === trade.id && sectionBody) {
+      sectionBody.focus({ preventScroll: true });
+      sectionBody.scrollIntoView({ block: "start" });
+    } else {
+      window.scrollTo(0, 0);
+      document.getElementById("detail-title").focus({ preventScroll: true });
+    }
   } else {
+    const wasAway = homeView.hidden;
     homeView.hidden = false;
     detailView.hidden = true;
     document.title = "ApprenticeHub - Find your trade";
+    if (wasAway) {
+      const target = document.getElementById(window.location.hash.slice(1));
+      if (target && homeView.contains(target)) target.scrollIntoView({ block: "start" });
+      else window.scrollTo(0, 0);
+    }
   }
 }
 
@@ -352,10 +375,17 @@ groupBar.addEventListener("click", (event) => {
   renderTrades();
 });
 searchInput.addEventListener("input", renderTrades);
+clearTradeFilters.addEventListener("click", () => {
+  searchInput.value = "";
+  activeGroup = "all";
+  groupBar.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.group === "all")));
+  renderTrades();
+  searchInput.focus();
+});
 provinceSelect.addEventListener("change", () => {
   locationNote.textContent = `Showing Canada-wide resources. For ${provinceSelect.value}, confirm local apprenticeship rules, training, and funding with the official authority.`;
   const { trade, section } = parseRoute();
-  if (trade) renderDetail(trade, section);
+  if (trade && (section === "overview" || section === "jobs")) renderDetail(trade, section);
 });
 const provincialRules = {
   "Alberta": { authority: "Apprenticeship and Industry Training (Alberta)", safety: "Alberta Occupational Health and Safety", comp: ["WCB Alberta", "https://www.wcb.ab.ca"], notes: [] },
