@@ -298,8 +298,8 @@ function tradeStats(trade, pack) {
 }
 
 function reportErrorLink(trade, section) {
-  const subject = encodeURIComponent(`Correction: ${trade.name} (${section})`);
-  const body = encodeURIComponent(`Page: https://apprenticehub.org/#trade/${trade.id}${section === "overview" ? "" : `/${section}`}\n\nWhat looks wrong, and what source shows the correct information:\n`);
+  const subject = encodeURIComponent(`Feedback: ${trade.name} (${section})`);
+  const body = encodeURIComponent(`Page: https://apprenticehub.org/#trade/${trade.id}${section === "overview" ? "" : `/${section}`}\n\nMistake or suggestion (for a mistake, please include a source showing the correct information):\n`);
   return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 }
 
@@ -307,7 +307,7 @@ function renderTrustNote(trade, section) {
   return `<aside class="trust-note" aria-label="About this guide's information">
     <strong>Study aid, not official advice.</strong>
     <span>Practice questions and explanations are original and are not official Red Seal exam content. Confirm requirements with the <a href="${trade.profileUrl}" target="_blank" rel="noopener noreferrer">official trade standard</a> and your <a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">local apprenticeship authority</a>.</span>
-    <a class="report-link" href="${reportErrorLink(trade, section)}">Spot a mistake? Report it</a>
+    <a class="report-link" href="${reportErrorLink(trade, section)}">Spot a mistake or have a suggestion? Tell us</a>
   </aside>`;
 }
 
