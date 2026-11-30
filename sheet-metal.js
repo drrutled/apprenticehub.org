@@ -174,7 +174,7 @@ const practiceBank = {
     { q: "GMAW (MIG) welding uses:", options: ["A stick electrode coated in flux", "A continuously fed wire and shielding gas", "A tungsten electrode with a separate filler rod", "An oxy-fuel flame fed by two gas cylinders"], answer: 1, explain: "GMAW feeds consumable wire while gas shields the weld." },
     { q: "Turning vanes in a rectangular elbow are used to:", options: ["Add structural strength to the sides of the elbow", "Reduce turbulence and pressure loss", "Hold insulation against the inside of the duct", "Increase leakage at the elbow joint"], answer: 1, explain: "They guide air smoothly around the bend." },
     { q: "Duct sealant is applied mainly at:", options: ["Hangers and support straps along the run", "Joints and seams", "Duct interiors only, as a full coating", "Areas that will be painted later"], answer: 1, explain: "Sealing joints and seams reduces air leakage." },
-    { q: "In a three-piece 90° round elbow, each half gore changes the airflow direction by:", options: ["22.5°", "30°", "45°", "90°"], answer: 2, explain: "Two half gores share the 90° turn equally." },
+    { q: "In a three-piece 90° round elbow, what is the angle of each half gore?", options: ["22.5°", "30°", "45°", "90°"], answer: 0, explain: "A full gore is 90° ÷ (3 pieces − 1) = 45°. The two end pieces are half gores, so each is 22.5°: 22.5° + 45° + 22.5° = 90°." },
     { q: "Why should burrs be removed from cut edges?", options: ["Safety and proper fit", "To make the metal heavier for better strength", "To change the gauge of the sheet", "It is purely cosmetic, with no effect on fit"], answer: 0, explain: "Burrs cut people and prevent tight seams and joints." }
   ],
   3: [
