@@ -303,19 +303,43 @@ function reportErrorLink(trade, section) {
   return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
 }
 
+const provinceCodes = {
+  "Newfoundland and Labrador": "NL", "Nova Scotia": "NS", "Prince Edward Island": "PE", "New Brunswick": "NB", "Quebec": "QC",
+  "Ontario": "ON", "Manitoba": "MB", "Saskatchewan": "SK", "Alberta": "AB", "British Columbia": "BC",
+  "Yukon": "YT", "Northwest Territories": "NT", "Nunavut": "NU"
+};
+
+function renderProvinceStatus(province, trade) {
+  const code = provinceCodes[province];
+  const data = typeof provinceTradeData === "undefined" ? null : provinceTradeData[trade.id];
+  if (!code || !data) return "";
+  const has = (key) => data[key].includes(code);
+  const local = data.names[code];
+  const rows = [
+    ["Certification available", has("cert") ? "Yes" : "Not listed for this trade"],
+    ...(has("cert") ? [["Certification is", has("compulsory") ? "Compulsory" : "Voluntary"]] : []),
+    ["Apprenticeship program", has("program") ? "Offered" : "Not listed for this trade"],
+    ["Red Seal endorsement", has("endorse") ? "Available" : "Not listed for this trade"],
+    ...(local ? [["Called in this province", escapeHtml(local)]] : [])
+  ];
+  return `<dl class="province-status">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
+    <p class="fine-print">From the Red Seal trade table. Training hours and levels are set by each province; ask the authority.</p>`;
+}
+
 function renderProvincePanel(province, trade) {
   const rules = provincialRules[province];
   if (!rules) return "";
   const comp = rules.comp ? `<li><strong>Workers' compensation:</strong> ${linkOrText(escapeHtml(rules.comp[0]), rules.comp[1])}</li>` : "";
   const notes = rules.notes.map((note) => `<li>${note}</li>`).join("");
   return `<section class="province-panel" aria-label="${escapeHtml(province)} apprenticeship details">
-    <h2>In ${escapeHtml(province)}</h2>
+    <h2>${escapeHtml(trade.name)} in ${escapeHtml(province)}</h2>
+    ${renderProvinceStatus(province, trade)}
     <ul>
       <li><strong>Apprenticeship authority:</strong> ${linkOrText(escapeHtml(rules.authority), rules.url || nationalResources.provinces)}</li>
       <li><strong>Workplace safety:</strong> ${linkOrText(escapeHtml(rules.safety), rules.safetyUrl)}</li>
       ${comp}${notes}
     </ul>
-    <p class="fine-print">Hours, number of levels, and whether this trade is compulsory differ by province. Ask the authority for ${escapeHtml(trade.name)} in ${escapeHtml(province)} before you plan.</p>
+    <p class="fine-print">Ask the authority for hours and levels for ${escapeHtml(trade.name)} in ${escapeHtml(province)} before you plan.</p>
   </section>`;
 }
 
