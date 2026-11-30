@@ -1,0 +1,77 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+function openSite(storage, hash = "#home-view") {
+  const elements = new Map();
+  function element(id) {
+    if (!elements.has(id)) elements.set(id, {
+      hidden: false, value: id === "province-select" ? "Ontario" : "", textContent: "",
+      offsetHeight: 76, addEventListener() {}, setAttribute() {}, focus() {}
+    });
+    return elements.get(id);
+  }
+  const context = vm.createContext({
+    tradeCatalog: [], tradePacks: {}, localStorage: storage,
+    document: {
+      getElementById: element, querySelector: (selector) => selector === ".site-header" ? element("header") : null,
+      documentElement: { style: { setProperty() {} } }
+    },
+    window: { location: { hash }, addEventListener() {}, scrollTo() {} },
+    URLSearchParams, console: { warn() {} }
+  });
+  vm.runInContext(fs.readFileSync(`${__dirname}/app.js`, "utf8"), context);
+  context.renderDetail = () => {};
+  return { context, element, navigate: (route) => {
+    context.window.location.hash = route;
+    context.showCurrentRoute();
+  } };
+}
+
+test("last viewed trade is remembered across visits and replaced by another trade", () => {
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  let site = openSite(storage);
+  assert.equal(site.element("recent-trade").hidden, true);
+  site.navigate("#trade/plumbing/games");
+  site.navigate("#browse");
+  assert.equal(site.element("recent-trade").href, "#trade/plumbing");
+  assert.equal(site.element("recent-trade-name").textContent, "Plumbing");
+  assert.equal(site.element("recent-trade").hidden, false);
+
+  site = openSite(storage);
+  assert.equal(site.element("recent-trade-name").textContent, "Plumbing");
+  site.navigate("#trade/electrician");
+  site.navigate("#home-view");
+  assert.equal(site.element("recent-trade").href, "#trade/electrician");
+  assert.equal(site.element("recent-trade-name").textContent, "Construction Electrician");
+
+  site.navigate("#trade/not-a-trade");
+  assert.equal(site.element("recent-trade").href, "#trade/electrician");
+  values.set("apprenticehub-recent-trade", "removed-trade");
+  site.navigate("#home-view");
+  assert.equal(site.element("recent-trade").hidden, true);
+});
+
+test("blocked storage reports the unavailable shortcut without breaking navigation", () => {
+  const storage = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); } };
+  const site = openSite(storage);
+  assert.equal(site.element("recent-trade").hidden, true);
+  assert.match(site.element("recent-trade-status").textContent, /cannot be saved/);
+  site.navigate("#trade/plumbing");
+  assert.equal(site.element("detail-view").hidden, false);
+  site.navigate("#home-view");
+  assert.equal(site.element("home-view").hidden, false);
+  assert.match(site.element("recent-trade-status").textContent, /cannot be saved/);
+});
+
+test("a failed save does not present an older trade as the last viewed", () => {
+  const storage = { getItem: () => "plumbing", setItem() { throw new Error("blocked"); } };
+  const site = openSite(storage);
+  assert.equal(site.element("recent-trade-name").textContent, "Plumbing");
+  site.navigate("#trade/electrician");
+  site.navigate("#home-view");
+  assert.equal(site.element("recent-trade").hidden, true);
+  assert.match(site.element("recent-trade-status").textContent, /cannot be saved/);
+});
