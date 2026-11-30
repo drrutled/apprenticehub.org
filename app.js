@@ -149,9 +149,7 @@ const tradeGroupOf = {
   baker: "service", cook: "service", hairstylist: "service", "landscape-horticulturist": "service"
 };
 const defaultDescription = "Explore Canadian skilled trades, apprenticeship pathways, unions, employers, funding, and starter tool lists.";
-const groupAccent = { construction: "#f4a900", metal: "#ee7b3a", mechanical: "#5aaedb", service: "#8cc7a1" };
 const groupLabels = Object.fromEntries(tradeGroups);
-function accentFor(id) { return groupAccent[tradeGroupOf[id]] || groupAccent.construction; }
 let activeGroup = "all";
 const tradePageSize = 6;
 let visibleTradeCount = tradePageSize;
@@ -248,7 +246,7 @@ function renderTrades() {
   }
 
   const pilotCards = matches.slice(0, visibleTradeCount).map((trade) => `
-    <a class="trade-card" style="--safety:${accentFor(trade.id)}" href="#trade/${trade.id}" aria-label="Open the ${trade.name} guide">
+    <a class="trade-card" href="#trade/${trade.id}" aria-label="Open the ${trade.name} guide">
       <span class="card-top"><span class="trade-art">${trade.icon}</span><span class="available-tag">${groupLabels[tradeGroupOf[trade.id]] || "Full guide"}</span></span>
       <h3>${trade.name}</h3>
       <p>${trade.summary}</p>
@@ -418,7 +416,6 @@ function renderDetail(trade, section = "overview") {
     </div>`}
     ${renderTrustNote(trade, section)}
   `;
-  detailView.style.setProperty("--safety", accentFor(trade.id));
   detailContent.querySelector("#print-plan")?.addEventListener("click", () => window.print());
   setPageMeta(`${trade.name} apprenticeship guide - ApprenticeHub`, `${trade.summary} Study aids, practice questions, tools, jobs and funding links for Canadian apprentices.`);
   detailContent.querySelector("#detail-province-select").addEventListener("change", (event) => {
@@ -465,7 +462,7 @@ function renderCompare(root, firstId, secondId) {
         <label>Second trade<select id="compare-b">${options(second)}</select></label>
       </div>
       <div class="compare-table-wrap"><table class="ref-table compare-table">
-        <thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col" style="--safety:${accentFor(first.id)}">${escapeHtml(first.name)}</th><th scope="col" style="--safety:${accentFor(second.id)}">${escapeHtml(second.name)}</th></tr></thead>
+        <thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col">${escapeHtml(first.name)}</th><th scope="col">${escapeHtml(second.name)}</th></tr></thead>
         <tbody>${rows.map(([key, label]) => `<tr><th scope="row">${label}</th><td>${cell(first, key)}</td><td>${cell(second, key)}</td></tr>`).join("")}</tbody>
       </table></div>
       <p class="compare-links"><a class="tile-link" href="#trade/${first.id}">Open ${escapeHtml(first.name)} guide →</a> <a class="tile-link" href="#trade/${second.id}">Open ${escapeHtml(second.name)} guide →</a></p>
