@@ -1,7 +1,7 @@
 function renderMatchingGame(trade) {
   return `<section class="content-block">
     <h2>${escapeHtml(trade.name)} matching game</h2>
-    <p>Pick a term, then pick its meaning. Match all four pairs to finish the round. These terms come from this trade's reference glossary.</p>
+    <p>Tap a term, then its meaning. Match the pairs to unlock the next round!</p>
     <p class="fine-print">A study aid, not official exam or safety guidance. Follow your training and local requirements.</p>
     <div id="matching-game"></div>
   </section>`;
@@ -12,30 +12,43 @@ function bindMatchingGame(root, trade) {
   let pairs;
   let selected;
   let matched;
+  let remaining = [];
+  let round = 0;
+  const roundSize = Math.min(4, trade.glossary.length);
+
+  if (!roundSize) {
+    game.innerHTML = '<p class="matching-status">No glossary terms are available for this trade yet.</p>';
+    return;
+  }
 
   function startRound() {
-    pairs = shuffle(trade.glossary).slice(0, 4);
+    pairs = [];
+    while (pairs.length < roundSize) {
+      if (!remaining.length) remaining = shuffle(trade.glossary).filter((pair) => !pairs.includes(pair));
+      pairs.push(remaining.shift());
+    }
+    round++;
     selected = null;
     matched = new Set();
     const definitions = shuffle(pairs.map((_, index) => index));
     game.innerHTML = `
+      <div class="matching-progress"><strong>Round ${round}</strong><span id="matching-count">0 / ${pairs.length} matched</span></div>
       <div class="matching-columns">
         <section><h3>Terms</h3><div class="matching-list">${pairs.map(([term], index) =>
           `<button type="button" class="matching-choice" data-term="${index}" aria-pressed="false">${escapeHtml(term)}</button>`).join("")}</div></section>
         <section><h3>Meanings</h3><div class="matching-list">${definitions.map((index) =>
           `<button type="button" class="matching-choice" data-definition="${index}">${escapeHtml(pairs[index][1])}</button>`).join("")}</div></section>
       </div>
-      <p class="matching-status" id="matching-status" role="status" aria-live="polite">Choose a term to begin. 0 of ${pairs.length} pairs matched.</p>
-      <button class="quiz-start" id="matching-restart" type="button">New round</button>`;
+      <p class="matching-status" id="matching-status" role="status" aria-live="polite" tabindex="-1">Choose a term to begin.</p>`;
 
     const terms = [...game.querySelectorAll("[data-term]")];
     const meanings = [...game.querySelectorAll("[data-definition]")];
     const status = game.querySelector("#matching-status");
-    const restart = game.querySelector("#matching-restart");
+    const count = game.querySelector("#matching-count");
     terms.forEach((button) => button.addEventListener("click", () => {
       selected = Number(button.dataset.term);
       terms.forEach((term) => term.setAttribute("aria-pressed", String(Number(term.dataset.term) === selected)));
-      status.textContent = `Selected ${pairs[selected][0]}. Now choose its meaning. ${matched.size} of ${pairs.length} pairs matched.`;
+      status.textContent = `${pairs[selected][0]} selected. Now find its meaning.`;
     }));
     meanings.forEach((button) => button.addEventListener("click", () => {
       if (selected === null) {
@@ -48,6 +61,7 @@ function bindMatchingGame(root, trade) {
       }
       const term = pairs[selected][0];
       matched.add(selected);
+      count.textContent = `${matched.size} / ${pairs.length} matched`;
       const termButton = terms.find((item) => Number(item.dataset.term) === selected);
       termButton.disabled = true;
       termButton.setAttribute("aria-pressed", "false");
@@ -56,14 +70,20 @@ function bindMatchingGame(root, trade) {
       button.classList.add("is-matched");
       selected = null;
       status.textContent = matched.size === pairs.length
-        ? `Great work! You matched all ${pairs.length} pairs. Try a new round.`
-        : `Correct: ${term}. ${matched.size} of ${pairs.length} pairs matched. Choose another term.`;
-      (terms.find((item) => !item.disabled) || restart).focus();
+        ? `Great work! All ${pairs.length} matched. Next round coming up!`
+        : `Nice match: ${term}! Pick another term.`;
+      if (matched.size === pairs.length) {
+        status.focus({ preventScroll: true });
+        setTimeout(() => {
+          if (!game.isConnected) return;
+          const keepFocus = document.activeElement === status;
+          startRound();
+          if (keepFocus) game.querySelector("[data-term]").focus({ preventScroll: true });
+        }, 2000);
+      } else {
+        terms.find((item) => !item.disabled).focus({ preventScroll: true });
+      }
     }));
-    restart.addEventListener("click", () => {
-      startRound();
-      game.querySelector("[data-term]").focus();
-    });
   }
   startRound();
 }
