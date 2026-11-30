@@ -1,5 +1,5 @@
 // Update this address when the site-specific inbox is ready.
-const CONTACT_EMAIL = "rutledge@rogers.com";
+const CONTACT_EMAIL = "info@apprenticehub.org";
 
 const nationalResources = {
   apprenticeship: "https://www.canada.ca/en/services/jobs/training/support-skilled-trades-apprentices.html",
