@@ -466,7 +466,7 @@ function renderSheetMetalRules() {
     <section class="content-block"><h2>Buy and sell safety</h2>
       <p>Sales are between members. ApprenticeHub does not handle payments, shipping, or disputes, and does not guarantee any item or buyer. Meet in a public place, bring a friend if you can, inspect the item before paying, and don't send money in advance. Use your own judgement.</p></section>
     <section class="content-block"><h2>Privacy</h2>
-      <p>When you create a forum account we store your email address, a display name you choose, and the posts, replies, listings, photos, and reports you submit. Your display name and posts are public. Your email is not shown to other members. Accounts and content are stored with Supabase, a third-party service. Practice test scores and roadmap ticks stay in your own browser and are not sent to us. To request removal of your account or content, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p></section>
+      <p>When you create a forum account we store your email address, a display name you choose, and the posts, replies, listings, photos, and reports you submit. Your display name and posts are public. Your email is not shown to other members. Accounts and content are stored with Supabase, a third-party service. Practice test scores, learning path progress, and roadmap ticks stay in your own browser and are not sent to us. To request removal of your account or content, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p></section>
     <section class="content-block"><h2>Advice and links disclaimer</h2>
       <p>Content here is informal and for learning. It is not official Red Seal material or professional, legal, or safety advice. Always follow your employer's procedures, local codes, and your journeyperson's direction. External sites are maintained by others.</p></section>
     <section class="content-block"><h2>Affiliate disclosure</h2>
@@ -475,7 +475,7 @@ function renderSheetMetalRules() {
 
 function renderSheetMetalSection(section) {
   if (section === "flashcards") return renderSheetMetalFlashcards();
-  if (section === "games") return renderMatchingGame(P);
+  if (section === "games") return renderLearningPath(P) + renderMatchingGame(P);
   if (section === "progress") return renderSheetMetalProgress();
   if (section === "rules") return renderSheetMetalRules();
   if (section === "roadmap") return renderSheetMetalRoadmap();
@@ -562,7 +562,7 @@ function bindSheetMetalSection(section, root) {
     return;
   }
   if (section === "flashcards") { bindFlashcards(root); return; }
-  if (section === "games") { bindMatchingGame(root, P); return; }
+  if (section === "games") { bindLearningPath(root, P); bindMatchingGame(root, P); return; }
   if (section === "roadmap") {
     root.querySelectorAll("[data-road]").forEach((box) => box.addEventListener("change", () => {
       let saved = {};
