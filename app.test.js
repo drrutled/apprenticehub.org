@@ -97,6 +97,32 @@ test("featured guides exist in the actual trade catalog", () => {
   assert.equal(vm.runInContext("Object.keys(tradePacks).length", context), 54);
 });
 
+test("each trade guide displays every section tab and marks the current section", () => {
+  const packs = vm.createContext({});
+  for (const file of ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"]) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), packs);
+  }
+  const index = fs.readFileSync(`${__dirname}/index.html`, "utf8");
+  for (const [, file] of index.matchAll(/src="\/(trades\/[^"]+\.js)"/g)) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), packs);
+  }
+  const site = openSite({ getItem: () => null });
+  site.context.escapeHtml = vm.runInContext("escapeHtml", packs);
+  const tradePacks = vm.runInContext("tradePacks", packs);
+  assert.equal(Object.keys(tradePacks).length, 54);
+  for (const pack of Object.values(tradePacks)) {
+    const nav = site.context.renderTradeNav(pack, pack, "games");
+    const links = [...nav.matchAll(/<a href="([^"]+)"([^>]*)>/g)];
+    assert.equal(links.length, pack.sections.length, pack.id);
+    for (const section of pack.sections) {
+      const href = `#trade/${pack.id}${section.id === "overview" ? "" : `/${section.id}`}`;
+      const link = links.find((match) => match[1] === href);
+      assert.ok(link, `${pack.id}: ${section.id}`);
+      assert.equal(link[2].includes('aria-current="page"'), section.id === "games");
+    }
+  }
+});
+
 test("last viewed trade is remembered across visits and replaced by another trade", () => {
   const values = new Map();
   const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
