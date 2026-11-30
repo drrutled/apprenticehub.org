@@ -752,3 +752,7 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .province-panel h2 { margin: 0 0 8px; font-size: 16px; }
 .province-panel ul { margin: 0; padding-left: 18px; color: #d4d2ca; }
 .province-panel a { color: var(--safety); }
+.province-status { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin: 0 0 12px; }
+.province-status div { padding: 8px 10px; border: 1px solid var(--line); background: rgba(0, 0, 0, .2); }
+.province-status dt { color: var(--muted); font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.province-status dd { margin: 2px 0 0; font-weight: 700; }

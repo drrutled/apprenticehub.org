@@ -229,3 +229,22 @@ test("guide overview shows the selected province's authority and the sheet metal
   assert.match(html, /Welder in Alberta/);
   assert.match(vm.runInContext(`trades.find((trade) => trade.id === "sheet-metal").duration`, site.context), /Ontario: 9,000 hours/);
 });
+
+test("guide province status follows the Red Seal table for every trade and province", () => {
+  const { catalog, packs } = loadRealCatalog();
+  const site = openSite({ getItem: () => null }, "#home-view", catalog);
+  site.context.escapeHtml = (text) => String(text);
+  vm.runInContext(fs.readFileSync(`${__dirname}/province-data.js`, "utf8"), site.context);
+  const data = vm.runInContext("provinceTradeData", site.context);
+  assert.equal(Object.keys(data).length, 54);
+  for (const trade of [...catalog, { id: "sheet-metal", name: "Sheet Metal Worker" }, { id: "plumbing", name: "Plumbing" }, { id: "electrician", name: "Electrician" }]) {
+    assert.ok(data[trade.id], trade.id);
+  }
+  const html = (id, province) => site.context.renderProvinceStatus(province, { id, name: id });
+  assert.match(html("electrician", "Ontario"), /Compulsory/);
+  assert.match(html("electrician", "Ontario"), /Electrician - Construction and Maintenance/);
+  assert.match(html("welder", "Yukon"), /Certification available/);
+  assert.match(html("drywall-finisher-plasterer", "Alberta"), /Not listed for this trade/);
+  assert.doesNotMatch(html("drywall-finisher-plasterer", "Alberta"), /Certification is/);
+  assert.match(html("baker", "Ontario"), /Voluntary/);
+});
