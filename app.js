@@ -292,7 +292,7 @@ function countOf(list) { return Array.isArray(list) ? list.length : 0; }
 function tradeStats(trade, pack) {
   return {
     questions: pack ? Object.values(pack.practiceBank || {}).reduce((sum, bank) => sum + countOf(bank), 0) : 0,
-    cards: pack ? countOf(pack.cards) : 0,
+    cards: pack ? countOf(pack.cards) + countOf(pack.glossary) : 0,
     terms: pack ? countOf(pack.glossary) : 0
   };
 }

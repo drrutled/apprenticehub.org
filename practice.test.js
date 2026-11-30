@@ -183,3 +183,32 @@ test("the practice page offers a review only when questions are due", () => {
   vm.runInContext("recordReview(P.practiceBank[1], [false, false], Date.now())", context);
   assert.match(vm.runInContext("renderReviewCard()", context), /data-quiz="review"/);
 });
+
+test("flashcards set aside learned cards, keep the rest, and start over restores them", () => {
+  const { context, saved } = setup();
+  const nodes = {};
+  const node = (id) => nodes[id] ||= Object.assign(new Element(), { textContent: "", hidden: false, classList: { toggle() {}, add() {} } });
+  const root = { querySelector: (selector) => node(selector) };
+  vm.runInContext('P.cards = [{ front: "Formula?", back: "A = l x w" }]', context);
+  const total = vm.runInContext("allFlashcards().length", context);
+  assert.equal(total, 2);
+  vm.runInContext("bindFlashcards", context)(root);
+  const flip = () => node("#flashcard").handlers.click();
+  assert.match(node("#card-progress").textContent, /^0 of 2 learned/);
+  flip();
+  assert.equal(node("#card-rate").hidden, false);
+  node("#card-got").handlers.click();
+  assert.match(node("#card-progress").textContent, /^1 of 2 learned/);
+  assert.equal(Object.keys(JSON.parse(saved.get("test-cards"))).length, 1);
+  flip();
+  node("#card-again").handlers.click();
+  assert.match(node("#card-progress").textContent, /^1 of 2 learned/);
+  flip();
+  node("#card-got").handlers.click();
+  assert.match(node("#flashcard").textContent, /All cards learned/);
+  vm.runInContext("bindFlashcards", context)(root);
+  assert.match(node("#flashcard").textContent, /All cards learned/);
+  node("#card-reset").handlers.click();
+  assert.match(node("#card-progress").textContent, /^0 of 2 learned/);
+  assert.doesNotMatch(node("#flashcard").textContent, /All cards learned/);
+});

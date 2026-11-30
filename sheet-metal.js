@@ -437,36 +437,79 @@ function renderSheetMetalJobs() {
       <ul class="check-list plain">${P.tips.map((t) => `<li>${t}</li>`).join("")}</ul></section>`;
 }
 
-function renderSheetMetalFlashcards() {
-  const cards = [
+function allFlashcards() {
+  return [
     ...P.glossary.map(([t, d]) => ({ front: `What is: ${t}?`, back: d })),
     ...P.cards
   ];
-  window.smwCards = shuffle(cards);
+}
+
+function readLearnedCards() {
+  try { return JSON.parse(localStorage.getItem(`${P.store}-cards`) || "{}"); } catch { return {}; }
+}
+
+function writeLearnedCards(learned) {
+  try { localStorage.setItem(`${P.store}-cards`, JSON.stringify(learned)); return true; } catch { return false; }
+}
+
+function renderSheetMetalFlashcards() {
+  const total = allFlashcards().length;
   return `
     <section class="content-block"><h2>Flashcards</h2>
-      <p>Read the question, tap the card to see the answer, then tap again for the next card. Previous and Next also work. Cards come from the glossary and formulas on the Reference tab.</p>
+      <p>Tap the card to see the answer, then choose <strong>Got it</strong> or <strong>Still learning</strong>. Cards you know are set aside, and the rest keep coming back. Cards come from the glossary and formulas on the Reference tab.</p>
+      <p class="card-progress" id="card-progress" aria-live="polite"></p>
       <button class="flashcard" id="flashcard" type="button" aria-live="polite"></button>
-      <div class="forum-actions"><button class="quiz-start" id="card-prev" type="button">Previous</button><button class="quiz-submit" id="card-next" type="button">Next</button><span class="fine-print" id="card-count"></span></div>
+      <div class="forum-actions" id="card-rate" hidden><button class="quiz-submit" id="card-got" type="button">Got it</button><button class="quiz-start" id="card-again" type="button">Still learning</button></div>
+      <div class="forum-actions"><button class="quiz-start" id="card-prev" type="button">Previous</button><button class="quiz-start" id="card-next" type="button">Next</button><button class="quiz-start" id="card-reset" type="button">Start over (${total} cards)</button><span class="fine-print" id="card-count"></span></div>
+      <p class="fine-print" id="card-status" role="status"></p>
     </section>`;
 }
 
 function bindFlashcards(root) {
-  const cards = window.smwCards;
+  const everything = allFlashcards();
+  const learned = readLearnedCards();
+  let cards = shuffle(everything.filter((c) => !learned[c.front]));
   let index = 0;
   let flipped = false;
   const card = root.querySelector("#flashcard");
-  const show = () => {
-    card.textContent = flipped ? cards[index].back : cards[index].front;
-    card.classList.toggle("is-flipped", flipped);
-    root.querySelector("#card-count").textContent = `${index + 1} of ${cards.length}`;
+  const rate = root.querySelector("#card-rate");
+  const status = root.querySelector("#card-status");
+  const progress = () => {
+    const done = everything.filter((c) => learned[c.front]).length;
+    root.querySelector("#card-progress").textContent = `${done} of ${everything.length} learned`;
   };
-  card.addEventListener("click", () => {
-    if (!flipped) { flipped = true; } else { index = (index + 1) % cards.length; flipped = false; }
+  const show = () => {
+    const finished = !cards.length;
+    card.disabled = finished;
+    rate.hidden = finished || !flipped;
+    root.querySelector("#card-prev").disabled = finished;
+    root.querySelector("#card-next").disabled = finished;
+    card.classList.toggle("is-flipped", flipped && !finished);
+    card.textContent = finished ? "All cards learned. Nice work! Use Start over to practise them again." : flipped ? cards[index].back : cards[index].front;
+    root.querySelector("#card-count").textContent = finished ? "" : `${index + 1} of ${cards.length} to go`;
+    progress();
+  };
+  const move = (step) => { if (cards.length) { index = (index + step + cards.length) % cards.length; flipped = false; show(); } };
+  card.addEventListener("click", () => { if (!flipped) { flipped = true; show(); } else move(1); });
+  root.querySelector("#card-next").addEventListener("click", () => move(1));
+  root.querySelector("#card-prev").addEventListener("click", () => move(-1));
+  root.querySelector("#card-again").addEventListener("click", () => move(1));
+  root.querySelector("#card-got").addEventListener("click", () => {
+    learned[cards[index].front] = true;
+    status.textContent = writeLearnedCards(learned) ? "" : "Progress cannot be saved on this browser, so it will reset when you leave.";
+    cards.splice(index, 1);
+    if (index >= cards.length) index = 0;
+    flipped = false;
     show();
   });
-  root.querySelector("#card-next").addEventListener("click", () => { index = (index + 1) % cards.length; flipped = false; show(); });
-  root.querySelector("#card-prev").addEventListener("click", () => { index = (index - 1 + cards.length) % cards.length; flipped = false; show(); });
+  root.querySelector("#card-reset").addEventListener("click", () => {
+    Object.keys(learned).forEach((key) => delete learned[key]);
+    writeLearnedCards(learned);
+    cards = shuffle(everything);
+    index = 0;
+    flipped = false;
+    show();
+  });
   show();
 }
 
