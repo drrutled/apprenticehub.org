@@ -9,6 +9,8 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 - Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
 - Responsive layout with no framework; the optional community features load the Supabase client.
 
+The directory shows trades in batches; search and trade-type filters still apply to the full directory. Each trade overview highlights common next steps, with other resources available in the expandable section and the guide-section selector.
+
 Apprenticeship requirements, training length, funding, and certification can vary by jurisdiction. The guides link to official sources and avoid presenting one national duration as universal. Tool lists are informational, not purchase requirements. Each guide includes learning resources and an optional community forum with a buy/sell board that supports listing photos.
 
 Forum discussions and buy/sell listings appear only in the trade where they were posted. They are public and can be read without an account.

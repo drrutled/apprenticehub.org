@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://apprenticehub.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=practice-feedback1">
+  <link rel="stylesheet" href="/styles.css?v=streamline1">
   <title>ApprenticeHub - Find your trade</title>
 </head>
 <body>
@@ -41,6 +41,7 @@
           </a>
           <p class="fine-print" id="recent-trade-status" role="status"></p>
           <p class="hero-copy">Explore what the work is like, how apprenticeships get started, who hires, where to find support, and what tools you may need. Built for people choosing a trade and people already on the job.</p>
+          <a class="browse-button" href="#browse">Browse trade guides <span aria-hidden="true">→</span></a>
           <a class="quiz-button" href="#quiz">Not sure which trade fits you? Take the 4-question quiz <span aria-hidden="true">→</span></a>
           <div class="hero-stats" aria-label="Directory details">
             <span class="stat-chip"><strong>Canada-wide</strong> resource links</span>
@@ -48,38 +49,6 @@
             <span class="stat-chip">Province-aware guidance</span>
           </div>
         </div>
-        <aside class="hero-card" aria-label="Find your path">
-          <p class="hero-card-label">Find your path</p>
-          <div class="hero-path">
-            <a class="hero-path-link" href="#browse">
-              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="27" cy="27" r="16" stroke="currentColor" stroke-width="4"/><path d="m39 39 15 15" stroke="currentColor" stroke-width="4" stroke-linecap="square"/></svg>
-              <span><strong>Choose a trade</strong><small>Explore 54 trade guides</small></span><span class="hero-path-arrow" aria-hidden="true">→</span>
-            </a>
-            <a class="hero-path-link" href="#province-select">
-              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M50 26c0 14-18 29-18 29S14 40 14 26a18 18 0 1 1 36 0Z" stroke="currentColor" stroke-width="4"/><circle cx="32" cy="26" r="6" stroke="currentColor" stroke-width="4"/></svg>
-              <span><strong>Pick your province</strong><small>Find guidance for your area</small></span><span class="hero-path-arrow" aria-hidden="true">→</span>
-            </a>
-            <a class="hero-path-link" href="#start-here-title">
-              <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M18 12H10v43h44V12h-8M24 8h16v9H24zM21 33l7 7 15-16" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/></svg>
-              <span><strong>Plan your next step</strong><small>Get started with confidence</small></span><span class="hero-path-arrow" aria-hidden="true">→</span>
-            </a>
-          </div>
-          <div class="hero-card-footer"><span>Your future in the trades starts here</span><span aria-hidden="true">↗</span></div>
-        </aside>
-      </section>
-
-      <section class="spotlight" aria-labelledby="start-here-title">
-        <div class="section-heading"><div>
-          <p class="eyebrow">New to the trades?</p>
-          <h2 id="start-here-title">Start here</h2>
-          <p>Three quick steps before you commit to a trade.</p>
-        </div></div>
-        <div class="tile-grid">
-          <a class="tile" href="#browse-title"><strong>1. Browse trades</strong><span>Search the Red Seal list and open any guide, many with an intro video</span><span class="tile-arrow" aria-hidden="true">→</span></a>
-          <a class="tile" href="https://red-seal.ca/eng/welcome.shtml" target="_blank" rel="noopener noreferrer"><strong>2. Check the official list</strong><span>Red Seal trade standards and requirements, maintained by the federal government</span><span class="tile-arrow" aria-hidden="true">↗</span></a>
-          <button type="button" class="tile tile-button" id="rules-toggle" aria-expanded="false" aria-controls="rules-panel"><strong>3. Confirm locally</strong><span>Length, registration, and funding vary by province and employer</span><span class="tile-arrow" aria-hidden="true">↓</span></button>
-        </div>
-        <section class="rules-panel" id="rules-panel" hidden></section>
       </section>
 
       <section class="directory" id="browse" aria-labelledby="browse-title">
@@ -122,6 +91,21 @@
         <div class="group-chips" id="trade-groups" aria-label="Filter trades by type"></div>
         <p class="location-note" id="location-note" role="status"></p>
         <div class="trade-grid" id="trade-grid"></div>
+        <button class="show-more-trades" id="show-more-trades" type="button" hidden>Show more trades</button>
+      </section>
+
+      <section class="spotlight" aria-labelledby="start-here-title">
+        <div class="section-heading"><div>
+          <p class="eyebrow">New to the trades?</p>
+          <h2 id="start-here-title">Start here</h2>
+          <p>Three quick steps before you commit to a trade.</p>
+        </div></div>
+        <div class="tile-grid">
+          <a class="tile" href="#browse-title"><strong>1. Browse trades</strong><span>Search the Red Seal list and open any guide, many with an intro video</span><span class="tile-arrow" aria-hidden="true">→</span></a>
+          <a class="tile" href="https://red-seal.ca/eng/welcome.shtml" target="_blank" rel="noopener noreferrer"><strong>2. Check the official list</strong><span>Red Seal trade standards and requirements, maintained by the federal government</span><span class="tile-arrow" aria-hidden="true">↗</span></a>
+          <button type="button" class="tile tile-button" id="rules-toggle" aria-expanded="false" aria-controls="rules-panel"><strong>3. Confirm locally</strong><span>Length, registration, and funding vary by province and employer</span><span class="tile-arrow" aria-hidden="true">↓</span></button>
+        </div>
+        <section class="rules-panel" id="rules-panel" hidden></section>
       </section>
 
       <section class="next-step" id="about" aria-labelledby="about-title">
@@ -211,6 +195,6 @@
   <script src="/trades/transport-trailer-technician.js" defer></script>
   <script src="/trades/truck-transport-mechanic.js" defer></script>
   <script src="/trades/welder.js" defer></script>
-  <script src="/app.js?v=recent1" defer></script>
+  <script src="/app.js?v=streamline1" defer></script>
 </body>
 </html>

@@ -149,6 +149,8 @@ const tradeGroupOf = {
   baker: "service", cook: "service", hairstylist: "service", "landscape-horticulturist": "service"
 };
 let activeGroup = "all";
+const tradePageSize = 6;
+let visibleTradeCount = tradePageSize;
 
 const homeView = document.getElementById("home-view");
 const detailView = document.getElementById("detail-view");
@@ -158,6 +160,7 @@ const searchInput = document.getElementById("trade-search");
 const provinceSelect = document.getElementById("province-select");
 const locationNote = document.getElementById("location-note");
 const resultCount = document.getElementById("result-count");
+const showMoreTrades = document.getElementById("show-more-trades");
 const recentTradeLink = document.getElementById("recent-trade");
 const recentTradeName = document.getElementById("recent-trade-name");
 const recentTradeStatus = document.getElementById("recent-trade-status");
@@ -210,14 +213,17 @@ function renderTrades() {
   );
   const upcoming = activeGroup !== "all" ? [] : upcomingTrades.filter((name) => !tradeCatalog.some((t) => t.title === name) && name.toLowerCase().includes(query));
   const count = matches.length + upcoming.length;
-  resultCount.textContent = `${count} ${count === 1 ? "trade" : "trades"}`;
+  resultCount.textContent = count > visibleTradeCount
+    ? `Showing ${visibleTradeCount} of ${count} trades`
+    : `${count} ${count === 1 ? "trade" : "trades"}`;
+  showMoreTrades.hidden = count <= visibleTradeCount;
 
   if (!count) {
     tradeGrid.innerHTML = '<div class="empty-state">No trade matches that search. Try another name or visit the Red Seal trade list linked above.</div>';
     return;
   }
 
-  const pilotCards = matches.map((trade) => `
+  const pilotCards = matches.slice(0, visibleTradeCount).map((trade) => `
     <a class="trade-card" href="#trade/${trade.id}" aria-label="Open the ${trade.name} guide">
       <span class="card-top"><span class="trade-art">${trade.icon}</span><span class="available-tag">Full guide</span></span>
       <h3>${trade.name}</h3>
@@ -225,7 +231,7 @@ function renderTrades() {
       <span class="card-link"><span>${trade.category}</span><span aria-hidden="true">→</span></span>
     </a>
   `).join("");
-  const upcomingCards = upcoming.map((name) => `
+  const upcomingCards = upcoming.slice(0, Math.max(0, visibleTradeCount - matches.length)).map((name) => `
     <article class="trade-card upcoming-card">
       <div class="card-top"><span class="trade-art" aria-hidden="true">A</span><span class="coming-tag">Guide coming soon</span></div>
       <h3>${name}</h3>
@@ -263,23 +269,32 @@ function renderDetail(trade, section = "overview") {
   const pack = useTrade(trade.id);
   const isSheetMetal = Boolean(pack);
   const base = `#trade/${trade.id}`;
-  const subNav = isSheetMetal ? `<nav class="sub-nav trade-nav" aria-label="${trade.name} sections">${pack.sections.map((s) =>
+  const subNav = isSheetMetal ? `<nav class="sub-nav trade-nav" aria-label="${trade.name} quick links">${pack.sections.filter((s) => ["overview", "roadmap", "practice", "jobs"].includes(s.id)).map((s) =>
     `<a href="${base}${s.id === "overview" ? "" : `/${s.id}`}"${s.id === section ? ' aria-current="page"' : ""}>${s.label}</a>`).join("")}</nav>
-    <label class="trade-nav-mobile">Guide section
+    <label class="trade-nav-mobile">All guide sections
       <select id="trade-section-select">${pack.sections.map((s) => `<option value="${s.id}"${s.id === section ? " selected" : ""}>${s.label}</option>`).join("")}</select>
     </label>` : "";
-  const tiles = isSheetMetal ? `<div class="tile-grid" aria-label="${trade.name} toolkit">${[
+  const guideLinks = isSheetMetal ? [
     ["roadmap", "Roadmap", "Year-by-year checklist to certification"],
-    ["tools", "Buying tools", "Pro-grade tools and school supplies"],
     ["practice", "Practice tests", `${Object.values(pack.practiceBank).flat().length} questions and a mock Red Seal-style exam`],
+    ["jobs", "Jobs", "Openings, unions, and applying tips"],
+    ["tools", "Buying tools", "Pro-grade tools and school supplies"],
     ["flashcards", "Flashcards", "Glossary terms and formulas"],
     ["games", "Learning games", "Match trade terms with their meanings"],
     ["progress", "My progress", "Review your roadmap and practice scores"],
     ["reference", "Reference", "Formulas, tables, and glossary"],
     ["learn", "Videos & audio", "Watch and listen from beginner to journeyperson"],
-    ["jobs", "Jobs", "Openings, unions, and applying tips"],
     ["forum", "Forum and buy & sell", "Ask questions and trade gear locally"]
-  ].map(([id, title, text]) => `<a class="tile" href="${base}/${id}"><strong>${title}</strong><span>${text}</span><span class="tile-arrow" aria-hidden="true">→</span></a>`).join("")}</div>` : "";
+  ] : [];
+  const renderGuideLinks = (links) => links.map(([id, title, text]) =>
+    `<a class="tile" href="${base}/${id}"><strong>${title}</strong><span>${text}</span><span class="tile-arrow" aria-hidden="true">→</span></a>`).join("");
+  const tiles = isSheetMetal ? `<section class="guide-shortcuts" aria-labelledby="guide-shortcuts-title">
+    <h2 id="guide-shortcuts-title">Choose your next step</h2>
+    <div class="tile-grid">${renderGuideLinks(guideLinks.slice(0, 3))}</div>
+    <details class="guide-more"><summary>More learning and trade resources</summary>
+      <div class="tile-grid">${renderGuideLinks(guideLinks.slice(3))}</div>
+    </details>
+  </section>` : "";
   const startHere = isSheetMetal ? `<section class="content-block start-here"><h2>Start here</h2>
         <ol class="steps-list"><li><a href="${base}/roadmap">Read the roadmap</a> to see what each year of the apprenticeship looks like.</li><li><a href="${base}/tools">Check the tool guide</a> before you buy anything, and ask your employer what they supply.</li><li><a href="${base}/practice">Try a Year 1 practice test</a> to see where you stand, then use the <a href="${base}/flashcards">flashcards</a> to review.</li><li><a href="${base}/jobs">Look at jobs and unions</a> in ${province}.</li></ol></section>` : "";
   const insight = tradeInsights[trade.id];
@@ -391,10 +406,22 @@ groupBar.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-group]");
   if (!button) return;
   activeGroup = button.dataset.group;
+  visibleTradeCount = tradePageSize;
   groupBar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
   renderTrades();
 });
-searchInput.addEventListener("input", renderTrades);
+searchInput.addEventListener("input", () => {
+  visibleTradeCount = tradePageSize;
+  renderTrades();
+});
+showMoreTrades.addEventListener("click", () => {
+  visibleTradeCount += tradePageSize;
+  renderTrades();
+  if (showMoreTrades.hidden) {
+    tradeGrid.tabIndex = -1;
+    tradeGrid.focus({ preventScroll: true });
+  }
+});
 provinceSelect.addEventListener("change", () => {
   locationNote.textContent = `Showing Canada-wide resources. For ${provinceSelect.value}, confirm local apprenticeship rules, training, and funding with the official authority.`;
   const { trade, section } = parseRoute();

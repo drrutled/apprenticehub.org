@@ -9,7 +9,6 @@
   --line: rgba(243, 239, 230, .13);
   --green: #83b49a;
 }
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
@@ -94,7 +93,7 @@ button, input, select { font: inherit; }
 .hero {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(250px, .65fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   gap: 48px;
   min-height: 410px;
@@ -145,6 +144,17 @@ h1, h2, h3, p { margin-top: 0; }
   font-size: 16px;
   line-height: 1.7;
 }
+.browse-button {
+  display: inline-block;
+  margin: 0 12px 16px 0;
+  padding: 14px 18px;
+  background: var(--safety);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.browse-button:hover, .browse-button:focus-visible { background: var(--paper); outline: 2px solid var(--safety); outline-offset: 3px; }
 .hero-stats { display: flex; flex-wrap: wrap; gap: 10px; }
 .stat-chip {
   padding: 9px 12px;
@@ -156,32 +166,6 @@ h1, h2, h3, p { margin-top: 0; }
   text-transform: uppercase;
 }
 .stat-chip strong { color: var(--safety); }
-.hero-card {
-  position: relative;
-  padding: 26px;
-  border: 1px solid var(--line);
-  background: linear-gradient(145deg, rgba(255,255,255,.035), transparent 70%), var(--panel);
-  box-shadow: 12px 12px 0 rgba(244, 169, 0, .08);
-}
-.hero-card-label {
-  margin-bottom: 20px;
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-}
-.hero-path { display: grid; }
-.hero-path-link {
-  display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 15px;
-  padding: 12px 0;
-  color: var(--paper);
-  text-decoration: none;
-}
-.hero-path-link + .hero-path-link { border-top: 1px solid var(--line); }
 .recent-trade {
   display: grid;
   grid-template-columns: 34px minmax(0, 1fr) auto;
@@ -201,30 +185,22 @@ h1, h2, h3, p { margin-top: 0; }
 .recent-trade:focus-visible { outline: 2px solid var(--safety); outline-offset: 3px; }
 .recent-trade:hover .hero-path-arrow, .recent-trade:focus-visible .hero-path-arrow { transform: translateX(4px); }
 #recent-trade-status:empty { display: none; }
-.hero-path-link svg { width: 42px; height: 42px; color: var(--safety); }
-.hero-path-link strong { display: block; font-size: 13px; }
-.hero-path-link small { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; line-height: 1.4; }
 .hero-path-arrow { color: var(--safety); font-size: 19px; transition: transform .18s ease; }
-.hero-path-link:hover .hero-path-arrow, .hero-path-link:focus-visible .hero-path-arrow { transform: translateX(4px); }
-.hero-path-link:hover strong { color: var(--safety); }
-.hero-path-link:focus-visible { outline: 2px solid var(--safety); outline-offset: 3px; }
 #browse, #browse-title, #province-select, #start-here-title {
   scroll-margin-top: calc(var(--header-h, 76px) + 16px);
 }
-.hero-card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding-top: 17px;
-  border-top: 1px solid var(--line);
-  color: #d9d6cd;
-  font-size: 12px;
-  font-weight: 700;
-}
-.hero-card-footer span:last-child { color: var(--safety); font-size: 19px; }
-
 .directory { padding: 8px 0 86px; }
+.show-more-trades {
+  margin-top: 20px;
+  padding: 12px 18px;
+  border: 1px solid var(--safety);
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.show-more-trades:hover, .show-more-trades:focus-visible { background: var(--safety); color: var(--ink); outline: 2px solid var(--safety); outline-offset: 3px; }
 .section-heading {
   display: flex;
   align-items: end;
@@ -462,7 +438,7 @@ h1, h2, h3, p { margin-top: 0; }
 .detail-province, .trade-nav-mobile { color: #d4d2ca; font-size: 12px; font-weight: 700; }
 .detail-province { display: grid; gap: 5px; flex: 0 0 180px; }
 .detail-province select, .trade-nav-mobile select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); background: var(--ink); color: var(--paper); font: inherit; }
-.trade-nav-mobile { display: none; }
+.trade-nav-mobile { display: grid; gap: 6px; max-width: 320px; margin: 0 0 20px; }
 .facts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 30px; }
 .fact { padding: 18px; border: 1px solid var(--line); background: var(--panel); }
 .fact-label { margin-bottom: 9px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
@@ -513,7 +489,6 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer span:last-child { color: var(--paper); }
 
 @media (max-width: 850px) {
-  .hero { grid-template-columns: minmax(0, 1fr) 270px; gap: 26px; }
   .trade-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 650px) {
@@ -524,7 +499,6 @@ h1, h2, h3, p { margin-top: 0; }
   .shell { padding: 0 18px; }
   .hero { grid-template-columns: 1fr; gap: 26px; min-height: auto; padding-top: 52px; padding-bottom: 48px; }
   .hero h1 { font-size: clamp(52px, 14vw, 78px); }
-  .hero-card { max-width: 420px; }
   .filters { grid-template-columns: 1fr; }
   .section-heading { align-items: start; flex-direction: column; gap: 10px; }
   .next-step { grid-template-columns: 1fr; padding: 22px; }
@@ -661,6 +635,13 @@ h1, h2, h3, p { margin-top: 0; }
 .tile strong { font-family: "Arial Narrow", Impact, sans-serif; font-size: 16px; letter-spacing: .03em; text-transform: uppercase; }
 .tile span:not(.tile-arrow) { color: var(--muted); font-size: 12px; line-height: 1.5; }
 .tile-arrow { position: absolute; top: 18px; right: 16px; color: var(--safety); font-size: 18px; }
+.guide-shortcuts { margin-bottom: 24px; }
+.guide-shortcuts h2 { font-size: 20px; }
+.guide-shortcuts > .tile-grid { margin-bottom: 12px; }
+.guide-more { border: 1px solid var(--line); background: var(--panel); }
+.guide-more summary { padding: 16px 18px; color: var(--paper); font-weight: 700; cursor: pointer; }
+.guide-more summary:hover, .guide-more summary:focus-visible { color: var(--safety); outline-color: var(--safety); }
+.guide-more .tile-grid { margin: 0; padding: 0 16px 16px; }
 .spotlight { padding: 12px 0 56px; }
 .spotlight .tile-grid { margin-bottom: 0; }
 .tile-button { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; }

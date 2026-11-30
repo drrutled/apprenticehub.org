@@ -3,17 +3,17 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function openSite(storage, hash = "#home-view") {
+function openSite(storage, hash = "#home-view", catalog = []) {
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       hidden: false, value: id === "province-select" ? "Ontario" : "", textContent: "",
-      offsetHeight: 76, addEventListener() {}, setAttribute() {}, focus() {}
+      offsetHeight: 76, handlers: {}, addEventListener(event, handler) { this.handlers[event] = handler; }, setAttribute() {}, focus() {}
     });
     return elements.get(id);
   }
   const context = vm.createContext({
-    tradeCatalog: [], tradePacks: {}, localStorage: storage,
+    tradeCatalog: catalog, tradePacks: {}, localStorage: storage,
     document: {
       getElementById: element, querySelector: (selector) => selector === ".site-header" ? element("header") : null,
       documentElement: { style: { setProperty() {} } }
@@ -21,6 +21,7 @@ function openSite(storage, hash = "#home-view") {
     window: { location: { hash }, addEventListener() {}, scrollTo() {} },
     URLSearchParams, console: { warn() {} }
   });
+
   vm.runInContext(fs.readFileSync(`${__dirname}/app.js`, "utf8"), context);
   context.renderDetail = () => {};
   return { context, element, navigate: (route) => {
@@ -28,6 +29,28 @@ function openSite(storage, hash = "#home-view") {
     context.showCurrentRoute();
   } };
 }
+
+test("directory shows batches and search still finds trades beyond the first batch", () => {
+  const catalog = Array.from({ length: 20 }, (_, i) => ({
+    id: `trade-${i}`, name: `Example trade ${String(i).padStart(2, "0")}`, title: `Example trade ${i}`,
+    category: "Example", summary: "Example", icon: "", insight: {}
+  }));
+  const site = openSite({ getItem: () => null }, "#home-view", catalog);
+  const grid = site.element("trade-grid");
+  const more = site.element("show-more-trades");
+  assert.equal((grid.innerHTML.match(/class="trade-card"/g) || []).length, 6);
+  assert.equal(more.hidden, false);
+  more.handlers.click();
+  assert.equal((grid.innerHTML.match(/class="trade-card"/g) || []).length, 12);
+  const search = site.element("trade-search");
+  search.value = "Example trade 19";
+  search.handlers.input();
+  assert.match(grid.innerHTML, /Example trade 19/);
+  assert.equal(more.hidden, true);
+  search.value = "";
+  search.handlers.input();
+  assert.equal((grid.innerHTML.match(/class="trade-card"/g) || []).length, 6);
+});
 
 test("last viewed trade is remembered across visits and replaced by another trade", () => {
   const values = new Map();
