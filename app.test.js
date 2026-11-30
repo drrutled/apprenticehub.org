@@ -169,3 +169,55 @@ test("a failed save does not present an older trade as the last viewed", () => {
   assert.equal(site.element("recent-trade").hidden, true);
   assert.match(site.element("recent-trade-status").textContent, /cannot be saved/);
 });
+
+function loadRealCatalog() {
+  const context = vm.createContext({});
+  for (const file of ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"]) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  }
+  for (const [, file] of fs.readFileSync(`${__dirname}/index.html`, "utf8").matchAll(/src="\/(trades\/[^"]+\.js)"/g)) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  }
+  return { catalog: vm.runInContext("tradeCatalog", context), packs: vm.runInContext("tradePacks", context), escapeHtml: vm.runInContext("escapeHtml", context) };
+}
+
+test("the shortcut returns to the last guide section and ignores unknown sections", () => {
+  const { catalog, packs, escapeHtml } = loadRealCatalog();
+  const values = new Map();
+  const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+  const site = openSite(storage, "#home-view", catalog);
+  Object.assign(site.context.tradePacks, packs);
+  site.context.escapeHtml = escapeHtml;
+  site.navigate("#trade/welder/practice");
+  site.navigate("#home-view");
+  assert.equal(site.element("recent-trade").href, "#trade/welder/practice");
+  assert.equal(site.element("recent-trade-name").textContent, "Welder · Practice tests");
+  values.set("apprenticehub-recent-section", "not-a-section");
+  site.navigate("#home-view");
+  assert.equal(site.element("recent-trade").href, "#trade/welder");
+});
+
+test("every guide shows its trade facts, an accent colour, and a correction link", () => {
+  const { catalog, packs } = loadRealCatalog();
+  const site = openSite({ getItem: () => null }, "#home-view", catalog);
+  Object.assign(site.context.tradePacks, packs);
+  for (const trade of catalog) {
+    const glance = site.context.renderGlance(trade, packs[trade.id]);
+    assert.match(glance, /Practice questions/, trade.id);
+    assert.match(site.context.renderTrustNote(trade, "practice"), /mailto:.*Correction/, trade.id);
+    assert.match(site.context.accentFor(trade.id), /^#[0-9a-f]{6}$/, trade.id);
+  }
+  assert.notEqual(site.context.accentFor("welder"), site.context.accentFor("baker"));
+});
+
+test("the compare page shows two trades and falls back for unknown trades", () => {
+  const { catalog, packs, escapeHtml } = loadRealCatalog();
+  const site = openSite({ getItem: () => null }, "#home-view", catalog);
+  Object.assign(site.context.tradePacks, packs);
+  site.context.escapeHtml = escapeHtml;
+  const root = { querySelector: () => ({ addEventListener() {}, value: "" }) };
+  site.context.renderCompare(root, "welder", "not-a-trade");
+  assert.match(root.innerHTML, /Welder/);
+  assert.match(root.innerHTML, /Plumbing/);
+  assert.match(root.innerHTML, /Typical training length/);
+});

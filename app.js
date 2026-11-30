@@ -148,6 +148,10 @@ const tradeGroupOf = {
   "heo-dozer": "mechanical", "heo-excavator": "mechanical", "heo-backhoe": "mechanical", "mobile-crane-operator": "mechanical", "tower-crane-operator": "mechanical",
   baker: "service", cook: "service", hairstylist: "service", "landscape-horticulturist": "service"
 };
+const defaultDescription = "Explore Canadian skilled trades, apprenticeship pathways, unions, employers, funding, and starter tool lists.";
+const groupAccent = { construction: "#f4a900", metal: "#ee7b3a", mechanical: "#5aaedb", service: "#8cc7a1" };
+const groupLabels = Object.fromEntries(tradeGroups);
+function accentFor(id) { return groupAccent[tradeGroupOf[id]] || groupAccent.construction; }
 let activeGroup = "all";
 const tradePageSize = 6;
 let visibleTradeCount = tradePageSize;
@@ -170,19 +174,28 @@ const recentTradeLink = document.getElementById("recent-trade");
 const recentTradeName = document.getElementById("recent-trade-name");
 const recentTradeStatus = document.getElementById("recent-trade-status");
 const recentTradeKey = "apprenticehub-recent-trade";
+const recentSectionKey = "apprenticehub-recent-section";
 let recentTradeSaveFailed = false;
 
-function showRecentTrade(trade) {
+function sectionLabel(trade, sectionId) {
+  const pack = tradePacks[trade.id];
+  const found = pack && sectionId !== "overview" && pack.sections.find((s) => s.id === sectionId);
+  return found ? found.label : "";
+}
+
+function showRecentTrade(trade, sectionId = "overview") {
   recentTradeLink.hidden = !trade;
   if (trade) {
-    recentTradeLink.href = `#trade/${trade.id}`;
-    recentTradeName.textContent = trade.name;
+    const label = sectionLabel(trade, sectionId);
+    recentTradeLink.href = `#trade/${trade.id}${label ? `/${sectionId}` : ""}`;
+    recentTradeName.textContent = label ? `${trade.name} · ${label}` : trade.name;
   }
 }
 
-function rememberTrade(trade) {
+function rememberTrade(trade, sectionId = "overview") {
   try {
     localStorage.setItem(recentTradeKey, trade.id);
+    localStorage.setItem(recentSectionKey, sectionId);
     recentTradeSaveFailed = false;
     recentTradeStatus.textContent = "";
     showRecentTrade(trade);
@@ -199,7 +212,7 @@ function loadRecentTrade() {
   try {
     const id = localStorage.getItem(recentTradeKey);
     recentTradeStatus.textContent = "";
-    showRecentTrade(trades.find((trade) => trade.id === id));
+    showRecentTrade(trades.find((trade) => trade.id === id), localStorage.getItem(recentSectionKey) || "overview");
   } catch (error) {
     console.warn("Could not load the recent trade shortcut.", error);
     showRecentTrade(null);
@@ -235,8 +248,8 @@ function renderTrades() {
   }
 
   const pilotCards = matches.slice(0, visibleTradeCount).map((trade) => `
-    <a class="trade-card" href="#trade/${trade.id}" aria-label="Open the ${trade.name} guide">
-      <span class="card-top"><span class="trade-art">${trade.icon}</span><span class="available-tag">Full guide</span></span>
+    <a class="trade-card" style="--safety:${accentFor(trade.id)}" href="#trade/${trade.id}" aria-label="Open the ${trade.name} guide">
+      <span class="card-top"><span class="trade-art">${trade.icon}</span><span class="available-tag">${groupLabels[tradeGroupOf[trade.id]] || "Full guide"}</span></span>
       <h3>${trade.name}</h3>
       <p>${trade.summary}</p>
       <span class="card-link"><span>${trade.category}</span><span aria-hidden="true">→</span></span>
@@ -267,6 +280,49 @@ function renderTradeNav(trade, pack, section) {
   const base = `#trade/${trade.id}`;
   return `<nav class="sub-nav trade-nav" aria-label="${escapeHtml(trade.name)} sections">${pack.sections.map((s) =>
     `<a href="${base}${s.id === "overview" ? "" : `/${s.id}`}"${s.id === section ? ' aria-current="page"' : ""}>${escapeHtml(s.label)}</a>`).join("")}</nav>`;
+}
+
+function setPageMeta(title, description) {
+  const set = (selector, value) => { const el = document.querySelector(selector); if (el) el.setAttribute("content", value); };
+  set('meta[name="description"]', description);
+  set('meta[property="og:title"]', title);
+  set('meta[property="og:description"]', description);
+}
+
+function countOf(list) { return Array.isArray(list) ? list.length : 0; }
+
+function tradeStats(trade, pack) {
+  return {
+    questions: pack ? Object.values(pack.practiceBank || {}).reduce((sum, bank) => sum + countOf(bank), 0) : 0,
+    cards: pack ? countOf(pack.cards) : 0,
+    terms: pack ? countOf(pack.glossary) : 0
+  };
+}
+
+function reportErrorLink(trade, section) {
+  const subject = encodeURIComponent(`Correction: ${trade.name} (${section})`);
+  const body = encodeURIComponent(`Page: https://apprenticehub.org/#trade/${trade.id}${section === "overview" ? "" : `/${section}`}\n\nWhat looks wrong, and what source shows the correct information:\n`);
+  return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+}
+
+function renderTrustNote(trade, section) {
+  return `<aside class="trust-note" aria-label="About this guide's information">
+    <strong>Study aid, not official advice.</strong>
+    <span>Practice questions and explanations are original and are not official Red Seal exam content. Confirm requirements with the <a href="${trade.profileUrl}" target="_blank" rel="noopener noreferrer">official trade standard</a> and your <a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">local apprenticeship authority</a>.</span>
+    <a class="report-link" href="${reportErrorLink(trade, section)}">Spot a mistake? Report it</a>
+  </aside>`;
+}
+
+function renderGlance(trade, pack) {
+  const stats = tradeStats(trade, pack);
+  const chips = [
+    [groupLabels[tradeGroupOf[trade.id]], "Type"],
+    [trade.duration, "Training"],
+    ...(stats.questions ? [[stats.questions, "Practice questions"]] : []),
+    ...(stats.cards ? [[stats.cards, "Flashcards"]] : []),
+    ...(stats.terms ? [[stats.terms, "Glossary terms"]] : [])
+  ];
+  return `<ul class="glance" aria-label="${trade.name} at a glance">${chips.map(([value, label]) => `<li><strong>${value}</strong><span>${label}</span></li>`).join("")}</ul>`;
 }
 
 function renderDetail(trade, section = "overview") {
@@ -328,6 +384,7 @@ function renderDetail(trade, section = "overview") {
         <p class="eyebrow">Trade guide · ${trade.category}</p>
         <h1 id="detail-title" tabindex="-1">${trade.name}</h1>
         <p>${trade.summary}</p>
+        ${renderGlance(trade, pack)}
       </div>
       <div class="detail-art">${trade.icon}</div>
     </div>
@@ -335,6 +392,7 @@ function renderDetail(trade, section = "overview") {
       <select id="detail-province-select">${Array.from(provinceSelect.options, (option) => `<option value="${escapeHtml(option.value)}"${option.value === province ? " selected" : ""}>${escapeHtml(option.textContent)}</option>`).join("")}</select>
       </label><span>Training length, entry requirements, grants, and certification can vary by location.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>
     ${subNav}
+    ${section === "roadmap" ? '<div class="print-bar"><button type="button" id="print-plan">Print my study plan</button><span>Saves paper or PDF from your browser, with your checked-off steps.</span></div>' : ""}
     ${section !== "overview" ? `<div class="section-body">${renderSheetMetalSection(section)}</div>` : `${tiles}${startHere}<div class="facts-grid" aria-label="Apprenticeship overview">
       <div class="fact"><div class="fact-label">How training works</div><strong>Paid workplace learning plus technical instruction</strong></div>
       <div class="fact"><div class="fact-label">How long it takes</div><strong>${trade.duration}</strong><small>Typical estimate from Job Bank; local requirements vary.</small></div>
@@ -358,7 +416,11 @@ function renderDetail(trade, section = "overview") {
         ${communityBlock}
       </div>
     </div>`}
+    ${renderTrustNote(trade, section)}
   `;
+  detailView.style.setProperty("--safety", accentFor(trade.id));
+  detailContent.querySelector("#print-plan")?.addEventListener("click", () => window.print());
+  setPageMeta(`${trade.name} apprenticeship guide - ApprenticeHub`, `${trade.summary} Study aids, practice questions, tools, jobs and funding links for Canadian apprentices.`);
   detailContent.querySelector("#detail-province-select").addEventListener("change", (event) => {
     provinceSelect.value = event.target.value;
     provinceSelect.dispatchEvent(new Event("change"));
@@ -369,6 +431,50 @@ function renderDetail(trade, section = "overview") {
   document.title = `ApprenticeHub - ${trade.name}`;
 }
 
+function renderCompare(root, firstId, secondId) {
+  const known = (id) => trades.find((t) => t.id === id);
+  const first = known(firstId) || known("electrician") || trades[0];
+  const second = known(secondId) || known("plumbing") || trades[1] || first;
+  const options = (selected) => trades.map((t) => `<option value="${t.id}"${t.id === selected.id ? " selected" : ""}>${escapeHtml(t.name)}</option>`).join("");
+  const list = (items) => items && items.length ? `<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>` : "–";
+  const cell = (trade, key) => {
+    const pack = tradePacks[trade.id];
+    const stats = tradeStats(trade, pack);
+    const insight = tradeInsights[trade.id] || {};
+    return {
+      type: groupLabels[tradeGroupOf[trade.id]] || "–",
+      duration: trade.duration || "Ask your local authority",
+      work: trade.work,
+      skills: list(insight.skills),
+      settings: list(insight.settings),
+      hazards: list(insight.hazards),
+      study: stats.questions ? `${stats.questions} questions · ${stats.cards} flashcards · ${stats.terms} glossary terms` : "–",
+      union: trade.union ? (trade.unionUrl ? `<a href="${trade.unionUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(trade.union)} ↗</a>` : escapeHtml(trade.union)) : "–",
+      standard: `<a href="${trade.profileUrl}" target="_blank" rel="noopener noreferrer">Official trade standard ↗</a>`
+    }[key];
+  };
+  const rows = [["type", "Type of trade"], ["duration", "Typical training length"], ["work", "What the work is like"], ["skills", "Skills that help"], ["settings", "Where you could work"], ["hazards", "Safety first"], ["study", "Study tools here"], ["union", "Union or association"], ["standard", "Official source"]];
+  root.innerHTML = `
+    <a class="back-link" href="#browse"><span aria-hidden="true">←</span> All trade guides</a>
+    <div class="compare">
+      <p class="eyebrow">Side by side</p>
+      <h1 id="compare-title" tabindex="-1">Compare two trades</h1>
+      <p class="compare-intro">Pick two trades to see how they differ. Details come from each trade guide; confirm requirements with your local authority.</p>
+      <div class="compare-pickers">
+        <label>First trade<select id="compare-a">${options(first)}</select></label>
+        <label>Second trade<select id="compare-b">${options(second)}</select></label>
+      </div>
+      <div class="compare-table-wrap"><table class="ref-table compare-table">
+        <thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col" style="--safety:${accentFor(first.id)}">${escapeHtml(first.name)}</th><th scope="col" style="--safety:${accentFor(second.id)}">${escapeHtml(second.name)}</th></tr></thead>
+        <tbody>${rows.map(([key, label]) => `<tr><th scope="row">${label}</th><td>${cell(first, key)}</td><td>${cell(second, key)}</td></tr>`).join("")}</tbody>
+      </table></div>
+      <p class="compare-links"><a class="tile-link" href="#trade/${first.id}">Open ${escapeHtml(first.name)} guide →</a> <a class="tile-link" href="#trade/${second.id}">Open ${escapeHtml(second.name)} guide →</a></p>
+    </div>`;
+  const go = () => { window.location.hash = `#compare/${root.querySelector("#compare-a").value}/${root.querySelector("#compare-b").value}`; };
+  root.querySelector("#compare-a").addEventListener("change", go);
+  root.querySelector("#compare-b").addEventListener("change", go);
+}
+
 function showCurrentRoute() {
   const quizView = document.getElementById("quiz-view");
   const authParams = new URLSearchParams(window.location.hash.slice(1));
@@ -377,6 +483,17 @@ function showCurrentRoute() {
     detailView.hidden = true;
     quizView.hidden = false;
     renderPasswordRecovery(quizView, authParams.get("error_description"));
+    return;
+  }
+  if (/^#compare(?:\/|$)/.test(window.location.hash)) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    const [, a, b] = window.location.hash.split("/");
+    renderCompare(quizView, a, b);
+    document.title = "ApprenticeHub - Compare trades";
+    window.scrollTo(0, 0);
+    document.getElementById("compare-title").focus({ preventScroll: true });
     return;
   }
   if (window.location.hash === "#quiz") {
@@ -396,7 +513,7 @@ function showCurrentRoute() {
     homeView.hidden = true;
     detailView.hidden = false;
     renderDetail(trade, section);
-    rememberTrade(trade);
+    rememberTrade(trade, section);
     window.scrollTo(0, 0);
     document.getElementById("detail-title").focus({ preventScroll: true });
   } else {
@@ -404,6 +521,7 @@ function showCurrentRoute() {
     detailView.hidden = true;
     loadRecentTrade();
     document.title = "ApprenticeHub - Find your trade";
+    setPageMeta("ApprenticeHub - Find your trade", defaultDescription);
   }
 }
 
