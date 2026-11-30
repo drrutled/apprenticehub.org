@@ -392,7 +392,7 @@ function renderSheetMetalJobs() {
   const province = (typeof provinceSelect !== "undefined" && provinceSelect.value) || "Ontario";
   const links = P.jobLinks(province, encodeURIComponent);
   return `
-    <section class="content-block"><h2>Jobs and employers</h2><p>Searches for ${province}. Change your province on the home page. ${P.jobsIntro} Ask about sponsorship and your first-year hours.</p>
+    <section class="content-block"><h2>Jobs and employers</h2><p>Searches for ${province}. Change your province using the selector above. ${P.jobsIntro} Ask about sponsorship and your first-year hours.</p>
       <div class="resource-list">${links.map((l) => sheetMetalLinkCard(l[2], l[0], l[1])).join("")}</div></section>
     <section class="content-block"><h2>Applying tips</h2>
       <ul class="check-list plain">${P.tips.map((t) => `<li>${t}</li>`).join("")}</ul></section>`;
