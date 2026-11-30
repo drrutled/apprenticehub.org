@@ -189,7 +189,7 @@ h1, h2, h3, p { margin-top: 0; }
 .hero-path-link:hover .hero-path-arrow, .hero-path-link:focus-visible .hero-path-arrow { transform: translateX(4px); }
 .hero-path-link:hover strong { color: var(--safety); }
 .hero-path-link:focus-visible { outline: 2px solid var(--safety); outline-offset: 3px; }
-#browse, #province-select, #start-here-title {
+#browse, #browse-title, #province-select, #start-here-title {
   scroll-margin-top: calc(var(--header-h, 76px) + 16px);
 }
 .hero-card-footer {
@@ -440,6 +440,10 @@ h1, h2, h3, p { margin-top: 0; }
 }
 .detail-region a { color: var(--safety); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .detail-region a:hover { text-decoration: underline; }
+.detail-province, .trade-nav-mobile { color: #d4d2ca; font-size: 12px; font-weight: 700; }
+.detail-province { display: grid; gap: 5px; flex: 0 0 180px; }
+.detail-province select, .trade-nav-mobile select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); background: var(--ink); color: var(--paper); font: inherit; }
+.trade-nav-mobile { display: none; }
 .facts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-bottom: 30px; }
 .fact { padding: 18px; border: 1px solid var(--line); background: var(--panel); }
 .fact-label { margin-bottom: 9px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
@@ -548,6 +552,9 @@ h1, h2, h3, p { margin-top: 0; }
 .forum-form input, .forum-form textarea, .forum-form select, .forum-toolbar select { padding: 9px 10px; border: 1px solid var(--line); background: var(--ink); color: var(--paper); font: inherit; }
 .forum-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .forum-toolbar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.forum-toolbar input { padding: 9px 10px; border: 1px solid var(--line); background: var(--ink); color: var(--paper); font: inherit; }
+.forum-pages { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.forum-pages button:disabled { opacity: .5; cursor: default; }
 .forum-msg { color: var(--safety) !important; }
 .forum-row { width: 100%; font: inherit; text-align: left; cursor: pointer; background: none; color: inherit; }
 .forum-reply { padding: 12px 0; border-top: 1px solid var(--line); }
@@ -638,6 +645,9 @@ h1, h2, h3, p { margin-top: 0; }
 }
 @media (max-width: 650px) {
   .sub-nav { margin: 0 -18px 16px; padding: 10px 18px; }
+  .trade-nav { display: none; }
+  .trade-nav-mobile { display: grid; gap: 6px; margin-bottom: 16px; }
+  .detail-province { flex: auto; width: 100%; }
   .tile-grid, .tool-grid { grid-template-columns: 1fr; }
   .ref-table { display: block; overflow-x: auto; }
   .glossary { grid-template-columns: 1fr; gap: 2px; }

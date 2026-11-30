@@ -1,3 +1,6 @@
+// Update this address when the site-specific inbox is ready.
+const CONTACT_EMAIL = "rutledge@rogers.com";
+
 const nationalResources = {
   apprenticeship: "https://www.canada.ca/en/services/jobs/training/support-skilled-trades-apprentices.html",
   provinces: "https://www.canada.ca/en/services/jobs/training/support-skilled-trades-apprentices/provinces-territories.html",
@@ -220,8 +223,11 @@ function renderDetail(trade, section = "overview") {
   const pack = useTrade(trade.id);
   const isSheetMetal = Boolean(pack);
   const base = `#trade/${trade.id}`;
-  const subNav = isSheetMetal ? `<nav class="sub-nav" aria-label="${trade.name} sections">${pack.sections.map((s) =>
-    `<a href="${base}${s.id === "overview" ? "" : `/${s.id}`}"${s.id === section ? ' aria-current="page"' : ""}>${s.label}</a>`).join("")}</nav>` : "";
+  const subNav = isSheetMetal ? `<nav class="sub-nav trade-nav" aria-label="${trade.name} sections">${pack.sections.map((s) =>
+    `<a href="${base}${s.id === "overview" ? "" : `/${s.id}`}"${s.id === section ? ' aria-current="page"' : ""}>${s.label}</a>`).join("")}</nav>
+    <label class="trade-nav-mobile">Guide section
+      <select id="trade-section-select">${pack.sections.map((s) => `<option value="${s.id}"${s.id === section ? " selected" : ""}>${s.label}</option>`).join("")}</select>
+    </label>` : "";
   const tiles = isSheetMetal ? `<div class="tile-grid" aria-label="${trade.name} toolkit">${[
     ["roadmap", "Roadmap", "Year-by-year checklist to certification"],
     ["tools", "Buying tools", "Pro-grade tools and school supplies"],
@@ -256,7 +262,9 @@ function renderDetail(trade, section = "overview") {
       </div>
       <div class="detail-art">${trade.icon}</div>
     </div>
-    <div class="detail-region"><span>Selected location: <strong>${province}</strong>. Training length, entry requirements, grants, and certification can vary by province or territory.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>
+    <div class="detail-region"><label class="detail-province">Your province or territory
+      <select id="detail-province-select">${Array.from(provinceSelect.options, (option) => `<option value="${escapeHtml(option.value)}"${option.value === province ? " selected" : ""}>${escapeHtml(option.textContent)}</option>`).join("")}</select>
+      </label><span>Training length, entry requirements, grants, and certification can vary by location.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>
     ${subNav}
     ${section !== "overview" ? `<div class="section-body">${renderSheetMetalSection(section)}</div>` : `${tiles}${startHere}<div class="facts-grid" aria-label="Apprenticeship overview">
       <div class="fact"><div class="fact-label">How training works</div><strong>Paid workplace learning plus technical instruction</strong></div>
@@ -282,6 +290,14 @@ function renderDetail(trade, section = "overview") {
       </div>
     </div>`}
   `;
+  detailContent.querySelector("#detail-province-select").addEventListener("change", (event) => {
+    provinceSelect.value = event.target.value;
+    provinceSelect.dispatchEvent(new Event("change"));
+    detailContent.querySelector("#detail-province-select").focus();
+  });
+  detailContent.querySelector("#trade-section-select")?.addEventListener("change", (event) => {
+    window.location.hash = `${base}${event.target.value === "overview" ? "" : `/${event.target.value}`}`;
+  });
   if (section !== "overview") bindSheetMetalSection(section, detailContent);
 
   document.title = `ApprenticeHub - ${trade.name}`;
@@ -289,6 +305,14 @@ function renderDetail(trade, section = "overview") {
 
 function showCurrentRoute() {
   const quizView = document.getElementById("quiz-view");
+  const authParams = new URLSearchParams(window.location.hash.slice(1));
+  if (authParams.get("type") === "recovery" || authParams.has("error_description")) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderPasswordRecovery(quizView, authParams.get("error_description"));
+    return;
+  }
   if (window.location.hash === "#quiz") {
     homeView.hidden = true;
     detailView.hidden = true;
@@ -318,6 +342,7 @@ function showCurrentRoute() {
 }
 
 const groupBar = document.getElementById("trade-groups");
+document.getElementById("contact-link").href = `mailto:${CONTACT_EMAIL}`;
 groupBar.innerHTML = tradeGroups.map(([id, label]) => `<button type="button" data-group="${id}"${id === "all" ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${label}</button>`).join("");
 groupBar.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-group]");
