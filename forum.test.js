@@ -44,14 +44,17 @@ function makeForum() {
     select() { return this; }
     eq(key, value) { this.filters.push([key, value]); return this; }
     neq(key, value) { this.filters.push([key, value, true]); return this; }
+    ilike(key, value) { this.search = [key, value.slice(1, -1).toLowerCase()]; return this; }
     order() { return this; }
-    limit() { return this; }
+    range(start, end) { this.start = start; this.end = end; return this; }
     insert(row) { this.row = row; posts.push({ ...row, id: 5, status: "open", created_at: "2026-01-01" }); return this; }
     result(single) {
       if (this.table === "profiles") return { data: { display_name: "Member" } };
       if (this.table === "admins") return { data: null };
       if (this.table === "replies") return { data: [] };
-      const matches = posts.filter((post) => this.filters.every(([key, value, inverse]) => inverse ? post[key] !== value : post[key] === value));
+      const matches = posts.filter((post) => this.filters.every(([key, value, inverse]) => inverse ? post[key] !== value : post[key] === value))
+        .filter((post) => !this.search || post[this.search[0]].toLowerCase().includes(this.search[1]));
+      if (this.start !== undefined) return { data: matches.slice(this.start, this.end + 1), error: null };
       return { data: single ? (this.row ? { id: 5 } : matches[0] || null) : matches, error: null };
     }
     maybeSingle() { return Promise.resolve(this.result(true)); }
@@ -76,11 +79,16 @@ function makeForum() {
   };
   const context = vm.createContext({
     window: { FORUM_CONFIG: { url: "url", anonKey: "key" }, supabase: { createClient: () => db } },
-    FormData: class { constructor(form) { return Object.entries(form.values); } },
+    FormData: class {
+      constructor(form) { this.values = form.values; }
+      get(key) { return this.values[key]; }
+      *[Symbol.iterator]() { yield* Object.entries(this.values); }
+    },
+    CONTACT_EMAIL: "help@example.test",
     P: { id: "plumbing", short: "plumbing" }
   });
   vm.runInContext(fs.readFileSync(`${__dirname}/forum.js`, "utf8"), context);
-  return { body, tabs, queries, context, root, release: () => releaseUser() };
+  return { body, auth, db, posts, tabs, queries, context, root, release: () => releaseUser() };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -146,4 +154,62 @@ test("sheet metal discussions are shown in the sheet metal forum", async () => {
   await settle();
   assert.match(forum.body.innerHTML, /Sheet metal question/);
   assert.doesNotMatch(forum.body.innerHTML, /Plumbing post|Electrical post/);
+});
+
+test("pagination and search keep results in the current trade", async () => {
+  const forum = makeForum();
+  for (let i = 0; i < 55; i++) forum.posts.push({ id: 100 + i, trade: "plumbing", kind: "discussion", title: `Extra ${i}`, category: "Starting out", status: "open", created_at: "2026-01-01" });
+  const started = forum.context.initForum(forum.root, { id: "plumbing", short: "plumbing" });
+  await settle();
+  forum.release();
+  await started;
+  await settle();
+  assert.equal(forum.body.querySelectorAll("[data-post]").length, 50);
+  forum.body.querySelector("#forum-next").handlers.click();
+  await settle();
+  assert.match(forum.body.innerHTML, /Page 2/);
+  assert.equal(forum.body.querySelectorAll("[data-post]").length, 6);
+  forum.body.querySelector("#forum-search").value = "Electrical";
+  forum.body.querySelector("#forum-search-button").handlers.click();
+  await settle();
+  assert.match(forum.body.innerHTML, /Page 1/);
+  assert.doesNotMatch(forum.body.innerHTML, /Electrical post/);
+  assert.equal(forum.body.querySelectorAll("[data-post]").length, 0);
+});
+
+test("password recovery checks the link and matching passwords", async () => {
+  const forum = makeForum();
+  let updated;
+  forum.db.auth.getSession = async () => ({ data: { session: { user: { id: "user-1" } } }, error: null });
+  forum.db.auth.updateUser = async (value) => { updated = value; return { error: null }; };
+  forum.context.document = { title: "" };
+  const root = new Element();
+  await forum.context.renderPasswordRecovery(root, null);
+  const form = root.querySelector("#recovery-form");
+  form.values = { password: "password1", confirm: "password2" };
+  await form.handlers.submit({ preventDefault() {}, target: form });
+  assert.equal(form.querySelector(".forum-msg").textContent, "Passwords do not match.");
+  assert.equal(updated, undefined);
+  form.values.confirm = "password1";
+  await form.handlers.submit({ preventDefault() {}, target: form });
+  assert.equal(updated.password, "password1");
+  assert.match(root.innerHTML, /Password updated/);
+
+  await forum.context.renderPasswordRecovery(root, "Link expired");
+  assert.match(root.innerHTML, /Link expired/);
+  assert.doesNotMatch(root.innerHTML, /recovery-form/);
+});
+
+test("signed-out users can request a password reset without entering a password", async () => {
+  const forum = makeForum();
+  let emailSent;
+  forum.db.auth.getUser = async () => ({ data: { user: null } });
+  forum.db.auth.resetPasswordForEmail = async (email) => { emailSent = email; return { error: null }; };
+  await forum.context.initForum(forum.root, { id: "plumbing", short: "plumbing" });
+  forum.auth.querySelector("#forgot-password").handlers.click();
+  const form = forum.auth.querySelector("#reset-form");
+  form.values = { email: "member@example.test" };
+  await form.handlers.submit({ preventDefault() {}, target: form });
+  assert.equal(emailSent, "member@example.test");
+  assert.match(form.querySelector(".forum-msg").textContent, /reset link will be sent/);
 });

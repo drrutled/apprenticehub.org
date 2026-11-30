@@ -73,8 +73,41 @@ function renderSheetMetalForum(trade) {
   return `<div id="forum-root">${forumShell(trade)}</div>`;
 }
 
+async function renderPasswordRecovery(root, linkError) {
+  document.title = "ApprenticeHub - Reset password";
+  root.innerHTML = `<section class="content-block"><h1 id="quiz-title" tabindex="-1">Reset password</h1><p>Checking your reset link…</p></section>`;
+  const unavailable = (message) => {
+    root.innerHTML = `<section class="content-block"><h1>Reset password</h1><p>${fEsc(message)} Request a new reset link from a trade forum, or <a href="mailto:${fEsc(CONTACT_EMAIL)}">contact us</a>.</p><p><a href="#browse">Back to trade guides</a></p></section>`;
+  };
+  if (linkError) { unavailable(linkError); return; }
+  try {
+    await loadSupabase();
+    forumClient ??= window.supabase.createClient(window.FORUM_CONFIG.url, window.FORUM_CONFIG.anonKey);
+    const { data, error } = await forumClient.auth.getSession();
+    if (error || !data.session) { unavailable(error?.message || "This reset link is invalid or has expired."); return; }
+    root.innerHTML = `<section class="content-block"><h1>Choose a new password</h1>
+      <form id="recovery-form" class="forum-form">
+        <label>New password (8+ characters)<input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
+        <label>Confirm new password<input type="password" name="confirm" required minlength="8" autocomplete="new-password"></label>
+        <div><button class="quiz-submit" type="submit">Update password</button></div><p class="forum-msg" role="status"></p>
+      </form></section>`;
+    root.querySelector("#recovery-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const { password, confirm } = Object.fromEntries(new FormData(event.target));
+      const msg = event.target.querySelector(".forum-msg");
+      if (password !== confirm) { msg.textContent = "Passwords do not match."; return; }
+      const { error: updateError } = await forumClient.auth.updateUser({ password });
+      if (updateError) { msg.textContent = updateError.message; return; }
+      root.innerHTML = `<section class="content-block"><h1>Password updated</h1><p>Your password has been changed.</p><p><a href="#browse">Back to trade guides</a></p></section>`;
+    });
+  } catch (error) {
+    unavailable(error.message);
+  }
+}
+
 async function initForum(root, trade) {
-  const state = { user: null, profile: null, isAdmin: false, tab: "discussion", filter: "", search: "" };
+  const state = { user: null, profile: null, isAdmin: false, tab: "discussion", filter: "", search: "", page: 0 };
+  let viewVersion = 0;
   const body = root.querySelector("#forum-body");
   const authBox = root.querySelector("#forum-auth");
 
@@ -110,6 +143,8 @@ async function initForum(root, trade) {
           <label>Email<input type="email" name="email" required autocomplete="email"></label>
           <label>Password (8+ characters)<input type="password" name="password" required minlength="8" autocomplete="current-password"></label>
           <div class="forum-actions"><button class="quiz-submit" data-mode="in" type="submit">Sign in</button><button class="quiz-start" data-mode="up" type="submit">Create account</button></div>
+          <button class="link-button" id="forgot-password" type="button">Forgot password?</button>
+          <p>Need help? <a href="mailto:${fEsc(CONTACT_EMAIL)}">Contact us</a>.</p>
           <p class="forum-msg" role="status"></p>
         </form>`;
       const form = authBox.querySelector("#auth-form");
@@ -124,6 +159,20 @@ async function initForum(root, trade) {
         if (mode === "up" && !result.data.session) { msg.textContent = "Check your email to confirm your account, then sign in."; return; }
         await refreshUser();
         showTab();
+      });
+      authBox.querySelector("#forgot-password").addEventListener("click", () => {
+        authBox.innerHTML = `<form id="reset-form" class="forum-form">
+          <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          <div class="forum-actions"><button class="quiz-submit" type="submit">Send reset link</button><button class="quiz-start" id="cancel-reset" type="button">Back to sign in</button></div>
+          <p class="forum-msg" role="status"></p>
+        </form>`;
+        authBox.querySelector("#cancel-reset").addEventListener("click", renderAuth);
+        authBox.querySelector("#reset-form").addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const email = new FormData(event.target).get("email").trim();
+          const { error } = await db.auth.resetPasswordForEmail(email);
+          event.target.querySelector(".forum-msg").textContent = error ? error.message : "If an account exists for that email, a reset link will be sent. Check your inbox.";
+        });
       });
     } else if (!state.profile) {
       authBox.innerHTML = `
@@ -149,6 +198,7 @@ async function initForum(root, trade) {
   const canPost = () => Boolean(state.user && state.profile);
 
   async function showTab() {
+    const version = ++viewVersion;
     root.querySelectorAll("[data-forum-tab]").forEach((a) => a.setAttribute("aria-current", a.dataset.forumTab === state.tab ? "page" : "false"));
     body.innerHTML = '<p class="fine-print">Loading…</p>';
     const isListing = state.tab === "listing";
@@ -157,7 +207,8 @@ async function initForum(root, trade) {
     const build = (cols, pinned) => {
       let q = db.from("posts").select(cols).eq("trade", trade.id).eq("kind", state.tab).neq("status", "removed");
       if (pinned) q = q.order("pinned", { ascending: false });
-      return q.order("created_at", { ascending: false }).limit(50);
+      return q.order("created_at", { ascending: false }).order("id", { ascending: false })
+        .range(state.page * 50, state.page * 50 + 50);
     };
     const run = (cols, pinned) => {
       let query = build(cols, pinned);
@@ -167,7 +218,10 @@ async function initForum(root, trade) {
     };
     let { data, error } = await run(baseCols + ",pinned", true);
     if (error && /pinned/.test(error.message)) ({ data, error } = await run(baseCols, false));
+    if (version !== viewVersion) return;
     if (error) { body.innerHTML = `<div class="empty-state">${fEsc(error.message)}</div>`; return; }
+    const hasNext = data.length > 50;
+    data = data.slice(0, 50);
 
     const options = categories.map((c) => `<option value="${fEsc(c)}"${c === state.filter ? " selected" : ""}>${fEsc(c)}</option>`).join("");
     const grid = data.length ? `<div class="market-grid">${data.map((p) => `
@@ -188,19 +242,30 @@ async function initForum(root, trade) {
       <section class="content-block">
         <div class="forum-toolbar">
           <label>Search<input id="forum-search" type="search" value="${fEsc(state.search)}" placeholder="Search titles"></label>
+          <button class="quiz-start" id="forum-search-button" type="button">Search</button>
           <label>Category<select id="forum-filter"><option value="">All</option>${options}</select></label>
           ${canPost() ? `<button class="quiz-submit" id="new-post" type="button">${isListing ? "New listing" : "New discussion"}</button>` : `<span class="fine-print">Sign in and choose a display name to post.</span>`}
         </div>
         ${isListing ? grid : `<div class="resource-list">${list}</div>`}
+        <nav class="forum-pages" aria-label="Forum pages">
+          <button class="quiz-start" id="forum-previous" type="button"${state.page === 0 ? " disabled" : ""}>Previous</button>
+          <span>Page ${state.page + 1}</span>
+          <button class="quiz-start" id="forum-next" type="button"${hasNext ? "" : " disabled"}>Next</button>
+        </nav>
         ${isListing ? `<p class="fine-print">Local meet-ups for members selling personal items. Payment happens in person between you and the other member, not through this site. Meet in a public place, bring a friend if you can, and inspect items before paying. Don't send money in advance. ApprenticeHub doesn't handle payments or guarantee any sale. Don't list stolen, counterfeit, or recalled tools.</p>` : ""}
       </section>`;
-    body.querySelector("#forum-filter").addEventListener("change", (e) => { state.filter = e.target.value; showTab(); });
-    body.querySelector("#forum-search").addEventListener("keydown", (e) => { if (e.key === "Enter") { state.search = e.target.value.trim(); showTab(); } });
+    const search = () => { state.search = body.querySelector("#forum-search").value.trim(); state.page = 0; showTab(); };
+    body.querySelector("#forum-filter").addEventListener("change", (e) => { state.filter = e.target.value; state.page = 0; showTab(); });
+    body.querySelector("#forum-search").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); search(); } });
+    body.querySelector("#forum-search-button").addEventListener("click", search);
+    body.querySelector("#forum-previous").addEventListener("click", () => { if (state.page > 0) { state.page--; showTab(); } });
+    body.querySelector("#forum-next").addEventListener("click", () => { if (hasNext) { state.page++; showTab(); } });
     body.querySelector("#new-post")?.addEventListener("click", showNewPost);
     body.querySelectorAll("[data-post]").forEach((b) => b.addEventListener("click", () => showPost(Number(b.dataset.post))));
   }
 
   function showNewPost() {
+    viewVersion++;
     const kind = state.tab;
     const isListing = kind === "listing";
     const categories = (isListing ? listingCategories : (trade.forumTopics || forumTopics)).map((c) => `<option>${fEsc(c)}</option>`).join("");
@@ -248,12 +313,15 @@ async function initForum(root, trade) {
   }
 
   async function showPost(id) {
+    const version = ++viewVersion;
     body.innerHTML = '<p class="fine-print">Loading…</p>';
     const { data: post, error } = await db.from("posts").select("*,profiles(display_name)")
       .eq("id", id).eq("trade", trade.id).neq("status", "removed").maybeSingle();
+    if (version !== viewVersion) return;
     if (error || !post) { body.innerHTML = '<div class="empty-state">That post is not available.</div>'; return; }
     const { data: replies, error: repliesError } = await db.from("replies")
       .select("id,body,user_id,created_at,profiles(display_name)").eq("post_id", id).order("created_at");
+    if (version !== viewVersion) return;
     if (repliesError) { body.innerHTML = `<div class="empty-state">${fEsc(repliesError.message)}</div>`; return; }
     const mine = state.user && post.user_id === state.user.id;
     const isListing = post.kind === "listing";
@@ -314,6 +382,7 @@ async function initForum(root, trade) {
     e.preventDefault();
     state.tab = a.dataset.forumTab;
     state.filter = "";
+    state.page = 0;
     showTab();
   }));
 

@@ -19,6 +19,7 @@ Forum discussions and buy/sell listings appear only in the trade where they were
 - `styles.css` contains the design and responsive layout.
 - `app.js` contains the trade guide content, search/filter behavior, and resource links.
 - `favicon.svg` is the ApprenticeHub logo used for the browser bookmark icon.
+- `CONTACT_EMAIL` near the top of `app.js` controls the contact address in the footer, forum, and privacy page.
 
 Trade guides live in `trades/<id>.js` and call `registerTrade({...})` from `trade-common.js`; add a script tag in `index.html` for each new file. Registering a trade also removes its title from `upcomingTrades`. Links in the newer guides are YouTube searches and organization home pages, so please spot-check them, and have a journeyperson review practice questions and reference figures before relying on them. Verify new resource links and jurisdiction-specific details with official sources before publishing.
 
@@ -31,5 +32,5 @@ GitHub Pages publishes the `main` branch from the repository root. The custom do
 1. Create a free project at supabase.com.
 2. Run `supabase/schema.sql` in the SQL editor.
 3. Put the project URL and anon key in `forum-config.js` (the anon key is public by design; row level security protects data).
-4. Enable email sign-in in Authentication settings, and add `https://apprenticehub.org` as a site URL.
+4. Enable email sign-in in Authentication settings, and set `https://apprenticehub.org/` as the site URL. Password reset emails return users to this URL.
 5. After signing up on the site, add your user id to the `admins` table to moderate (see the end of the schema file).
