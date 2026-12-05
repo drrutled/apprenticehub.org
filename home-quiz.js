@@ -47,8 +47,7 @@ function bindHeroQuiz(root, packs, recentTradeId) {
       <label class="hero-quiz-label" for="hero-quiz-trade">Trade</label>
       <select id="hero-quiz-trade">${trades.map((t) =>
         `<option value="${escapeHtml(t.id)}"${t.id === tradeId ? " selected" : ""}>${escapeHtml(t.name)}</option>`).join("")}</select>
-      <button class="quiz-submit hero-quiz-start" type="button" data-action="start">Start ${heroQuizSize} questions <span aria-hidden="true">→</span></button>
-      <p class="fine-print">Study aid only. These are not official Red Seal exam questions.</p>`;
+      <button class="quiz-submit hero-quiz-start" type="button" data-action="start">Start ${heroQuizSize} questions <span aria-hidden="true">→</span></button>`;
   }
 
   function start() {

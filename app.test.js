@@ -14,6 +14,7 @@ function openSite(storage, hash = "#home-view", catalog = []) {
   }
   const context = vm.createContext({
     tradeCatalog: catalog, tradePacks: {}, localStorage: storage,
+    escapeHtml: (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
     document: {
       getElementById: element, querySelector: (selector) => selector === ".site-header" ? element("header") : null,
       documentElement: { style: { setProperty() {} } }
@@ -22,7 +23,9 @@ function openSite(storage, hash = "#home-view", catalog = []) {
     URLSearchParams, console: { warn() {} }
   });
 
-  vm.runInContext(fs.readFileSync(`${__dirname}/app.js`, "utf8"), context);
+  for (const file of ["home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "app.js"]) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  }
   context.renderDetail = () => {};
   return { context, element, navigate: (route) => {
     context.window.location.hash = route;

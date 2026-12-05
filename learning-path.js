@@ -8,7 +8,6 @@ function renderLearningPath(trade) {
   return `<section class="content-block">
     <h2>${escapeHtml(trade.name)} learning path</h2>
     <p>Choose your level. Get 4 out of 5 right to complete it, and replay whenever you like. Read each answer at your own pace, then select Next.</p>
-    <p class="study-aid-notice"><strong>Study aid only:</strong> These are not official exam questions and cannot guarantee a pass. Later levels use later-year topics; difficulty and local requirements vary.</p>
     <div id="learning-path"></div>
   </section>`;
 }
