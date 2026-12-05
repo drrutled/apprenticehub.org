@@ -699,6 +699,24 @@ function showCurrentRoute() {
     document.getElementById("swipe-feed").focus({ preventScroll: true });
     return;
   }
+  if (/^#challenge(?:\/|$)/.test(window.location.hash)) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderChallenge(quizView, window.location.hash, tradePacks);
+    document.title = "ApprenticeHub - Friend challenge";
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (window.location.hash === "#pay") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderPay(quizView);
+    document.title = "ApprenticeHub - What could I earn?";
+    window.scrollTo(0, 0);
+    return;
+  }
   if (/^#myths(?:\/|$)/.test(window.location.hash)) {
     homeView.hidden = true;
     detailView.hidden = true;
