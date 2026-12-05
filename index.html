@@ -23,7 +23,7 @@
   <meta name="twitter:image:alt" content="ApprenticeHub: Find your start in the trades.">
   <link rel="canonical" href="https://apprenticehub.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=share1">
+  <link rel="stylesheet" href="/styles.css?v=home4">
   <title>ApprenticeHub - Find your trade</title>
 </head>
 <body>
@@ -51,8 +51,8 @@
             <span><strong>Return to your last trade</strong><small id="recent-trade-name"></small></span><span class="hero-path-arrow" aria-hidden="true">→</span>
           </a>
           <p class="fine-print" id="recent-trade-status" role="status"></p>
-          <p class="hero-copy">Find the trade that fits you, see what the job is really like, and test yourself before day one. Free, no sign-up, built for Canada.</p>
-          <a class="browse-button hero-cta" href="#quiz"><span><strong>Find your trade in 60 seconds</strong><small>6 fun questions · no sign-up</small></span><span aria-hidden="true">→</span></a>
+          <p class="hero-copy">Not sure what you want to do after school? Find the trade that fits you, see what the job is really like, and learn exactly how to start. Free, no sign-up, built for Canada.</p>
+          <a class="browse-button hero-cta" href="#quiz"><span><strong>Find your trade in 60 seconds</strong><small>6 quick questions · no sign-up</small></span><span aria-hidden="true">→</span></a>
           <a class="quiz-button swipe-button" href="#swipe"><span aria-hidden="true">👆</span> Or just swipe through all 54 trades <span aria-hidden="true">→</span></a>
           <div class="hero-stats" aria-label="What's on ApprenticeHub">
             <span class="stat-chip"><strong>54</strong> trades</span>
@@ -60,20 +60,24 @@
             <span class="stat-chip"><strong>Free</strong> · no sign-up</span>
           </div>
         </div>
-        <aside class="hero-quiz" id="hero-quiz" aria-label="Try a quick practice quiz"></aside>
+        <figure class="hero-photo">
+          <img src="/images/people/electrician.jpg" alt="Electrical apprentice in a red hard hat and safety glasses wiring a panel" width="800" height="600" fetchpriority="high" decoding="async">
+          <figcaption>Electrical apprentice, Skills Canada B.C.</figcaption>
+        </figure>
       </section>
 
-      <a class="myth-teaser" href="#myths">
-        <span class="myth-teaser-emoji" aria-hidden="true">🤔</span>
-        <span class="myth-teaser-copy"><small>Myth or fact?</small><strong>10 real questions for your trade, Level 1 to 4. Half the answers are fake. Where do you stand?</strong></span>
-        <span class="myth-teaser-cta">Test yourself <span aria-hidden="true">→</span></span>
-      </a>
-
-      <a class="myth-teaser tool-teaser" href="#tools">
-        <span class="myth-teaser-emoji" aria-hidden="true">🧰</span>
-        <span class="myth-teaser-copy"><small>Name that tool</small><strong>Real tools from real trades. See which ones you already get, and find out which trades they point you to.</strong></span>
-        <span class="myth-teaser-cta">Test yourself <span aria-hidden="true">→</span></span>
-      </a>
+      <section class="answers" aria-labelledby="answers-title">
+        <div class="section-heading"><div>
+          <p class="eyebrow">Straight answers</p>
+          <h2 id="answers-title">What nobody tells you about the trades</h2>
+        </div></div>
+        <div class="answers-grid">
+          <div class="answer-card"><span class="answer-q">Do I get paid while I learn?</span><strong>Yes.</strong><p>An apprentice is a real employee. About 80% of your training is on the job, and you're paid for those hours. Your pay goes up as you move through each level.</p></div>
+          <div class="answer-card"><span class="answer-q">Do I need college first?</span><strong>No.</strong><p>Most trades ask for high school or an entrance test. School comes in short blocks, a few weeks per level, not four straight years of tuition.</p></div>
+          <div class="answer-card"><span class="answer-q">How do I actually start?</span><strong>Get hired, then get registered.</strong><p>Find an employer who will take you on as an apprentice, then register with your province. Every trade guide here shows you the steps.</p></div>
+          <div class="answer-card"><span class="answer-q">Where does it lead?</span><strong>A ticket you can take anywhere.</strong><p>Finish your hours and exams to become a journeyperson. In Red Seal trades, your ticket is recognized across Canada.</p></div>
+        </div>
+      </section>
 
       <section class="people" aria-labelledby="people-title">
         <div class="section-heading"><div>
@@ -136,6 +140,30 @@
         <button class="show-more-trades" id="show-more-trades" type="button" hidden>Show more trades</button>
       </section>
 
+      <section class="test-yourself" id="test-yourself" aria-labelledby="test-title">
+        <div class="section-heading"><div>
+          <p class="eyebrow">Already have a trade in mind?</p>
+          <h2 id="test-title">Test yourself</h2>
+          <p>Real questions, real tools. See where you stand and what to learn first.</p>
+        </div></div>
+        <div class="test-grid">
+          <aside class="hero-quiz" id="hero-quiz" aria-label="Try a quick practice quiz"></aside>
+          <div class="test-teasers">
+            <a class="myth-teaser" href="#myths">
+              <span class="myth-teaser-emoji" aria-hidden="true">🤔</span>
+              <span class="myth-teaser-copy"><small>Myth or fact?</small><strong>10 real questions for your trade, Level 1 to 4. Half the answers are fake. Where do you stand?</strong></span>
+              <span class="myth-teaser-cta">Test yourself <span aria-hidden="true">→</span></span>
+            </a>
+
+            <a class="myth-teaser tool-teaser" href="#tools">
+              <span class="myth-teaser-emoji" aria-hidden="true">🧰</span>
+              <span class="myth-teaser-copy"><small>Name that tool</small><strong>Real tools from real trades. See which ones you already get, and find out which trades they point you to.</strong></span>
+              <span class="myth-teaser-cta">Test yourself <span aria-hidden="true">→</span></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section class="next-step" id="about" aria-labelledby="about-title">
         <div>
           <p class="eyebrow">Why we built this</p>
@@ -147,7 +175,7 @@
         <ul class="roadmap-list" aria-label="What you can do here">
           <li>Find your trade in 60 seconds</li>
           <li>Practice tests for every year</li>
-          <li>Flashcards and matching games</li>
+          <li>Flashcards and study tools</li>
           <li>Real job info for 54 trades</li>
         </ul>
       </section>
