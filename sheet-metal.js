@@ -228,6 +228,15 @@ function shuffle(list) {
   return copy;
 }
 
+// Some banks list the correct answer first, so show options in a fresh order each time.
+// Returns a copy with answer and wrongExplanations remapped to the new order.
+function shuffleOptions(question) {
+  const order = shuffle(question.options.map((_, i) => i));
+  const copy = { ...question, options: order.map((i) => question.options[i]), answer: order.indexOf(question.answer) };
+  if (Array.isArray(question.wrongExplanations)) copy.wrongExplanations = order.map((i) => question.wrongExplanations[i]);
+  return copy;
+}
+
 function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -585,9 +594,9 @@ function quizAnswerFeedback(item, pick, glossary) {
 
 function startQuiz(key, area, retry) {
   const trade = P;
-  const questions = retry ? shuffle(retry) : key === "mock"
+  const questions = (retry ? shuffle(retry) : key === "mock"
     ? shuffle(Object.values(P.practiceBank).flat())
-    : shuffle(P.practiceBank[Number(key.split("-")[1])]);
+    : shuffle(P.practiceBank[Number(key.split("-")[1])])).map(shuffleOptions);
   const title = key === "review" ? "Daily review" : retry ? "Retry: questions you missed" : key === "mock" ? "Mock Red Seal-style exam" : `Year ${key.split("-")[1]} test`;
   const picks = new Array(questions.length).fill(null);
 

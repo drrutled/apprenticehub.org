@@ -45,6 +45,7 @@ function harness(id, storage, bank) {
   const context = vm.createContext({
     localStorage: storage,
     shuffle: (values) => [...values],
+    shuffleOptions: (question) => question,
     escapeHtml: (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
     setTimeout: (callback, delay) => { const id = ++nextTimer; timers.set(id, { callback, delay }); return id; },
     clearTimeout: (id) => timers.delete(id)

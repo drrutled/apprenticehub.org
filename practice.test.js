@@ -111,6 +111,22 @@ test("year tests review only missed questions and do not duplicate results on re
   assert.equal(area.review.children.length, 1);
 });
 
+test("answer options are shuffled and each wrong choice keeps its own explanation", () => {
+  const { context, area } = setup();
+  vm.runInContext("shuffle = (list) => [...list].reverse()", context);
+  context.startQuiz("year-1", area);
+  // Reversed: question 1 is "Which fitting?" with ["Second", "First"]; question 2 is PEX with ["A <tool>", "A pipe"].
+  assert.match(area.html, /value="0"> <span>Second<\/span>.*value="1"> <span>First<\/span>/s);
+  assert.match(area.html, /value="0"> <span>A &lt;tool&gt;<\/span>.*value="1"> <span>A pipe<\/span>/s);
+  area.form.answers = { q0: "0", q1: "0" };
+  area.form.handlers.submit({ preventDefault() {}, target: area.form });
+  assert.match(area.result.textContent, /1 of 2 \(50%\)/);
+  assert.match(area.fields[1].note.innerHTML, /Your answer:.*A &lt;tool&gt;/);
+  assert.match(area.fields[1].note.innerHTML, /Why that choice is wrong:.*PEX is pipe, not a &lt;tool&gt;/);
+  assert.match(area.fields[1].note.innerHTML, /Correct answer:.*A pipe/);
+  assert.equal(vm.runInContext("testTrade.practiceBank[1][0].answer", context), 0);
+});
+
 test("every incorrect electrician year 1 choice has its own explanation", () => {
   const { context } = setup();
   context.plumbingSections = [];
