@@ -4,6 +4,7 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 
 ## What is live
 
+- "Swipe the trades" (`#swipe`): a full-screen, one-trade-per-screen feed with quick facts, a day-one question, and save/share.
 - A searchable directory of Red Seal trades, including full guides for Sheet Metal Worker, Plumbing, Electrician, and 51 more trades. Each guide has the same tabs: roadmap, buying tools, videos and audio, practice tests, reference, flashcards, progress, and jobs.
 - "Find your trade in 60 seconds" quiz (`#quiz`, `quiz.js`): six one-tap questions, a fun trade type (for example "The Power Puzzler"), a top match plus two others, and a share button. To tune results, edit `quizQuestions` option tags or `quizTradeTags`, then run `node --test`.
 - Province and territory selector with links to official apprenticeship information.

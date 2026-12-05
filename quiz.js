@@ -284,6 +284,7 @@ function renderQuizResult() {
   const why = reasons.length ? `Because ${reasons.join("; ")}.` : "It overlaps with several of your answers.";
   const hasPractice = typeof tradePacks !== "undefined" && tradePacks[top.trade.id];
 
+  try { sessionStorage.setItem("apprenticehub-quiz-matches", JSON.stringify([top, ...others].map((m) => m.trade.id))); } catch { /* storage blocked */ }
   stage.innerHTML = `
     <div class="fit-result">
       ${quizConfetti()}
@@ -306,6 +307,7 @@ function renderQuizResult() {
       </div>
       <a class="fit-compare" href="#compare/${top.trade.id}/${others[0].trade.id}">Compare ${top.trade.name} vs ${others[0].trade.name} <span aria-hidden="true">→</span></a>` : ""}
       <div class="fit-share-row">
+        <a class="fit-swipe" href="#swipe">👆 Swipe through your matches</a>
         <button type="button" class="fit-share" id="fit-share">Share my result</button>
         <button type="button" class="fit-retake" id="fit-retake">Retake the quiz</button>
       </div>
