@@ -245,7 +245,7 @@ function renderMythEnd(view) {
         <button type="button" class="myth-btn myth-share">📸 Share my result</button>
         ${trade ? `<a class="quiz-button" href="#trade/${trade.id}/practice">Try the full ${mythEsc(trade.name)} practice test <span aria-hidden="true">→</span></a>` : `<a class="quiz-button" href="#quiz">Find your trade in 60 seconds <span aria-hidden="true">→</span></a>`}
       </div>
-      <p class="fine-print" id="myth-share-status" role="status">Study aid only, not official Red Seal exam questions. Rules vary by province.</p>
+      <p class="fine-print" id="myth-share-status" role="status"></p>
     </div>`;
   view.querySelector(".myth-again").addEventListener("click", () => {
     renderMyths(view, tradeId);

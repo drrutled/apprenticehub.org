@@ -2,7 +2,6 @@ function renderMatchingGame(trade) {
   return `<section class="content-block">
     <h2>${escapeHtml(trade.name)} matching game</h2>
     <p>Tap a term, then its meaning. Finish a round to get a fresh set of terms.</p>
-    <p class="fine-print">A study aid, not official exam or safety guidance. Follow your training and local requirements.</p>
     <div id="matching-game"></div>
   </section>`;
 }

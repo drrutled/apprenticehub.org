@@ -337,8 +337,7 @@ function renderProvinceStatus(province, trade) {
     ...(local ? [["Called in this province", escapeHtml(local)]] : []),
     ...renderTrainingRows(code, trade)
   ];
-  return `<dl class="province-status">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>
-    <p class="fine-print">From the Red Seal trade table and the Ellis Chart. Hours and levels can change; confirm with the authority.</p>`;
+  return `<dl class="province-status">${rows.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 }
 
 function renderProvincePanel(province, trade) {
@@ -354,14 +353,11 @@ function renderProvincePanel(province, trade) {
       <li><strong>Workplace safety:</strong> ${linkOrText(escapeHtml(rules.safety), rules.safetyUrl)}</li>
       ${comp}${notes}
     </ul>
-    <p class="fine-print">Confirm hours and levels for ${escapeHtml(trade.name)} in ${escapeHtml(province)} with the authority before you plan.</p>
   </section>`;
 }
 
 function renderTrustNote(trade, section) {
-  return `<aside class="trust-note" aria-label="About this guide's information">
-    <strong>Study aid, not official advice.</strong>
-    <span>Practice questions and explanations are original and are not official Red Seal exam content. Confirm requirements with the <a href="${trade.profileUrl}" target="_blank" rel="noopener noreferrer">official trade standard</a> and your <a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">local apprenticeship authority</a>.</span>
+  return `<aside class="trust-note">
     <a class="report-link" href="${reportErrorLink(trade, section)}">Spot a mistake or have a suggestion? Tell us</a>
   </aside>`;
 }
@@ -453,7 +449,7 @@ function renderDetail(trade, section = "overview") {
   const jobQuery = encodeURIComponent(`${trade.jobSearch} ${province}`);
   const resources = [
     externalLink(nationalResources.provinces, "Find your provincial or territorial authority", `Select ${province} on the government directory to confirm local registration, training and certification.`),
-    ...(trade.unionUrl ? [externalLink(trade.unionUrl, trade.union, "Explore union training and apprenticeship information. Availability and entry steps vary by local.")] : []),
+    ...(trade.unionUrl ? [externalLink(trade.unionUrl, trade.union, "Explore union training and apprenticeship information.")] : []),
     externalLink(nationalResources.buildingTrades, "Canada's Building Trades Unions", "Explore trades, apprenticeship pathways, and union / signatory-employer connections."),
     externalLink(trade.profileUrl, "Red Seal trade profile", "Explore the official occupational standard and tasks for this trade."),
     externalLink(trade.durationUrl, "Job Bank: training and requirements", "Review typical apprenticeship length and certification requirements."),
@@ -497,7 +493,7 @@ function renderDetail(trade, section = "overview") {
 
   const regionHtml = `<div class="detail-region"><label class="detail-province">Your province or territory
       <select id="detail-province-select">${Array.from(provinceSelect.options, (option) => `<option value="${escapeHtml(option.value)}"${option.value === province ? " selected" : ""}>${escapeHtml(option.textContent)}</option>`).join("")}</select>
-      </label><span>Training length, entry requirements, grants, and certification can vary by location.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>`;
+      </label><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>`;
   const officialStuff = `${renderProvincePanel(province, trade)}<div class="facts-grid" aria-label="Apprenticeship overview">
       <div class="fact"><div class="fact-label">How training works</div><strong>Paid workplace learning plus technical instruction</strong></div>
       <div class="fact"><div class="fact-label">How long it takes</div><strong>${trainingLength(trade, province).text}</strong><small>${trainingLength(trade, province).local ? "From the Ellis Chart for your province; confirm with the authority." : "Typical estimate from Job Bank; local requirements vary."}</small></div>
@@ -515,8 +511,8 @@ function renderDetail(trade, section = "overview") {
           ${externalLink(nationalResources.bonus, "$5,000 Red Seal Completion Bonus", "For eligible people certified in a designated Red Seal trade on or after April 1, 2025. Deadlines apply.")}
           ${externalLink(nationalResources.apprenticeship, "Federal supports for apprentices", "Find current grants, loans, and other programs; check eligibility before applying.")}
           ${externalLink(nationalResources.provinces, "Provincial and territorial programs", "Find your local authority and ask about regional funding.")}
-        </div><p class="fine-print">Programs and eligibility can change. Check the official program pages for details and deadlines.</p></section>
-        <section class="content-block"><h2>Useful places to start</h2><div class="resource-list">${resources}</div><p class="fine-print">External resources are maintained by their respective organizations. Confirm current details directly with them.</p></section>
+        </div></section>
+        <section class="content-block"><h2>Useful places to start</h2><div class="resource-list">${resources}</div></section>
         ${communityBlock}
       </div>
     </div>`;
@@ -655,7 +651,7 @@ function renderCompare(root, firstId, secondId) {
     <div class="compare">
       <p class="eyebrow">Side by side</p>
       <h1 id="compare-title" tabindex="-1">Compare two trades</h1>
-      <p class="compare-intro">Pick two trades to see how they differ. Details come from each trade guide; confirm requirements with your local authority.</p>
+      <p class="compare-intro">Pick two trades to see how they differ. Details come from each trade guide.</p>
       <div class="compare-pickers">
         <label>First trade<select id="compare-a">${options(first)}</select></label>
         <label>Second trade<select id="compare-b">${options(second)}</select></label>
@@ -723,6 +719,16 @@ function showCurrentRoute() {
     document.getElementById("tool-title").focus({ preventScroll: true });
     return;
   }
+  if (window.location.hash === "#privacy") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderPrivacy(quizView);
+    document.title = "ApprenticeHub - Privacy and disclaimers";
+    window.scrollTo(0, 0);
+    document.getElementById("privacy-title").focus({ preventScroll: true });
+    return;
+  }
   if (window.location.hash === "#explore") {
     homeView.hidden = true;
     detailView.hidden = true;
@@ -788,7 +794,7 @@ showMoreTrades.addEventListener("click", () => {
   }
 });
 provinceSelect.addEventListener("change", () => {
-  locationNote.textContent = `Showing Canada-wide resources. For ${provinceSelect.value}, confirm local apprenticeship rules, training, and funding with the official authority.`;
+  locationNote.textContent = `Showing resources for ${provinceSelect.value}.`;
   const { trade, section } = parseRoute();
   if (trade) renderDetail(trade, section);
 });
@@ -830,7 +836,7 @@ function renderRules() {
       ${compLink}
     </ul>
     ${notes}
-    <p class="fine-print">Rules change. Confirm current requirements with the authorities above. For a full list of provincial and territorial authorities, see <a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">the federal directory ↗</a>.</p>`;
+    <p class="fine-print">For a full list of provincial and territorial authorities, see <a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">the federal directory ↗</a>.</p>`;
   document.getElementById("rules-close").addEventListener("click", closeRules);
 }
 
@@ -870,5 +876,5 @@ document.querySelectorAll?.("[data-trade-icon]").forEach((el) => {
 renderTrades();
 const homeFactRoot = document.getElementById("home-fact");
 if (homeFactRoot) bindHomeFacts(homeFactRoot, Math.floor(Math.random() * homeFacts.length));
-locationNote.textContent = `Selected location: ${provinceSelect.value}. Confirm local apprenticeship rules, training, and funding with the official authority.`;
+locationNote.textContent = `Selected location: ${provinceSelect.value}.`;
 showCurrentRoute();

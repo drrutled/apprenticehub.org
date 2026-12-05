@@ -70,7 +70,7 @@ function tradeReference(pack, referenceBlocks) {
       ${b.note ? `<p class="fine-print">${b.note}</p>` : ""}
     </section>`).join("");
   return `
-    <section class="content-block"><h2>Reference sheet</h2><p>Quick study aids. Always confirm values against your drawings, specifications, manufacturer data, and local codes.</p></section>
+    <section class="content-block"><h2>Reference sheet</h2></section>
     ${blocks}
     <section class="content-block"><h2>Glossary</h2>
       <dl class="glossary">${pack.glossary.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join("")}</dl></section>`;

@@ -312,7 +312,6 @@ function renderQuizResult() {
         <button type="button" class="fit-retake" id="fit-retake">Retake the quiz</button>
       </div>
       <p class="fine-print" id="fit-share-status" role="status"></p>
-      <p class="fine-print">This is a starting point, not a test. Read the guide, watch the videos and talk to people in the trade before you choose.</p>
     </div>`;
 
   document.getElementById("fit-retake").addEventListener("click", renderQuiz);

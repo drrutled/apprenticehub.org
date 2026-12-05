@@ -1344,7 +1344,16 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .explore-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .explore-card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--panel); }
 .explore-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--panel-soft); }
-.explore-intro h1:focus { outline: none; }
+.explore-intro h1:focus, .privacy-page h1:focus { outline: none; }
+.privacy-page { max-width: 760px; padding: 8px 0 48px; }
+.privacy-page h1 { margin: 0 0 24px; font-size: clamp(28px, 4vw, 38px); }
+.privacy-block { margin-bottom: 32px; }
+.privacy-block h2 { margin: 0 0 12px; font-size: 22px; }
+.privacy-block p { color: var(--muted); line-height: 1.6; }
+.privacy-block a { color: var(--safety); }
+.privacy-list { margin: 0; }
+.privacy-list dt { margin-top: 16px; color: var(--paper); font-weight: 700; }
+.privacy-list dd { margin: 4px 0 0; color: var(--muted); line-height: 1.6; }
 .explore-photo-icon { display: flex; align-items: center; justify-content: center; padding: 28px; color: var(--safety); }
 .explore-photo-icon svg { width: 96px; height: 96px; }
 .explore-body { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
