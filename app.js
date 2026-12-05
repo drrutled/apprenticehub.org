@@ -411,8 +411,7 @@ function renderDetail(trade, section = "overview") {
     ["games", "Learning games", "Match trade terms with their meanings"],
     ["progress", "My progress", "Review your roadmap and practice scores"],
     ["reference", "Reference", "Formulas, tables, and glossary"],
-    ["learn", "Videos & audio", "Watch and listen from beginner to journeyperson"],
-    ["forum", "Forum and buy & sell", "Ask questions and trade gear locally"]
+    ["learn", "Videos & audio", "Watch and listen from beginner to journeyperson"]
   ] : [];
   const renderGuideLinks = (links) => links.map(([id, title, text]) =>
     `<a class="tile" href="${base}/${id}"><strong>${title}</strong><span>${text}</span><span class="tile-arrow" aria-hidden="true">→</span></a>`).join("");
@@ -434,8 +433,8 @@ function renderDetail(trade, section = "overview") {
     ? `<section class="content-block"><h2>Tools and affiliate links</h2><p>See the <a href="${base}/tools">Buying tools</a> guide. Some tool links may be affiliate links; they are always clearly disclosed there.</p></section>`
     : `<section class="content-block"><h2>Tools and affiliate links</h2><p>There are no affiliate links in this pilot. Tool recommendations are informational only; any future affiliate links will be clearly labelled.</p></section>`;
   const communityBlock = isSheetMetal
-    ? `<section class="content-block"><h2>Community and media</h2><p>Join the <a href="${base}/forum">forum</a>, browse <a href="${base}/learn">videos and audio</a>, or take a <a href="${base}/practice">practice test</a>.</p></section>`
-    : `<section class="content-block"><h2>Community and media</h2><p>Trade forums, photo guides, and video or audio resources are planned next. This first version has no accounts, user uploads, or discussion boards.</p></section>`;
+    ? `<section class="content-block"><h2>Videos and practice</h2><p>Browse <a href="${base}/learn">videos and audio</a>, play the <a href="${base}/games">matching game</a>, or take a <a href="${base}/practice">practice test</a>.</p></section>`
+    : `<section class="content-block"><h2>Videos and practice</h2><p>Videos, practice tests and games for this trade are coming next.</p></section>`;
 
   detailContent.innerHTML = `
     <div class="detail-hero">

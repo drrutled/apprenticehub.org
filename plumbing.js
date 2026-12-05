@@ -12,8 +12,7 @@ const plumbingSections = [
   { id: "games", label: "Learning games" },
   { id: "progress", label: "My progress" },
   { id: "jobs", label: "Jobs" },
-  { id: "forum", label: "Forum" },
-  { id: "rules", label: "Rules & privacy" }
+  { id: "rules", label: "Privacy" }
 ];
 
 const plumbingToolGroups = [

@@ -12,8 +12,7 @@ const sheetMetalSections = [
   { id: "games", label: "Learning games" },
   { id: "progress", label: "My progress" },
   { id: "jobs", label: "Jobs" },
-  { id: "forum", label: "Forum" },
-  { id: "rules", label: "Rules & privacy" }
+  { id: "rules", label: "Privacy" }
 ];
 
 // Amazon Associates Canada tracking ID (e.g. "yourname-20"). Leave empty until your account is approved.
