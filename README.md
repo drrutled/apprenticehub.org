@@ -44,6 +44,8 @@ After submitting a year test or mock exam, learners can review missed and unansw
 
 Trade guides live in `trades/<id>.js` and call `registerTrade({...})` from `trade-common.js`; add a script tag in `index.html` for each new file. Registering a trade also removes its title from `upcomingTrades`. Links in the newer guides are YouTube searches and organization home pages, so please spot-check them, and have a journeyperson review practice questions and reference figures before relying on them. Verify new resource links and jurisdiction-specific details with official sources before publishing.
 
+After adding or changing a trade, run `node scripts/build-guide-pages.js`. It writes `guides/<id>.html` (crawlable pages for search engines), `sitemap.xml` and `robots.txt`. Commit the regenerated files.
+
 ## Publish
 
 GitHub Pages publishes the `main` branch from the repository root. The custom domain is configured as `apprenticehub.org`; domain DNS is managed through Namecheap. Run `node --test` before merging; the GitHub Actions workflow in `.github/workflows/test.yml` runs it on every pull request.

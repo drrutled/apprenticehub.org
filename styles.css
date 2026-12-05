@@ -1346,6 +1346,8 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .explore-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--panel-soft); }
 .explore-intro h1:focus, .privacy-page h1:focus { outline: none; }
 .family-strip { margin: 0 0 56px; }
+.guide-static { padding-top: 40px; max-width: 760px; }
+.guide-static h2 { margin-top: 28px; font-size: 22px; }
 .rather { margin: 0 0 56px; }
 .trade-of-day { margin: 0 0 56px; }
 .tod-card { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; max-width: 760px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
