@@ -128,7 +128,7 @@ function renderSwipe(view, startId) {
           <h2>Not sure yet?</h2>
           <p class="swipe-hook">Answer 6 quick questions and we'll match you with trades that fit.</p>
           <a class="browse-button hero-cta" href="#quiz"><span><strong>Find your trade in 60 seconds</strong></span><span aria-hidden="true">→</span></a>
-          <a class="quiz-button" href="#myths">🤔 Play Myth or fact? <span aria-hidden="true">→</span></a>
+          <a class="quiz-button" href="#myths">🤔 Test yourself: Myth or fact? <span aria-hidden="true">→</span></a>
         </div>
       </article>
     </div>`;

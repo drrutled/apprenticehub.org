@@ -406,10 +406,15 @@ function renderChallengeStep(box, trade, pack, state) {
   const levels = Object.keys(pack.practiceBank).map(Number).sort((a, b) => a - b);
   if (state.step >= levels.length) {
     box.innerHTML = `<div class="th-q th-q-done">
-      <p class="th-q-score"><strong>${state.right}</strong>/${levels.length}</p>
+      <p class="th-q-score">${state.right} of ${levels.length} levels right</p>
       <p class="th-q-text">${state.right === levels.length ? "Clean sweep, all four levels. You might be built for this." : state.right >= 2 ? "Not bad for a first look. The higher levels are where it gets real." : "That's what the guide is for. Everyone starts at Level 1."}</p>
-      <div class="th-q-next-row"><a class="th-cta" href="#myths/${trade.id}">🤔 Harder: Myth or fact?</a><a class="th-ghost" href="#tools/${trade.id}">🧰 Name that tool</a><button type="button" class="th-ghost" data-restart>Run it again</button></div>
+      <div class="th-q-next-row"><a class="th-cta" href="#trade/${trade.id}/roadmap">How to get started →</a><a class="th-ghost" href="#myths/${trade.id}">🤔 Harder: Myth or fact?</a><a class="th-ghost" href="#tools/${trade.id}">🧰 Name that tool</a><button type="button" class="th-ghost" data-share>📸 Share my result</button><button type="button" class="th-ghost" data-restart>Run it again</button></div>
     </div>`;
+    box.querySelector("[data-share]").addEventListener("click", () => {
+      if (typeof openShareCard !== "function") return;
+      const verdict = box.querySelector(".th-q-text").textContent;
+      openShareCard({ kicker: "Trade knowledge test", cta: "See how to start, free", title: trade.name, line: `${state.right} of ${levels.length} levels right. ${verdict}`, icon: trade.icon, path: `#trade/${trade.id}`, text: `I got ${state.right}/${levels.length} on the ${trade.name} level 1–${levels.length} challenge. Test yourself.` });
+    });
     box.querySelector("[data-restart]").addEventListener("click", () => { state.step = 0; state.right = 0; renderChallengeStep(box, trade, pack, state); });
     return;
   }

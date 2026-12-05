@@ -242,7 +242,7 @@ function renderMythEnd(view) {
         <li class="${r.right / r.total >= 0.6 ? "ok" : ""}"><span>Level ${lv}</span><span class="myth-bar"><span style="width:${(r.right / r.total) * 100}%"></span></span><strong>${r.right}/${r.total}</strong></li>`).join("")}</ul>` : ""}
       <div class="myth-end-actions">
         <button type="button" class="myth-btn myth-next myth-again">New deck, same trade</button>
-        <button type="button" class="myth-btn myth-share">Challenge a friend</button>
+        <button type="button" class="myth-btn myth-share">📸 Share my result</button>
         ${trade ? `<a class="quiz-button" href="#trade/${trade.id}/practice">Try the full ${mythEsc(trade.name)} practice test <span aria-hidden="true">→</span></a>` : `<a class="quiz-button" href="#quiz">Find your trade in 60 seconds <span aria-hidden="true">→</span></a>`}
       </div>
       <p class="fine-print" id="myth-share-status" role="status">Study aid only, not official Red Seal exam questions. Rules vary by province.</p>
@@ -253,7 +253,15 @@ function renderMythEnd(view) {
   });
   view.querySelector(".myth-share").addEventListener("click", async () => {
     const url = `https://apprenticehub.org/#myths/${tradeId}`;
-    const text = `I got ${right}/${total} on Myth or Fact: ${deckName}. Bet you can't beat it.`;
+    const text = `I got ${right}/${total} on Myth or fact: ${deckName}. Test yourself.`;
+    if (typeof openShareCard === "function") {
+      openShareCard({
+        kicker: "Trade knowledge test", cta: "Test yourself, free", title: line, line: `${deckName}: ${right} of ${total} called right.`, chipsLabel: "Where I stand",
+        chips: standing ? Object.entries(standing.byLevel).map(([lv, r]) => `Level ${lv}: ${r.right}/${r.total}`) : [],
+        icon: trade && trade.icon, path: `#myths/${tradeId}`, text
+      });
+      return;
+    }
     try {
       if (navigator.share) await navigator.share({ title: "Myth or fact?", text, url });
       else {

@@ -169,7 +169,7 @@ function toolScore(results) {
 function toolVerdict(total, max) {
   const pct = max ? total / max : 0;
   if (pct >= 0.85) return ["Shop-ready instincts.", "You'd walk onto a site and know what to grab. That's rare. Go put it to work."];
-  if (pct >= 0.6) return ["You'd hold your own.", "Most first-years couldn't score that. A few weeks on the tools and you'd own it."];
+  if (pct >= 0.6) return ["You'd hold your own.", "Most first-years couldn't do that. A few weeks on the tools and you'd own it."];
   if (pct >= 0.35) return ["Solid start.", "Half of this, journeypeople learned on the job. Nobody shows up knowing it all, and that's the point of an apprenticeship."];
   return ["Day one energy.", "Every journeyperson started right here. Pick a trade you're curious about and watch how fast it clicks."];
 }
@@ -206,7 +206,7 @@ function renderToolGame(view, requestedId) {
   view.innerHTML = `
     <div class="tool-wrap">
       <a class="back-link" href="#home-view"><span aria-hidden="true">←</span> Home</a>
-      <p class="eyebrow">10 tools · 20 questions</p>
+      <p class="eyebrow">Test yourself · 10 tools · 20 questions</p>
       <h1 id="tool-title" tabindex="-1">Name that <span>tool</span></h1>
       <label class="myth-pick"><span>Tools from</span>
         <select id="tool-trade">
@@ -236,7 +236,6 @@ function renderToolCard(view) {
   const card = toolState.deck[toolState.index];
   const { tool } = card;
   const res = toolState.results[toolState.index] || {};
-  const { total } = toolScore(toolState.results);
   const steps = toolState.deck.map((_, i) => `<span class="${i < toolState.index ? "done" : i === toolState.index ? "now" : ""}"></span>`).join("");
   const optionRow = (opts, correct, picked, kind) => opts.map((o) => {
     const state = picked === undefined ? "" : o === correct ? " right" : o === picked ? " wrong" : "";
@@ -246,7 +245,7 @@ function renderToolCard(view) {
   const proDone = toolState.step === "reveal";
   stage.innerHTML = `
     <div class="tool-card">
-      <div class="th-q-top"><span class="myth-level">Tool ${toolState.index + 1} / ${toolState.deck.length}</span><span class="th-q-count">${total} pts</span></div>
+      <div class="th-q-top"><span class="myth-level">Tool ${toolState.index + 1} / ${toolState.deck.length}</span></div>
       <div class="th-q-steps">${steps}</div>
       ${toolPhoto(tool)}
       <div class="tool-step">
@@ -303,27 +302,30 @@ function renderToolEnd(view) {
   const { named, pro, total } = toolScore(toolState.results);
   const [title, line] = toolVerdict(total, max);
   const top = toolTopTrades(toolState.deck, toolState.results);
-  const share = `I scored ${total}/${max} on Name that tool at ApprenticeHub. Think you know your tools?`;
+  const share = `I named ${named} of ${toolState.deck.length} trade tools on ApprenticeHub. Which ones would you know?`;
   stage.innerHTML = `
     <div class="tool-card th-q-done">
-      <p class="th-q-score"><strong>${total}</strong>/${max}</p>
-      <p class="tool-split">Named ${named}/${toolState.deck.length} · Pro questions ${pro}/${toolState.deck.length}</p>
       <h2>${title}</h2>
+      <p class="tool-split">You named ${named} of ${toolState.deck.length} tools and knew how to use ${pro}.</p>
       <p class="th-sub">${line}</p>
-      ${top.length ? `<p class="tool-label">The tools you nailed belong to</p><div class="tool-trades">${top.map((id) => `<a href="#trade/${id}">${toolEsc(toolTradeName(id))} <span aria-hidden="true">→</span></a>`).join("")}</div>` : ""}
+      ${top.length ? `<p class="tool-label">Where your instincts point</p><div class="tool-trades">${top.map((id) => `<a href="#trade/${id}">${toolEsc(toolTradeName(id))} <span aria-hidden="true">→</span></a>`).join("")}</div>` : ""}
       <div class="th-q-next-row">
         <button type="button" class="th-cta" data-again>New 10 tools</button>
-        <button type="button" class="th-ghost" data-share>Challenge a friend</button>
-        <a class="th-ghost" href="#myths${toolState.tradeId !== "all" ? `/${toolState.tradeId}` : ""}">🤔 Myth or fact?</a>
+        <button type="button" class="th-ghost" data-share>📸 Share my result</button>
+        ${top[0] || toolState.tradeId !== "all" ? `<a class="th-ghost" href="#trade/${top[0] || toolState.tradeId}/roadmap">How to start as a ${toolEsc(toolTradeName(top[0] || toolState.tradeId))} →</a>` : `<a class="th-ghost" href="#quiz">Find your trade in 60 seconds →</a>`}
       </div>
     </div>`;
   stage.querySelector("[data-again]").addEventListener("click", () => renderToolGame(view, toolState.tradeId === "all" ? "" : toolState.tradeId));
-  stage.querySelector("[data-share]").addEventListener("click", async (e) => {
-    const url = `${location.origin}/#tools${toolState.tradeId !== "all" ? `/${toolState.tradeId}` : ""}`;
-    try {
-      if (navigator.share) await navigator.share({ title: "Name that tool", text: share, url });
-      else { await navigator.clipboard.writeText(`${share} ${url}`); e.target.textContent = "Link copied ✓"; }
-    } catch { /* share cancelled */ }
+  stage.querySelector("[data-share]").addEventListener("click", () => {
+    const trade = toolState.tradeId !== "all" && typeof trades !== "undefined" ? trades.find((t) => t.id === toolState.tradeId) : null;
+    const opts = {
+      kicker: trade ? `Name that tool · ${trade.name}` : "Name that tool",
+      title, line: `Named ${named} of ${toolState.deck.length} tools, knew how to use ${pro}. ${line}`, cta: "Find your trade, free", chipsLabel: "Where my instincts point",
+      chips: top.map(toolTradeName), icon: trade && trade.icon,
+      path: `#tools${toolState.tradeId !== "all" ? `/${toolState.tradeId}` : ""}`,
+      text: share
+    };
+    if (typeof openShareCard === "function") openShareCard(opts);
   });
   stage.querySelector("[data-again]").focus({ preventScroll: true });
 }
