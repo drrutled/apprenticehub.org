@@ -67,9 +67,9 @@ function bindLearningPath(root, trade) {
     if (!learningStages[stageIndex]) return;
     const stage = learningStages[stageIndex];
     const pools = stage.years.map((year) => shuffle(trade.practiceBank[year] || []));
-    const questions = stage.years.length === 2
+    const questions = (stage.years.length === 2
       ? shuffle([...pools[0].slice(0, 3), ...pools[1].slice(0, 2)])
-      : pools[0].slice(0, 5);
+      : pools[0].slice(0, 5)).map(shuffleOptions);
     if (questions.length !== 5 || questions.some((question) => !question.q || !Array.isArray(question.options) ||
       question.options.length < 2 || !Number.isInteger(question.answer) || question.answer < 0 ||
       question.answer >= question.options.length || !question.explain)) {
