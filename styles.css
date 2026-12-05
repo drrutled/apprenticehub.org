@@ -1347,6 +1347,15 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .explore-intro h1:focus, .privacy-page h1:focus { outline: none; }
 .family-strip { margin: 0 0 56px; }
 .rather { margin: 0 0 56px; }
+.trade-of-day { margin: 0 0 56px; }
+.tod-card { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; max-width: 760px; padding: 24px; border: 1px solid var(--line); background: var(--panel); }
+.tod-art { width: 96px; height: 96px; flex: 0 0 96px; color: var(--safety); }
+.tod-art svg { width: 100%; height: 100%; }
+.tod-copy { flex: 1 1 280px; }
+.tod-copy .eyebrow { margin: 0 0 6px; }
+.tod-title { margin: 0 0 8px; font-size: 24px; }
+.tod-summary, .tod-tool { margin: 0 0 10px; color: var(--muted); }
+.tod-tool strong { color: var(--paper); }
 .rather-card { max-width: 760px; padding: 24px; border: 1px solid var(--line); border-left: 4px solid var(--green); background: var(--panel); }
 .rather-card .eyebrow { margin: 0 0 8px; }
 .rather-title { margin: 0 0 16px; font-size: clamp(20px, 3vw, 26px); line-height: 1.3; }

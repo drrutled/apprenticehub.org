@@ -878,5 +878,7 @@ const homeFactRoot = document.getElementById("home-fact");
 if (homeFactRoot) bindHomeFacts(homeFactRoot, Math.floor(Math.random() * homeFacts.length));
 const ratherRoot = document.getElementById("would-you-rather");
 if (ratherRoot) bindRather(ratherRoot, exploreFamilies);
+const todRoot = document.getElementById("trade-of-day");
+if (todRoot) renderTradeOfDay(todRoot, trades);
 locationNote.textContent = `Selected location: ${provinceSelect.value}.`;
 showCurrentRoute();
