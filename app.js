@@ -384,6 +384,64 @@ function renderGlance(trade, pack, province) {
   return `<ul class="glance" aria-label="${trade.name} at a glance">${chips.map(([value, label]) => `<li><strong>${value}</strong><span>${label}</span></li>`).join("")}</ul>`;
 }
 
+function firstSentence(text) {
+  const s = String(text || "");
+  const end = s.search(/\.\s/);
+  return end > 0 ? s.slice(0, end + 1) : s;
+}
+
+function shortFact(text) {
+  const s = String(text || "").trim();
+  return s.length > 60 ? `${s.slice(0, 58).replace(/\s+\S*$/, "").replace(/[,;:]$/, "")}…` : s;
+}
+
+function challengeQuestion(pack, level) {
+  const bank = pack && pack.practiceBank && pack.practiceBank[level];
+  if (!bank || !bank.length) return null;
+  const q = bank[Math.floor(Math.random() * bank.length)];
+  return typeof shuffleOptions === "function" ? shuffleOptions(q) : q;
+}
+
+function renderChallengeStep(box, trade, pack, state) {
+  const levels = Object.keys(pack.practiceBank).map(Number).sort((a, b) => a - b);
+  if (state.step >= levels.length) {
+    box.innerHTML = `<div class="th-q th-q-done">
+      <p class="th-q-score"><strong>${state.right}</strong>/${levels.length}</p>
+      <p class="th-q-text">${state.right === levels.length ? "Clean sweep, all four levels. You might be built for this." : state.right >= 2 ? "Not bad for a first look. The higher levels are where it gets real." : "That's what the guide is for. Everyone starts at Level 1."}</p>
+      <div class="th-q-next-row"><a class="th-cta" href="#myths/${trade.id}">🤔 Harder: Myth or fact?</a><button type="button" class="th-ghost" data-restart>Run it again</button></div>
+    </div>`;
+    box.querySelector("[data-restart]").addEventListener("click", () => { state.step = 0; state.right = 0; renderChallengeStep(box, trade, pack, state); });
+    return;
+  }
+  const level = levels[state.step];
+  const q = challengeQuestion(pack, level);
+  if (!q) { state.step += 1; renderChallengeStep(box, trade, pack, state); return; }
+  box.innerHTML = `<div class="th-q">
+    <div class="th-q-top"><span class="myth-level">Level ${level}</span><span class="th-q-count">${state.right} right · ${state.step + 1} of ${levels.length}</span></div>
+    <div class="th-q-steps" aria-hidden="true">${levels.map((l, i) => `<span class="${i < state.step ? "done" : i === state.step ? "now" : ""}"></span>`).join("")}</div>
+    <p class="th-q-text">${escapeHtml(q.q)}</p>
+    <div class="th-q-options">${q.options.map((o, i) => `<button type="button" data-i="${i}">${escapeHtml(o)}</button>`).join("")}</div>
+    <p class="th-q-explain" role="status" hidden></p>
+    <div class="th-q-next-row" hidden><button type="button" class="th-cta" data-next>${state.step + 1 < levels.length ? `Level ${levels[state.step + 1]}, harder →` : "See how you did →"}</button></div>
+  </div>`;
+  box.querySelector(".th-q-options").addEventListener("click", (event) => {
+    const btn = event.target.closest("button[data-i]");
+    if (!btn || btn.disabled) return;
+    const pick = Number(btn.dataset.i);
+    const correct = pick === q.answer;
+    if (correct) state.right += 1;
+    box.querySelectorAll(".th-q-options button").forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add("right"); });
+    if (!correct) btn.classList.add("wrong");
+    const explain = box.querySelector(".th-q-explain");
+    explain.textContent = `${correct ? "✅ Nailed it." : "❌ Not this time."} ${q.explain || ""}`;
+    explain.hidden = false;
+    box.querySelector(".th-q-count").textContent = `${state.right} right · ${state.step + 1} of ${levels.length}`;
+    box.querySelector(".th-q-next-row").hidden = false;
+    box.querySelector("[data-next]").focus({ preventScroll: true });
+  });
+  box.querySelector("[data-next]").addEventListener("click", () => { state.step += 1; renderChallengeStep(box, trade, pack, state); box.querySelector(".th-q-text, .th-q-score")?.scrollIntoView?.({ block: "nearest", behavior: "smooth" }); });
+}
+
 function renderDetail(trade, section = "overview") {
   const province = provinceSelect.value;
   const tools = trade.tools.map((tool) => `<li>${tool}</li>`).join("");
@@ -425,10 +483,6 @@ function renderDetail(trade, section = "overview") {
   const startHere = isSheetMetal ? `<section class="content-block start-here"><h2>Start here</h2>
         <ol class="steps-list"><li><a href="${base}/roadmap">Read the roadmap</a> to see what each year of the apprenticeship looks like.</li><li><a href="${base}/tools">Check the tool guide</a> before you buy anything, and ask your employer what they supply.</li><li><a href="${base}/practice">Try a Year 1 practice test</a> to see where you stand, then use the <a href="${base}/flashcards">flashcards</a> to review.</li><li><a href="${base}/jobs">Look at jobs and unions</a> in ${province}.</li></ol></section>` : "";
   const insight = tradeInsights[trade.id];
-  const list = (items) => `<ul class="tools-list">${items.map((i) => `<li>${i}</li>`).join("")}</ul>`;
-  const insightBlocks = insight ? `<section class="content-block"><h2>Skills that help</h2>${list(insight.skills)}</section>
-        <section class="content-block"><h2>Where you could work</h2>${list(insight.settings)}</section>
-        <section class="content-block"><h2>Safety first</h2>${list(insight.hazards)}<p class="fine-print">Safety rules vary by province and employer. Follow your training and your journeyperson's direction.</p></section>` : "";
   const toolsAndMedia = isSheetMetal
     ? `<section class="content-block"><h2>Tools and affiliate links</h2><p>See the <a href="${base}/tools">Buying tools</a> guide. Some tool links may be affiliate links; they are always clearly disclosed there.</p></section>`
     : `<section class="content-block"><h2>Tools and affiliate links</h2><p>There are no affiliate links in this pilot. Tool recommendations are informational only; any future affiliate links will be clearly labelled.</p></section>`;
@@ -436,32 +490,18 @@ function renderDetail(trade, section = "overview") {
     ? `<section class="content-block"><h2>Videos and practice</h2><p>Browse <a href="${base}/learn">videos and audio</a>, play the <a href="${base}/games">matching game</a>, or take a <a href="${base}/practice">practice test</a>.</p></section>`
     : `<section class="content-block"><h2>Videos and practice</h2><p>Videos, practice tests and games for this trade are coming next.</p></section>`;
 
-  detailContent.innerHTML = `
-    <div class="detail-hero">
-      <div>
-        <p class="eyebrow">Trade guide · ${trade.category}</p>
-        <h1 id="detail-title" tabindex="-1">${trade.name}</h1>
-        <p>${trade.summary}</p>
-        ${renderGlance(trade, pack, province)}
-      </div>
-      <div class="detail-art">${trade.icon}</div>
-    </div>
-    <div class="detail-region"><label class="detail-province">Your province or territory
+  const regionHtml = `<div class="detail-region"><label class="detail-province">Your province or territory
       <select id="detail-province-select">${Array.from(provinceSelect.options, (option) => `<option value="${escapeHtml(option.value)}"${option.value === province ? " selected" : ""}>${escapeHtml(option.textContent)}</option>`).join("")}</select>
-      </label><span>Training length, entry requirements, grants, and certification can vary by location.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>
-    ${section === "overview" ? renderProvincePanel(province, trade) : ""}
-    ${subNav}
-    ${section === "roadmap" ? '<div class="print-bar"><button type="button" id="print-plan">Print my study plan</button><span>Saves paper or PDF from your browser, with your checked-off steps.</span></div>' : ""}
-    ${section !== "overview" ? `<div class="section-body">${renderSheetMetalSection(section)}</div>` : `${tiles}${startHere}<div class="facts-grid" aria-label="Apprenticeship overview">
+      </label><span>Training length, entry requirements, grants, and certification can vary by location.</span><a href="${nationalResources.provinces}" target="_blank" rel="noopener noreferrer">Find your local authority ↗</a></div>`;
+  const officialStuff = `${renderProvincePanel(province, trade)}<div class="facts-grid" aria-label="Apprenticeship overview">
       <div class="fact"><div class="fact-label">How training works</div><strong>Paid workplace learning plus technical instruction</strong></div>
       <div class="fact"><div class="fact-label">How long it takes</div><strong>${trainingLength(trade, province).text}</strong><small>${trainingLength(trade, province).local ? "From the Ellis Chart for your province; confirm with the authority." : "Typical estimate from Job Bank; local requirements vary."}</small></div>
       <div class="fact"><div class="fact-label">Certification</div><strong>Ask your local authority about completion and Red Seal options</strong></div>
     </div>
     <div class="detail-columns">
       <div>
-        <section class="content-block"><h2>What the work is like</h2><p>${trade.work}</p></section>
-        ${insightBlocks}<section class="content-block"><h2>Getting started</h2><ol class="steps-list"><li>Check entry requirements with your province or territory.</li><li>Look for an employer or union apprenticeship opportunity and ask about sponsorship.</li><li>Register your apprenticeship as required locally; combine supervised work with technical training.</li><li>Complete local requirements and ask about the Red Seal exam and endorsement.</li></ol></section>
-        <section class="content-block"><h2>Starter tool list</h2><ul class="tools-list">${tools}</ul><p class="tool-note">This is a research checklist, not a required purchase list. Ask your employer or training provider what is required, supplied, or approved before buying anything.</p></section>
+        <section class="content-block"><h2>Getting started</h2><ol class="steps-list"><li>Check entry requirements with your province or territory.</li><li>Look for an employer or union apprenticeship opportunity and ask about sponsorship.</li><li>Register your apprenticeship as required locally; combine supervised work with technical training.</li><li>Complete local requirements and ask about the Red Seal exam and endorsement.</li></ol></section>
+        ${startHere}
         ${toolsAndMedia}
       </div>
       <div>
@@ -474,14 +514,104 @@ function renderDetail(trade, section = "overview") {
         <section class="content-block"><h2>Useful places to start</h2><div class="resource-list">${resources}</div><p class="fine-print">External resources are maintained by their respective organizations. Confirm current details directly with them.</p></section>
         ${communityBlock}
       </div>
-    </div>`}
+    </div>`;
+
+  if (section === "overview") {
+    const group = tradeGroupOf[trade.id] || "construction";
+    const ins = insight || {};
+    const video = pack && pack.introVideo;
+    const hits = String(trade.work || "").split(/(?<=\.)\s+/).filter(Boolean).slice(0, 4);
+    const levelsCount = pack ? Object.keys(pack.practiceBank || {}).length : 4;
+    const facts = [
+      ["⏱", "Training", trainingLength(trade, province).local ? `${Math.round((((typeof trainingHoursData !== "undefined" && (trainingHoursData[trade.id] || {})[provinceCodes[province]]) || {}).total || 0) / 1800 * 10) / 10} yrs in ${provinceCodes[province] || province}` : shortFact(String(trade.duration).replace(/\s*\(.*$/, "").replace(/^Usually\s+/i, ""))],
+      ["📍", "You'd work in", shortFact((ins.settings || [])[0] || trade.category)],
+      ["💪", "You'll need", shortFact((ins.skills || [])[0] || "Hands-on problem solving")]
+    ];
+    const realCard = (emoji, title, items, cls) => items && items.length ? `<article class="th-real-card ${cls}"><h3><span aria-hidden="true">${emoji}</span> ${title}</h3><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul></article>` : "";
+    detailContent.innerHTML = `
+    <div class="th-hero th-${group}">
+      <div class="th-bg" aria-hidden="true">${trade.icon}</div>
+      <div class="th-copy">
+        <p class="th-tag">${escapeHtml(groupLabels[group] || trade.category)}</p>
+        <div class="th-art" aria-hidden="true">${trade.icon}</div>
+        <h1 id="detail-title" tabindex="-1">${trade.name}</h1>
+        <p class="th-hook">${firstSentence(trade.summary)}</p>
+        <ul class="th-facts">${facts.map(([e, label, value]) => `<li><span aria-hidden="true">${e}</span><small>${label}</small><strong>${escapeHtml(value)}</strong></li>`).join("")}</ul>
+        <div class="th-actions">
+          ${pack ? `<a class="th-cta" href="#myths/${trade.id}"><span aria-hidden="true">🤔</span> Myth or fact? Test yourself</a>
+          <a class="th-ghost" href="${base}/practice"><span aria-hidden="true">📝</span> Practice test</a>` : ""}
+          ${video ? `<a class="th-ghost" href="#th-video" data-scroll="th-video"><span aria-hidden="true">▶</span> Watch it</a>` : ""}
+        </div>
+        ${renderGlance(trade, pack, province)}
+      </div>
+    </div>
+    ${subNav}
+    ${pack ? `<section class="th-section th-challenge" aria-labelledby="th-ch-title">
+      <p class="eyebrow">Could you hack it?</p>
+      <h2 id="th-ch-title">${levelsCount} real questions. Level 1 to ${levelsCount}.</h2>
+      <p class="th-sub">One from each year of the apprenticeship. They get harder. No sign-up, no pressure.</p>
+      <div id="th-challenge"></div>
+    </section>` : ""}
+    ${video ? `<section class="th-section th-video" id="th-video" aria-labelledby="th-video-title">
+      <p class="eyebrow">See it for real</p><h2 id="th-video-title">Watch a ${escapeHtml(trade.name)} at work</h2>
+      <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/${video.id}" title="${escapeHtml(video.title || trade.name)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    </section>` : ""}
+    ${hits.length ? `<section class="th-section" aria-labelledby="th-hits-title">
+      <p class="eyebrow">The job</p><h2 id="th-hits-title">What you'd actually do</h2>
+      <ol class="th-hits">${hits.map((h) => `<li>${h}</li>`).join("")}</ol>
+    </section>` : ""}
+    ${insight ? `<section class="th-section" aria-labelledby="th-real-title">
+      <p class="eyebrow">Real talk</p><h2 id="th-real-title">Is it for you?</h2>
+      <div class="th-real">${realCard("💪", "You'll be good at it if you have", ins.skills, "skills")}${realCard("📍", "Where you could work", ins.settings, "where")}${realCard("⚠️", "What can hurt you", ins.hazards, "hazards")}</div>
+    </section>` : ""}
+    <section class="th-section" aria-labelledby="th-road-title">
+      <p class="eyebrow">Your road</p><h2 id="th-road-title">From day one to Red Seal</h2>
+      <ol class="th-road">${Array.from({ length: levelsCount }, (_, i) => `<li><strong>Level ${i + 1}</strong><span>Work + school</span></li>`).join("")}<li class="th-road-end"><strong>🍁 Certified</strong><span>Journeyperson</span></li></ol>
+      <p class="th-sub">${trainingLength(trade, province).text}. You get paid on the job the whole way.${pack ? ` <a href="${base}/roadmap">See the full roadmap →</a>` : ""}</p>
+    </section>
+    <section class="th-section" aria-labelledby="th-gear-title">
+      <p class="eyebrow">Gear</p><h2 id="th-gear-title">Tools you'll get your hands on</h2>
+      <ul class="th-gear">${trade.tools.map((t) => `<li>${t}</li>`).join("")}</ul>
+      <p class="fine-print">Don't buy anything yet. Ask your employer or school what they supply.${pack ? ` <a href="${base}/tools">Tool guide →</a>` : ""}</p>
+    </section>
+    ${tiles}
+    <details class="th-more"><summary>Province rules, funding, and official links</summary>
+      ${regionHtml}
+      ${officialStuff}
+    </details>
     ${renderTrustNote(trade, section)}
   `;
+    if (pack) renderChallengeStep(detailContent.querySelector("#th-challenge"), trade, pack, { step: 0, right: 0 });
+    detailContent.querySelector("[data-scroll]")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      document.getElementById(event.currentTarget.dataset.scroll).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  } else {
+  detailContent.innerHTML = `
+    <div class="detail-hero">
+      <div>
+        <p class="eyebrow">Trade guide · ${trade.category}</p>
+        <h1 id="detail-title" tabindex="-1">${trade.name}</h1>
+        <p>${trade.summary}</p>
+        ${renderGlance(trade, pack, province)}
+      </div>
+      <div class="detail-art">${trade.icon}</div>
+    </div>
+    ${regionHtml}
+    ${subNav}
+    ${section === "roadmap" ? '<div class="print-bar"><button type="button" id="print-plan">Print my study plan</button><span>Saves paper or PDF from your browser, with your checked-off steps.</span></div>' : ""}
+    <div class="section-body">${renderSheetMetalSection(section)}</div>
+    ${renderTrustNote(trade, section)}
+  `;
+  }
   detailContent.querySelector("#print-plan")?.addEventListener("click", () => window.print());
   setPageMeta(`${trade.name} apprenticeship guide - ApprenticeHub`, `${trade.summary} Study aids, practice questions, tools, jobs and funding links for Canadian apprentices.`);
   detailContent.querySelector("#detail-province-select").addEventListener("change", (event) => {
     provinceSelect.value = event.target.value;
+    const wasOpen = event.target.closest("details")?.open;
     provinceSelect.dispatchEvent(new Event("change"));
+    const more = detailContent.querySelector(".th-more");
+    if (wasOpen && more) more.open = true;
     detailContent.querySelector("#detail-province-select").focus();
   });
   if (section !== "overview") bindSheetMetalSection(section, detailContent);
