@@ -1290,3 +1290,33 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .share-sheet-actions > * { padding: 11px 16px; font-size: 14px; }
 .share-close { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; }
 .share-status { margin: 0; text-align: center; }
+
+/* Homepage: hero photo, straight answers, test-yourself group */
+.hero-photo { position: relative; margin: 0; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(0,0,0,.4); }
+.hero-photo img { display: block; width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.hero-photo::before { position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(transparent, rgba(23,26,28,.85)); content: ""; }
+.hero-photo figcaption { position: absolute; left: 16px; bottom: 12px; color: #c3c4c0; font-size: 12px; font-weight: 700; }
+.answers { padding: 8px 0 64px; }
+.answers-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.answer-card { padding: 22px; border: 1px solid var(--line); border-top: 3px solid var(--safety); background: var(--panel); }
+.answer-q { display: block; margin-bottom: 10px; color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.answer-card strong { display: block; margin-bottom: 8px; color: var(--paper); font-family: "Arial Narrow", Impact, Arial, sans-serif; font-size: 24px; line-height: 1.1; text-transform: uppercase; }
+.answer-card p { margin: 0; color: #c3c4c0; font-size: 14px; line-height: 1.6; }
+.test-yourself { padding: 8px 0 72px; }
+.test-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.test-teasers { display: grid; gap: 16px; }
+.test-teasers .myth-teaser { margin: 0; }
+@media (max-width: 980px) {
+  .answers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .test-grid { grid-template-columns: minmax(0, 1fr); }
+  .hero-photo { order: 1; width: 100%; margin: 0 0 24px; justify-self: stretch; }
+  .hero-photo img { aspect-ratio: 16 / 9; }
+  .hero .hero-cta { order: 2; margin-top: 0; }
+  .hero-copy { order: 3; margin-top: 22px; }
+  .hero .swipe-button, .hero-stats { order: 4; }
+}
+@media (max-width: 600px) {
+  .answers-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .answer-card { padding: 18px; }
+}
+.test-grid .hero-quiz { order: 0; margin: 0; }
