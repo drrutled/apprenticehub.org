@@ -33,6 +33,8 @@ After submitting a year test or mock exam, learners can review missed and unansw
 - `app.js` contains the trade guide content, search/filter behavior, and resource links.
 - `favicon.svg` is the ApprenticeHub logo used for the browser bookmark icon.
 - `CONTACT_EMAIL` near the top of `app.js` controls the contact address in the footer, forum, and privacy page.
+- The homepage "See yourself in the trades" cards use photos in `images/people/` (800×600 JPEG, 4:3). They are CC BY 2.0 photos by the University of the Fraser Valley from Wikimedia Commons, so keep the credit line under the cards if you keep the photos. To swap one, replace the file or the `<img class="people-photo">` `src` and `alt`, and update the credit. Only use photos you have the rights to. A card can also use `<span class="people-photo" data-trade-icon="TRADE_ID"></span>` to show the trade icon instead.
+- The "Why we built this" text in the About section is placeholder copy; replace it with the team's own story.
 
 Trade guides live in `trades/<id>.js` and call `registerTrade({...})` from `trade-common.js`; add a script tag in `index.html` for each new file. Registering a trade also removes its title from `upcomingTrades`. Links in the newer guides are YouTube searches and organization home pages, so please spot-check them, and have a journeyperson review practice questions and reference figures before relying on them. Verify new resource links and jurisdiction-specific details with official sources before publishing.
 
