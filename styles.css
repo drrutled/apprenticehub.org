@@ -1469,3 +1469,4 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 @media (prefers-reduced-motion: reduce) {
   .hero-cta, .hero h1 span { transition: none; transform: none; }
 }
+.challenge h1:focus, .pay-view h1:focus { outline: none; }
