@@ -12,7 +12,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="canonical" href="https://apprenticehub.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=cards1">
+  <link rel="stylesheet" href="/styles.css?v=people1">
   <title>ApprenticeHub - Find your trade</title>
 </head>
 <body>
@@ -110,11 +110,29 @@
         <section class="rules-panel" id="rules-panel" hidden></section>
       </section>
 
+      <section class="people" aria-labelledby="people-title">
+        <div class="section-heading"><div>
+          <p class="eyebrow">Real work, real people</p>
+          <h2 id="people-title">See yourself in the trades</h2>
+          <p>Every guide starts with what the job is really like, day to day.</p>
+        </div></div>
+        <!-- To add a photo, replace a card's <span class="people-photo" ...></span> with
+             <img class="people-photo" src="/images/people/FILE.jpg" alt="DESCRIPTION" width="600" height="450" loading="lazy"> -->
+        <div class="people-grid">
+          <a class="people-card" href="#trade/electrician"><span class="people-photo" data-trade-icon="electrician" aria-hidden="true"></span><strong>Construction Electrician</strong><span>Powering homes, hospitals and job sites</span></a>
+          <a class="people-card" href="#trade/welder"><span class="people-photo" data-trade-icon="welder" aria-hidden="true"></span><strong>Welder</strong><span>Joining steel for bridges, pipelines and machines</span></a>
+          <a class="people-card" href="#trade/carpenter"><span class="people-photo" data-trade-icon="carpenter" aria-hidden="true"></span><strong>Carpenter</strong><span>Framing, forming and finishing the places we live</span></a>
+          <a class="people-card" href="#trade/plumbing"><span class="people-photo" data-trade-icon="plumbing" aria-hidden="true"></span><strong>Plumbing</strong><span>Clean water in and waste out, in every building</span></a>
+        </div>
+      </section>
+
       <section class="next-step" id="about" aria-labelledby="about-title">
         <div>
-          <p class="eyebrow">Built for your journey</p>
-          <h2 id="about-title">A practical place to start.</h2>
-          <p>Explore 54 trade guides, learn what the work involves, and find resources for the next step. Apprenticeship length, registration, and funding can differ by province, territory, and employer, so confirm details with the official authority for your location.</p>
+          <p class="eyebrow">Why we built this</p>
+          <h2 id="about-title">Starting a trade shouldn't be this confusing.</h2>
+          <p>Getting into an apprenticeship can mean digging through dozens of websites to figure out what a trade is really like, how to register where you live, and what to study. We built ApprenticeHub to put it all in one place: 54 trade guides, province-aware next steps, and practice questions for every year of your apprenticeship.</p>
+          <p>It's free, and you don't need an account to study. We keep improving it based on what apprentices and tradespeople tell us. <a class="about-feedback" id="feedback-link">Tell us what's missing <span aria-hidden="true">→</span></a></p>
+          <p class="fine-print">Apprenticeship length, registration, and funding differ by province, territory, and employer, so confirm details with the official authority for your location.</p>
         </div>
         <ul class="roadmap-list" aria-label="Explore ApprenticeHub">
           <li>Trade roadmaps and tool guides</li>
@@ -199,6 +217,6 @@
   <script src="/trades/transport-trailer-technician.js" defer></script>
   <script src="/trades/truck-transport-mechanic.js" defer></script>
   <script src="/trades/welder.js" defer></script>
-  <script src="/app.js?v=hours2" defer></script>
+  <script src="/app.js?v=people1" defer></script>
 </body>
 </html>
