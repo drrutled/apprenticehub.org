@@ -36,3 +36,17 @@ test("pay climbs each year and total covers four years", () => {
   assert.strictEqual(est.whileLearning, est.rows.slice(0, 4).reduce((s, r) => s + r.yearly, 0));
   assert.strictEqual(payEstimate(1).rate, 15);
 });
+
+test("profile summary reflects what the visitor did and suggests a next step", () => {
+  const c = {};
+  vm.createContext(c);
+  vm.runInContext(`${fs.readFileSync(__dirname + "/profile.js", "utf8")}; this.profileSummary = profileSummary;`, c);
+  const find = (id) => ({ welder: { id: "welder", name: "Welder" } })[id];
+  const empty = c.profileSummary({}, [], find);
+  assert.ok(empty.empty);
+  assert.strictEqual(empty.nextStep.href, "#quiz");
+  const some = c.profileSummary({ persona: { name: "X" }, topTrade: "welder", challengeBest: 0 }, ["welder", "gone"], find);
+  assert.strictEqual(some.saved.length, 1);
+  assert.strictEqual(some.best, 0);
+  assert.strictEqual(some.nextStep, null);
+});
