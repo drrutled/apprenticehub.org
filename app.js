@@ -729,6 +729,16 @@ function showCurrentRoute() {
     document.getElementById("privacy-title").focus({ preventScroll: true });
     return;
   }
+  if (window.location.hash === "#credits") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderCredits(quizView);
+    document.title = "ApprenticeHub - Photo credits";
+    window.scrollTo(0, 0);
+    document.getElementById("credits-title").focus({ preventScroll: true });
+    return;
+  }
   if (window.location.hash === "#explore") {
     homeView.hidden = true;
     detailView.hidden = true;
