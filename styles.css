@@ -1411,3 +1411,24 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
   .explore-grid, .explore-doors { grid-template-columns: minmax(0, 1fr); }
 }
 
+
+/* Playful motion for cards and buttons. Respects reduced-motion settings. */
+.trade-card, .family-strip-card, .explore-card, .explore-door, .tod-card, .rather-card, .people-card {
+  transition: transform .2s ease, border-color .2s ease;
+}
+.trade-card:hover, .family-strip-card:hover, .explore-door:hover {
+  transform: translateY(-3px);
+}
+.rather-option:active, .rather-cta:active, .home-fact-choice:active, .explore-try-option:active {
+  transform: scale(.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .trade-card, .family-strip-card, .explore-card, .explore-door, .tod-card, .rather-card, .people-card,
+  .rather-option, .rather-cta, .home-fact-choice, .explore-try-option {
+    transition: none;
+  }
+  .trade-card:hover, .family-strip-card:hover, .explore-door:hover,
+  .rather-option:active, .rather-cta:active, .home-fact-choice:active, .explore-try-option:active {
+    transform: none;
+  }
+}
