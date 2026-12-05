@@ -93,6 +93,7 @@ function swipeCard(trade, index, saved) {
         <button type="button" class="swipe-save" data-action="save" aria-pressed="${isSaved}"><span aria-hidden="true">${isSaved ? "♥" : "♡"}</span><small>${isSaved ? "Saved" : "Save"}</small></button>
         <button type="button" data-action="share"><span aria-hidden="true">↗</span><small>Share</small></button>
         ${video ? `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span><small>Watch</small></a>` : ""}
+        <a href="#myths/${trade.id}"><span aria-hidden="true">🤔</span><small>Myth?</small></a>
         <a href="#trade/${trade.id}"><span aria-hidden="true">→</span><small>Guide</small></a>
       </div>
     </article>`;
@@ -127,6 +128,7 @@ function renderSwipe(view, startId) {
           <h2>Not sure yet?</h2>
           <p class="swipe-hook">Answer 6 quick questions and we'll match you with trades that fit.</p>
           <a class="browse-button hero-cta" href="#quiz"><span><strong>Find your trade in 60 seconds</strong></span><span aria-hidden="true">→</span></a>
+          <a class="quiz-button" href="#myths">🤔 Play Myth or fact? <span aria-hidden="true">→</span></a>
         </div>
       </article>
     </div>`;
