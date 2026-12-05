@@ -1345,6 +1345,13 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .explore-card { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--panel); }
 .explore-photo { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--panel-soft); }
 .explore-intro h1:focus, .privacy-page h1:focus { outline: none; }
+.family-strip { margin: 0 0 56px; }
+.family-strip-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.family-strip-card { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); background: var(--panel); text-decoration: none; }
+.family-strip-card strong { font-size: 16px; }
+.family-strip-card span { color: var(--muted); font-size: 14px; }
+.family-strip-card:hover, .family-strip-card:focus-visible { border-color: var(--safety); }
+@media (max-width: 900px) { .family-strip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .privacy-page { max-width: 760px; padding: 8px 0 48px; }
 .privacy-page h1 { margin: 0 0 24px; font-size: clamp(28px, 4vw, 38px); }
 .privacy-block { margin-bottom: 32px; }

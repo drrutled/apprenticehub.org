@@ -114,6 +114,15 @@ function renderExplore(root, lookupTrade) {
     </section>`;
 }
 
+function renderFamilyStrip(root) {
+  root.innerHTML = exploreFamilies.map((family) =>
+    `<a class="family-strip-card" href="#explore"><strong>${escapeHtml(family.title)}</strong><span>${family.trades.length} trades</span><span aria-hidden="true">→</span></a>`).join("");
+}
+
+if (typeof document !== "undefined" && document.getElementById("family-strip")) {
+  renderFamilyStrip(document.getElementById("family-strip"));
+}
+
 function bindExplore(root) {
   root.addEventListener("click", (event) => {
     const option = event.target && event.target.closest && event.target.closest("[data-choice]");
