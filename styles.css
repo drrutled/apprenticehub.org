@@ -1309,10 +1309,11 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 @media (max-width: 980px) {
   .answers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .test-grid { grid-template-columns: minmax(0, 1fr); }
-  .hero-photo { order: 1; width: 100%; margin: 0 0 24px; justify-self: stretch; }
+  .hero-photo { order: 3; width: 100%; margin: 0 0 24px; justify-self: stretch; }
   .hero-photo img { aspect-ratio: 16 / 9; }
   .hero .hero-cta { order: 2; margin-top: 0; }
-  .hero-copy { order: 3; margin-top: 22px; }
+  .hero-copy { order: 1; margin-top: 0; }
+  .hero-door { order: 5; }
   .hero .swipe-button, .hero-stats { order: 4; }
 }
 @media (max-width: 600px) {
