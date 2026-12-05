@@ -565,6 +565,16 @@ function showCurrentRoute() {
     document.getElementById("swipe-feed").focus({ preventScroll: true });
     return;
   }
+  if (/^#myths(?:\/|$)/.test(window.location.hash)) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderMyths(quizView, window.location.hash.split("/")[1]);
+    document.title = "ApprenticeHub - Myth or fact?";
+    window.scrollTo(0, 0);
+    document.getElementById("myth-title").focus({ preventScroll: true });
+    return;
+  }
   if (window.location.hash === "#quiz") {
     homeView.hidden = true;
     detailView.hidden = true;
