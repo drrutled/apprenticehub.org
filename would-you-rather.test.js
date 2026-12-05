@@ -39,3 +39,24 @@ test("picking all five answers shows the shortlist with explore and swipe links"
   assert.match(html, /href="#swipe"/);
   assert.match(html, /Start with/);
 });
+
+test("a returning visitor sees their saved shortlist, and finishing saves it", () => {
+  const store = new Map();
+  const context = vm.createContext({
+    escapeHtml: (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+    localStorage: { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) }
+  });
+  vm.runInContext(fs.readFileSync(`${__dirname}/would-you-rather.js`, "utf8"), context);
+  const families = [{ id: "build", title: "Build the places we live" }, { id: "heavy", title: "Heavy machines and big sites" }];
+  let html = "";
+  const root = { innerHTML: "", set innerHTML(value) { html = value; this._html = value; }, addEventListener() {} };
+  context.bindRather(root, families);
+  assert.match(html, /Would you rather\? 1 of 5/);
+  context.renderRather(root, 5, [0, 1, 0, 1, 0], families);
+  assert.deepEqual(JSON.parse(store.get("apprenticehub-shortlist")), ["heavy", "build"]);
+
+  context.bindRather({ set innerHTML(value) { html = value; }, addEventListener() {} }, families);
+  assert.match(html, /Welcome back/);
+  assert.match(html, /Pick up where you left off/);
+});
+
