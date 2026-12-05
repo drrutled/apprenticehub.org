@@ -1460,3 +1460,12 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .pay-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
 .pay-row strong { color: var(--safety); text-align: right; }
 @media (prefers-reduced-motion: reduce) { .hook-card, .challenge-option { transition: none; } .hook-card:hover { transform: none; } }
+/* Teen-friendly polish: bolder, more playful accents */
+.hero h1 span { display: inline-block; padding: 0 .12em; background: var(--safety); color: var(--ink); transform: rotate(-1.5deg); }
+.hero-cta { font-size: 15px; box-shadow: 5px 5px 0 var(--paper); transition: transform .15s ease, box-shadow .15s ease; }
+.hero-cta:hover, .hero-cta:focus-visible { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--paper); }
+.stat-chip { border-radius: 999px; }
+.answer-card strong { color: var(--safety); }
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta, .hero h1 span { transition: none; transform: none; }
+}
