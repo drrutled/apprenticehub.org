@@ -329,7 +329,7 @@ async function shareQuizResult(persona, trade) {
   const text = quizShareText(persona, trade);
   const url = "https://apprenticehub.org/#quiz";
   if (typeof openShareCard === "function") {
-    openShareCard({ kicker: "My trade type", emoji: persona.emoji, title: persona.name, line: `Top match: ${trade.name}. ${trade.summary || ""}`, icon: trade.icon, cta: "Find your trade, free", path: "#quiz", text });
+    openShareCard({ kicker: "My trade type", emoji: persona.emoji, title: persona.name, line: `1 of ${Object.keys(quizPersonas).length} trade types. Top match: ${trade.name}. ${trade.summary || ""}`, icon: trade.icon, cta: "Find your trade, free", path: "#quiz", text });
     return;
   }
   try {

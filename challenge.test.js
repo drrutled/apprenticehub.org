@@ -1,0 +1,38 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const ctx = {};
+vm.createContext(ctx);
+vm.runInContext(`${fs.readFileSync(__dirname + "/challenge.js", "utf8")}; ${fs.readFileSync(__dirname + "/pay.js", "utf8")}; this.api = { challengeBuild, challengeParse, challengeVerdict, payEstimate };`, ctx);
+const { challengeBuild, challengeParse, challengeVerdict, payEstimate } = ctx.api;
+
+const packs = {};
+for (const id of ["a", "b", "c"]) {
+  packs[id] = { name: id, practiceBank: { 1: Array.from({ length: 6 }, (_, i) => ({ q: `${id}${i}?`, explain: "because", options: ["w", "x", "y", "z"], answer: i % 4 })) } };
+}
+
+test("the same seed gives a friend the same round, different seeds differ", () => {
+  const a = JSON.stringify(challengeBuild(packs, 123));
+  assert.strictEqual(a, JSON.stringify(challengeBuild(packs, 123)));
+  assert.notStrictEqual(a, JSON.stringify(challengeBuild(packs, 124)));
+  const round = challengeBuild(packs, 123);
+  assert.strictEqual(round.length, 5);
+  round.forEach((q) => assert.ok(q.answer >= 0 && q.answer < q.options.length));
+});
+
+test("challenge links parse safely and verdicts read right", () => {
+  assert.deepStrictEqual({ ...challengeParse("#challenge/42/3") }, { seed: 42, friend: 3 });
+  assert.deepStrictEqual({ ...challengeParse("#challenge/<x>/9") }, { seed: null, friend: null });
+  assert.match(challengeVerdict(4, 3), /beat/);
+  assert.match(challengeVerdict(3, 3), /Tied/);
+  assert.strictEqual(challengeVerdict(3, null), "");
+});
+
+test("pay climbs each year and total covers four years", () => {
+  const est = payEstimate(40);
+  assert.ok(est.rows.every((r, i) => i === 0 || r.yearly > est.rows[i - 1].yearly));
+  assert.strictEqual(est.whileLearning, est.rows.slice(0, 4).reduce((s, r) => s + r.yearly, 0));
+  assert.strictEqual(payEstimate(1).rate, 15);
+});
