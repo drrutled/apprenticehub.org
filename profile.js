@@ -43,7 +43,7 @@ function renderProfile(root, trades) {
       ${p.empty ? `<p class="hero-copy">Nothing here yet. Take the quiz, save a few trades or play the challenge and your profile builds itself. It stays on this device.</p>` : `
       <div class="profile-card">
         ${persona ? `<div class="profile-row"><span aria-hidden="true">${esc(persona.emoji || "")}</span><div><small>Your trade type</small><strong>${esc(persona.name)}</strong></div></div>` : ""}
-        ${p.topTrade ? `<div class="profile-row"><span aria-hidden="true">🎯</span><div><small>Top match</small><strong>${esc(p.topTrade.name)}</strong></div></div>` : ""}
+        ${p.topTrade ? `<div class="profile-row"><span aria-hidden="true">🎯</span><div><small>Top match</small><strong>${esc(p.topTrade.name)}</strong><a href="#plan/${esc(p.topTrade.id)}">Make my plan →</a></div></div>` : ""}
         ${p.saved.length ? `<div class="profile-row"><span aria-hidden="true">🔖</span><div><small>Saved trades</small><strong>${p.saved.slice(0, 5).map((t) => esc(t.name)).join(", ")}</strong></div></div>` : ""}
         ${p.best !== null ? `<div class="profile-row"><span aria-hidden="true">⚔️</span><div><small>Best challenge score</small><strong>${p.best}/5</strong></div></div>` : ""}
       </div>

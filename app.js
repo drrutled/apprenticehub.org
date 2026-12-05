@@ -542,6 +542,7 @@ function renderDetail(trade, section = "overview") {
         <div class="th-actions">
           ${pack ? `<a class="th-cta" href="#myths/${trade.id}"><span aria-hidden="true">🤔</span> Myth or fact? Test yourself</a>
           <a class="th-ghost" href="${base}/practice"><span aria-hidden="true">📝</span> Practice test</a>` : ""}
+          <a class="th-ghost" href="#plan/${trade.id}"><span aria-hidden="true">✅</span> How to start</a>
           ${video ? `<a class="th-ghost" href="#th-video" data-scroll="th-video"><span aria-hidden="true">▶</span> Watch it</a>` : ""}
           ${exploreFamily ? `<a class="th-ghost" href="#explore"><span aria-hidden="true">🧭</span> Similar work: ${escapeHtml(exploreFamily.title)}</a>` : ""}
         </div>
@@ -723,6 +724,15 @@ function showCurrentRoute() {
     quizView.hidden = false;
     renderProfile(quizView, trades);
     document.title = "ApprenticeHub - Your trade profile";
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (/^#plan(?:\/|$)/.test(window.location.hash)) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderPlan(quizView, trades.find((t) => t.id === window.location.hash.split("/")[1]), provinceSelect.value, { provinceCodes, provincialRules, nationalResources, provinceTradeData: typeof provinceTradeData === "undefined" ? null : provinceTradeData });
+    document.title = "ApprenticeHub - Your plan";
     window.scrollTo(0, 0);
     return;
   }
