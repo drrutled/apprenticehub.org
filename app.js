@@ -525,6 +525,7 @@ function renderDetail(trade, section = "overview") {
     const group = tradeGroupOf[trade.id] || "construction";
     const ins = insight || {};
     const video = pack && pack.introVideo;
+    const exploreFamily = typeof exploreFamilies !== "undefined" ? exploreFamilies.find((item) => item.trades.includes(trade.id)) : null;
     const hits = String(trade.work || "").split(/(?<=\.)\s+/).filter(Boolean).slice(0, 4);
     const levelsCount = pack ? Object.keys(pack.practiceBank || {}).length : 4;
     const facts = [
@@ -546,6 +547,7 @@ function renderDetail(trade, section = "overview") {
           ${pack ? `<a class="th-cta" href="#myths/${trade.id}"><span aria-hidden="true">🤔</span> Myth or fact? Test yourself</a>
           <a class="th-ghost" href="${base}/practice"><span aria-hidden="true">📝</span> Practice test</a>` : ""}
           ${video ? `<a class="th-ghost" href="#th-video" data-scroll="th-video"><span aria-hidden="true">▶</span> Watch it</a>` : ""}
+          ${exploreFamily ? `<a class="th-ghost" href="#explore"><span aria-hidden="true">🧭</span> Similar work: ${escapeHtml(exploreFamily.title)}</a>` : ""}
         </div>
         ${renderGlance(trade, pack, province)}
       </div>
@@ -721,6 +723,17 @@ function showCurrentRoute() {
     document.getElementById("tool-title").focus({ preventScroll: true });
     return;
   }
+  if (window.location.hash === "#explore") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderExplore(quizView, (id) => trades.find((trade) => trade.id === id));
+    bindExplore(quizView);
+    document.title = "ApprenticeHub - Explore trades";
+    window.scrollTo(0, 0);
+    document.getElementById("explore-title").focus({ preventScroll: true });
+    return;
+  }
   if (window.location.hash === "#quiz") {
     homeView.hidden = true;
     detailView.hidden = true;
@@ -855,5 +868,7 @@ document.querySelectorAll?.("[data-trade-icon]").forEach((el) => {
   if (trade) el.innerHTML = trade.icon;
 });
 renderTrades();
+const homeFactRoot = document.getElementById("home-fact");
+if (homeFactRoot) bindHomeFacts(homeFactRoot, Math.floor(Math.random() * homeFacts.length));
 locationNote.textContent = `Selected location: ${provinceSelect.value}. Confirm local apprenticeship rules, training, and funding with the official authority.`;
 showCurrentRoute();

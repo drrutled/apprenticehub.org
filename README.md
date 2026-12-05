@@ -11,6 +11,8 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 - "Find your trade in 60 seconds" quiz (`#quiz`, `quiz.js`): six one-tap questions, a fun trade type (for example "The Power Puzzler"), a top match plus two others, and a share button. To tune results, edit `quizQuestions` option tags or `quizTradeTags`, then run `node --test`.
 - Province and territory selector with links to official apprenticeship information.
 - Flashcards (cards plus glossary terms) with "Got it" / "Still learning", saved per trade in the browser, and a Start over option.
+- "Explore" (`#explore`, `explore.js`): seven interest-based trade families (for example "Power and controls"), each with who it suits, a day on the job, every trade in the family, and a 10-second "try it" question. To change a family, edit `exploreFamilies`. Each trade must belong to exactly one family; `explore.test.js` checks this.
+- Homepage "Myth or fact?" card (`home-facts.js`): statements with a short explanation and an official source. Add or edit items in `homeFacts`; every source must be an https link.
 - Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
 - Responsive layout with no framework; the optional community features load the Supabase client.
 
@@ -24,7 +26,7 @@ The home page offers a shortcut to the last trade viewed on the same browser and
 
 The home page also has a "Could you pass a first-year test?" panel (`home-quiz.js`). Visitors pick any trade with at least five Year 1 practice questions and answer five of them, with the answer order shuffled. Each answer shows its explanation right away, and the result links to that trade's full learning path and guide. It preselects the last trade viewed, otherwise Construction Electrician. Nothing is saved.
 
-Each trade guide has a matching game using that trade's glossary. Completed rounds advance automatically, with points, streaks and levels during each play session. It is an informal study aid, not official exam or safety guidance.
+Each trade guide has a matching game using that trade's glossary. Each round is four pairs, and finishing a round starts a new set of terms. There is no score or streak, so it stays a study aid.
 
 The learning path uses each trade's existing year-grouped practice questions: beginner (year 1), intermediate (years 2–3), and journeyperson prep (year 4). Learners can choose or replay any stage; getting at least four of five questions right marks it complete. Learners advance when ready and can review answers after each round. Answers include the existing explanation, related glossary entries when terms match, and a link to the trade reference. Progress is saved on the current device in browser storage when available. Groupings are approximate, not official exam content or a guarantee of passing.
 
@@ -38,13 +40,13 @@ After submitting a year test or mock exam, learners can review missed and unansw
 - `favicon.svg` is the ApprenticeHub logo used for the browser bookmark icon.
 - `CONTACT_EMAIL` near the top of `app.js` controls the contact address in the footer, forum, and privacy page.
 - The homepage "See yourself in the trades" cards use photos in `images/people/` (800×600 JPEG, 4:3). They are CC BY 2.0 photos by the University of the Fraser Valley from Wikimedia Commons, so keep the credit line under the cards if you keep the photos. To swap one, replace the file or the `<img class="people-photo">` `src` and `alt`, and update the credit. Only use photos you have the rights to. A card can also use `<span class="people-photo" data-trade-icon="TRADE_ID"></span>` to show the trade icon instead.
-- The "Why we built this" text in the About section is placeholder copy; replace it with the team's own story.
+- The About section in `index.html` uses neutral copy. Add the team's own story there when you have one.
 
 Trade guides live in `trades/<id>.js` and call `registerTrade({...})` from `trade-common.js`; add a script tag in `index.html` for each new file. Registering a trade also removes its title from `upcomingTrades`. Links in the newer guides are YouTube searches and organization home pages, so please spot-check them, and have a journeyperson review practice questions and reference figures before relying on them. Verify new resource links and jurisdiction-specific details with official sources before publishing.
 
 ## Publish
 
-GitHub Pages publishes the `main` branch from the repository root. The custom domain is configured as `apprenticehub.org`; domain DNS is managed through Namecheap.
+GitHub Pages publishes the `main` branch from the repository root. The custom domain is configured as `apprenticehub.org`; domain DNS is managed through Namecheap. Run `node --test` before merging; the GitHub Actions workflow in `.github/workflows/test.yml` runs it on every pull request.
 
 ## Community forum setup (Supabase)
 
