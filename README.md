@@ -4,7 +4,7 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 
 ## What is live
 
-- A searchable directory of Red Seal trades, including full guides for Sheet Metal Worker, Plumbing, Electrician, and 51 more trades. Each guide has the same tabs: roadmap, buying tools, videos and audio, practice tests, reference, flashcards, progress, jobs, and a forum.
+- A searchable directory of Red Seal trades, including full guides for Sheet Metal Worker, Plumbing, Electrician, and 51 more trades. Each guide has the same tabs: roadmap, buying tools, videos and audio, practice tests, reference, flashcards, progress, and jobs.
 - "Find your trade in 60 seconds" quiz (`#quiz`, `quiz.js`): six one-tap questions, a fun trade type (for example "The Power Puzzler"), a top match plus two others, and a share button. To tune results, edit `quizQuestions` option tags or `quizTradeTags`, then run `node --test`.
 - Province and territory selector with links to official apprenticeship information.
 - Flashcards (cards plus glossary terms) with "Got it" / "Still learning", saved per trade in the browser, and a Start over option.
@@ -13,9 +13,9 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 
 The directory shows trades in batches; search and trade-type filters still apply to the full directory. The default first six are selected guides representing popular apprenticeship trade groups in the [Statistics Canada apprenticeship dashboard](https://www150.statcan.gc.ca/n1/pub/71-607-x/71-607-x2020016-eng.htm), not a ranking of individual trades. Each trade guide shows all section tabs, and its overview highlights common next steps.
 
-Apprenticeship requirements, training length, funding, and certification can vary by jurisdiction. The guides link to official sources and avoid presenting one national duration as universal. Tool lists are informational, not purchase requirements. Each guide includes learning resources and an optional community forum with a buy/sell board that supports listing photos.
+Apprenticeship requirements, training length, funding, and certification can vary by jurisdiction. The guides link to official sources and avoid presenting one national duration as universal. Tool lists are informational, not purchase requirements. Each guide includes learning resources.
 
-Forum discussions and buy/sell listings appear only in the trade where they were posted. They are public and can be read without an account.
+The community forum is currently hidden to keep the site simple for newcomers. To bring it back, add `{ id: "forum", label: "Forum" }` to the sections arrays in `sheet-metal.js` and `plumbing.js` (other trades reuse these).
 
 The home page offers a shortcut to the last trade viewed on the same browser and device. It is stored locally when browser storage is available and is removed when browser data is cleared.
 

@@ -303,7 +303,8 @@ function renderQuizResult() {
       ${others.length ? `<h3 class="fit-also">Also worth a look</h3>
       <div class="fit-others">${others.map(({ trade }) => `
         <a class="fit-other" href="#trade/${trade.id}"><span class="trade-art">${trade.icon}</span><span><strong>${trade.name}</strong><small>${trade.category || ""}</small></span><span aria-hidden="true">→</span></a>`).join("")}
-      </div>` : ""}
+      </div>
+      <a class="fit-compare" href="#compare/${top.trade.id}/${others[0].trade.id}">Compare ${top.trade.name} vs ${others[0].trade.name} <span aria-hidden="true">→</span></a>` : ""}
       <div class="fit-share-row">
         <button type="button" class="fit-share" id="fit-share">Share my result</button>
         <button type="button" class="fit-retake" id="fit-retake">Retake the quiz</button>
