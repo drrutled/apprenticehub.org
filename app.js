@@ -408,7 +408,7 @@ function renderChallengeStep(box, trade, pack, state) {
     box.innerHTML = `<div class="th-q th-q-done">
       <p class="th-q-score"><strong>${state.right}</strong>/${levels.length}</p>
       <p class="th-q-text">${state.right === levels.length ? "Clean sweep, all four levels. You might be built for this." : state.right >= 2 ? "Not bad for a first look. The higher levels are where it gets real." : "That's what the guide is for. Everyone starts at Level 1."}</p>
-      <div class="th-q-next-row"><a class="th-cta" href="#myths/${trade.id}">🤔 Harder: Myth or fact?</a><button type="button" class="th-ghost" data-restart>Run it again</button></div>
+      <div class="th-q-next-row"><a class="th-cta" href="#myths/${trade.id}">🤔 Harder: Myth or fact?</a><a class="th-ghost" href="#tools/${trade.id}">🧰 Name that tool</a><button type="button" class="th-ghost" data-restart>Run it again</button></div>
     </div>`;
     box.querySelector("[data-restart]").addEventListener("click", () => { state.step = 0; state.right = 0; renderChallengeStep(box, trade, pack, state); });
     return;
@@ -573,6 +573,7 @@ function renderDetail(trade, section = "overview") {
       <p class="eyebrow">Gear</p><h2 id="th-gear-title">Tools you'll get your hands on</h2>
       <ul class="th-gear">${trade.tools.map((t) => `<li>${t}</li>`).join("")}</ul>
       <p class="fine-print">Don't buy anything yet. Ask your employer or school what they supply.${pack ? ` <a href="${base}/tools">Tool guide →</a>` : ""}</p>
+      ${typeof toolGame !== "undefined" && toolGame.some((t) => t.trades.includes(trade.id)) ? `<a class="th-ghost tool-gear-cta" href="#tools/${trade.id}">🧰 Think you know them? Name that tool →</a>` : ""}
     </section>
     ${tiles}
     <details class="th-more"><summary>Province rules, funding, and official links</summary>
@@ -703,6 +704,16 @@ function showCurrentRoute() {
     document.title = "ApprenticeHub - Myth or fact?";
     window.scrollTo(0, 0);
     document.getElementById("myth-title").focus({ preventScroll: true });
+    return;
+  }
+  if (/^#tools(?:\/|$)/.test(window.location.hash)) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderToolGame(quizView, window.location.hash.split("/")[1]);
+    document.title = "ApprenticeHub - Name that tool";
+    window.scrollTo(0, 0);
+    document.getElementById("tool-title").focus({ preventScroll: true });
     return;
   }
   if (window.location.hash === "#quiz") {
