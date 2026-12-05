@@ -18,6 +18,8 @@ Forum discussions and buy/sell listings appear only in the trade where they were
 
 The home page offers a shortcut to the last trade viewed on the same browser and device. It is stored locally when browser storage is available and is removed when browser data is cleared.
 
+The home page also has a "Could you pass a first-year test?" panel (`home-quiz.js`). Visitors pick any trade with at least five Year 1 practice questions and answer five of them, with the answer order shuffled. Each answer shows its explanation right away, and the result links to that trade's full learning path and guide. It preselects the last trade viewed, otherwise Construction Electrician. Nothing is saved.
+
 Each trade guide has a matching game using that trade's glossary. Completed rounds advance automatically, with points, streaks and levels during each play session. It is an informal study aid, not official exam or safety guidance.
 
 The learning path uses each trade's existing year-grouped practice questions: beginner (year 1), intermediate (years 2–3), and journeyperson prep (year 4). Learners can choose or replay any stage; getting at least four of five questions right marks it complete. Learners advance when ready and can review answers after each round. Answers include the existing explanation, related glossary entries when terms match, and a link to the trade reference. Progress is saved on the current device in browser storage when available. Groupings are approximate, not official exam content or a guarantee of passing.
