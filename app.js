@@ -586,6 +586,7 @@ function showCurrentRoute() {
 
 const groupBar = document.getElementById("trade-groups");
 document.getElementById("contact-link").href = `mailto:${CONTACT_EMAIL}`;
+document.getElementById("feedback-link").href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("What's missing on ApprenticeHub?")}`;
 groupBar.innerHTML = tradeGroups.map(([id, label]) => `<button type="button" data-group="${id}"${id === "all" ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${label}</button>`).join("");
 groupBar.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-group]");
@@ -682,6 +683,11 @@ setHeaderHeight();
 window.addEventListener("resize", setHeaderHeight);
 
 trades.sort((a, b) => a.name.localeCompare(b.name));
+// Homepage people cards show the trade's icon until a photo replaces the placeholder.
+document.querySelectorAll?.("[data-trade-icon]").forEach((el) => {
+  const trade = trades.find((item) => item.id === el.dataset.tradeIcon);
+  if (trade) el.innerHTML = trade.icon;
+});
 renderTrades();
 locationNote.textContent = `Selected location: ${provinceSelect.value}. Confirm local apprenticeship rules, training, and funding with the official authority.`;
 showCurrentRoute();

@@ -6,13 +6,24 @@
   <meta name="theme-color" content="#171a1c">
   <meta name="description" content="Explore Canadian skilled trades, apprenticeship pathways, unions, employers, funding, and starter tool lists.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ApprenticeHub - Find your trade">
-  <meta property="og:description" content="Explore Canadian skilled trades guides, practice tests, job resources, and trade communities.">
+  <meta property="og:site_name" content="ApprenticeHub">
+  <meta property="og:locale" content="en_CA">
+  <meta property="og:title" content="ApprenticeHub - Find your start in the trades">
+  <meta property="og:description" content="Free guides to 54 Canadian skilled trades, plus practice tests, flashcards and study games. Built for apprentices.">
   <meta property="og:url" content="https://apprenticehub.org/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://apprenticehub.org/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ApprenticeHub: Find your start in the trades. Photos of an electrician, welder, carpenter and plumber in training in Canada.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ApprenticeHub - Find your start in the trades">
+  <meta name="twitter:description" content="Free guides to 54 Canadian skilled trades, plus practice tests, flashcards and study games. Built for apprentices.">
+  <meta name="twitter:image" content="https://apprenticehub.org/og-image.jpg">
+  <meta name="twitter:image:alt" content="ApprenticeHub: Find your start in the trades.">
   <link rel="canonical" href="https://apprenticehub.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=fun4">
+  <link rel="stylesheet" href="/styles.css?v=live2">
   <title>ApprenticeHub - Find your trade</title>
 </head>
 <body>
@@ -50,6 +61,7 @@
             <span class="stat-chip">Province-aware guidance</span>
           </div>
         </div>
+        <aside class="hero-quiz" id="hero-quiz" aria-label="Try a quick practice quiz"></aside>
       </section>
 
       <section class="directory" id="browse" aria-labelledby="browse-title">
@@ -110,11 +122,29 @@
         <section class="rules-panel" id="rules-panel" hidden></section>
       </section>
 
+      <section class="people" aria-labelledby="people-title">
+        <div class="section-heading"><div>
+          <p class="eyebrow">Real work, real people</p>
+          <h2 id="people-title">See yourself in the trades</h2>
+          <p>Every guide starts with what the job is really like, day to day.</p>
+        </div></div>
+        <div class="people-grid">
+          <a class="people-card" href="#trade/electrician"><img class="people-photo" src="/images/people/electrician.jpg" alt="Electrical apprentice in a red hard hat and safety glasses wiring a panel at a Skills Canada competition" width="800" height="600" loading="lazy" decoding="async"><strong>Construction Electrician</strong><span>Powering homes, hospitals and job sites</span></a>
+          <a class="people-card" href="#trade/welder"><img class="people-photo" src="/images/people/welder.jpg" alt="Welder in a painted helmet striking an arc on a steel plate" width="800" height="600" loading="lazy" decoding="async"><strong>Welder</strong><span>Joining steel for bridges, pipelines and machines</span></a>
+          <a class="people-card" href="#trade/carpenter"><img class="people-photo" src="/images/people/carpenter.jpg" alt="Carpenter in a tool belt cutting lumber on a mitre saw" width="800" height="600" loading="lazy" decoding="async"><strong>Carpenter</strong><span>Framing, forming and finishing the places we live</span></a>
+          <a class="people-card" href="#trade/plumbing"><img class="people-photo" src="/images/people/plumbing.jpg" alt="Plumbing instructor holding drain fittings in a framed training washroom" width="800" height="600" loading="lazy" decoding="async"><strong>Plumbing</strong><span>Clean water in and waste out, in every building</span></a>
+        </div>
+        <p class="people-credit">Apprentices and instructors at Skills Canada and University of the Fraser Valley trades events in B.C. Photos: <a href="https://commons.wikimedia.org/wiki/File:Skills_Canada_2018_Trades_competition_(41094735874).jpg">1</a>, <a href="https://commons.wikimedia.org/wiki/File:Try_A_Trade_-_Skills_Canada_TTC-47_(24876709523).jpg">2</a>, <a href="https://commons.wikimedia.org/wiki/File:Chinese_wood_frame_students_(14724203947).jpg">3</a>, <a href="https://commons.wikimedia.org/wiki/File:05-06-13_plumbing_1_(8714966981).jpg">4</a> by University of the Fraser Valley, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, cropped.</p>
+      </section>
+
       <section class="next-step" id="about" aria-labelledby="about-title">
         <div>
-          <p class="eyebrow">Built for your journey</p>
-          <h2 id="about-title">A practical place to start.</h2>
-          <p>Explore 54 trade guides, learn what the work involves, and find resources for the next step. Apprenticeship length, registration, and funding can differ by province, territory, and employer, so confirm details with the official authority for your location.</p>
+          <p class="eyebrow">Why we built this</p>
+          <h2 id="about-title">Starting a trade shouldn't be this confusing.</h2>
+          <p>Maybe someone told you to "look into the trades" and left it at that. Maybe you're already on the tools and your next exam is coming up. Either way, the answers are scattered across government sites, college pages and old forum threads.</p>
+          <p>ApprenticeHub puts them in one place: what the work is really like, how to register in your province, which tools to get first, and practice questions for every year of your apprenticeship. It's free, and you don't need an account to study.</p>
+          <p>We build it around what apprentices and tradespeople tell us. If something's wrong, confusing or missing, we want to hear it. <a class="about-feedback" id="feedback-link">Tell us what's missing <span aria-hidden="true">→</span></a></p>
+          <p class="fine-print">Apprenticeship length, registration, and funding differ by province, territory, and employer, so confirm details with the official authority for your location.</p>
         </div>
         <ul class="roadmap-list" aria-label="Explore ApprenticeHub">
           <li>Trade roadmaps and tool guides</li>
@@ -142,8 +172,8 @@
   <script src="/forum-config.js" defer></script>
   <script src="/forum.js?v=usability1" defer></script>
   <script src="/matching-game.js?v=3" defer></script>
-  <script src="/learning-path.js?v=4" defer></script>
-  <script src="/sheet-metal.js?v=cards1" defer></script>
+  <script src="/learning-path.js?v=5" defer></script>
+  <script src="/sheet-metal.js?v=shuffle1" defer></script>
   <script src="/plumbing.js?v=practice-feedback3" defer></script>
   <script src="/electrician.js?v=practice-feedback2" defer></script>
   <script src="/trade-common.js?v=icons2" defer></script>
@@ -199,6 +229,7 @@
   <script src="/trades/transport-trailer-technician.js" defer></script>
   <script src="/trades/truck-transport-mechanic.js" defer></script>
   <script src="/trades/welder.js" defer></script>
-  <script src="/app.js?v=hours2" defer></script>
+  <script src="/app.js?v=people1" defer></script>
+  <script src="/home-quiz.js?v=1" defer></script>
 </body>
 </html>
