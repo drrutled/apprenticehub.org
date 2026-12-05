@@ -1492,3 +1492,17 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .profile-row > span { font-size: 30px; }
 .profile-row small { display: block; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .profile-row strong { font-size: 20px; }
+
+.plan-view { display: grid; gap: 16px; max-width: 720px; padding: 40px 0 60px; }
+.plan-view h1 { margin: 0; font-family: "Arial Narrow", Impact, sans-serif; font-size: clamp(32px, 6vw, 56px); line-height: .95; text-transform: uppercase; }
+.plan-view h1:focus { outline: none; }
+.plan-progress { margin: 0; color: var(--safety); font-weight: 800; }
+.plan-steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.plan-step { display: grid; gap: 8px; padding: 16px; border: 2px solid var(--line); border-radius: 16px; background: var(--panel); }
+.plan-step:has(input:checked) { border-color: var(--green); opacity: .75; }
+.plan-step label { display: flex; align-items: flex-start; gap: 14px; cursor: pointer; }
+.plan-step input { width: 24px; height: 24px; margin-top: 2px; accent-color: var(--safety); flex: none; }
+.plan-step label span { display: grid; gap: 4px; }
+.plan-step small { color: #c3c4c0; font-size: 14px; line-height: 1.5; }
+.plan-step > a { margin-left: 38px; color: var(--safety); font-weight: 700; }
+.profile-row a { display: block; margin-top: 2px; color: var(--safety); font-size: 13px; font-weight: 700; }

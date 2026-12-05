@@ -299,6 +299,7 @@ function renderQuizResult() {
         ${top.trade.duration ? `<p class="fit-fact"><strong>Apprenticeship:</strong> ${top.trade.duration}. You earn a wage while you learn on the job.</p>` : ""}
         <div class="fit-actions">
           <a class="fit-primary" href="#trade/${top.trade.id}">See what the job is really like <span aria-hidden="true">→</span></a>
+          <a class="fit-secondary" href="#plan/${top.trade.id}">Make my plan to start</a>
           ${hasPractice ? `<a class="fit-secondary" href="#trade/${top.trade.id}/practice">Try a free practice test</a>` : ""}
         </div>
       </article>

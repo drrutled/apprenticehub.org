@@ -50,3 +50,20 @@ test("profile summary reflects what the visitor did and suggests a next step", (
   assert.strictEqual(some.best, 0);
   assert.strictEqual(some.nextStep, null);
 });
+
+test("plan steps are tailored to province rules and trade", () => {
+  const c = {};
+  vm.createContext(c);
+  vm.runInContext(`${fs.readFileSync(__dirname + "/plan.js", "utf8")}; this.planSteps = planSteps;`, c);
+  const trade = { id: "welder", name: "Welder", jobSearch: "welder apprentice", union: "U", unionUrl: "https://u.ca" };
+  const nat = { provinces: "https://p", jobBank: "https://jb?q=", apprenticeship: "https://a" };
+  const rules = { authority: "Auth", url: "https://auth", safety: "Safe", safetyUrl: "https://safe" };
+  const data = { compulsory: ["ON"], program: ["ON"] };
+  const steps = c.planSteps(trade, "Ontario", rules, data, "ON", nat);
+  const ids = steps.map((s) => s.id);
+  assert.deepStrictEqual([...ids], ["check", "learn", "jobs", "union", "register", "safety", "tools", "funding"]);
+  assert.match(steps.find((s) => s.id === "register").text, /compulsory/);
+  assert.match(steps.find((s) => s.id === "jobs").link.url, /welder%20apprentice%20Ontario/);
+  const bare = c.planSteps({ ...trade, union: null }, "Yukon", null, null, "YT", nat).map((s) => s.id);
+  assert.ok(!bare.includes("union") && !bare.includes("safety"));
+});
