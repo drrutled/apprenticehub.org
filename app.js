@@ -554,6 +554,17 @@ function showCurrentRoute() {
     document.getElementById("compare-title").focus({ preventScroll: true });
     return;
   }
+  document.body?.classList.toggle("swipe-mode", /^#swipe(?:\/|$)/.test(window.location.hash));
+  if (/^#swipe(?:\/|$)/.test(window.location.hash)) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderSwipe(quizView, window.location.hash.split("/")[1]);
+    document.title = "ApprenticeHub - Swipe the trades";
+    window.scrollTo(0, 0);
+    document.getElementById("swipe-feed").focus({ preventScroll: true });
+    return;
+  }
   if (window.location.hash === "#quiz") {
     homeView.hidden = true;
     detailView.hidden = true;
