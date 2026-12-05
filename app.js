@@ -880,5 +880,7 @@ const ratherRoot = document.getElementById("would-you-rather");
 if (ratherRoot) bindRather(ratherRoot, exploreFamilies);
 const todRoot = document.getElementById("trade-of-day");
 if (todRoot) renderTradeOfDay(todRoot, trades);
+const toolDayRoot = document.getElementById("tool-of-day");
+if (toolDayRoot) renderToolOfDay(toolDayRoot, toolGame, toolCredits);
 locationNote.textContent = `Selected location: ${provinceSelect.value}.`;
 showCurrentRoute();
