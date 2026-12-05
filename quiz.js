@@ -284,6 +284,7 @@ function renderQuizResult() {
   const why = reasons.length ? `Because ${reasons.join("; ")}.` : "It overlaps with several of your answers.";
   const hasPractice = typeof tradePacks !== "undefined" && tradePacks[top.trade.id];
 
+  if (typeof profileRecord === "function") profileRecord({ persona: { name: persona.name, emoji: persona.emoji }, topTrade: top.trade.id });
   try { sessionStorage.setItem("apprenticehub-quiz-matches", JSON.stringify([top, ...others].map((m) => m.trade.id))); } catch { /* storage blocked */ }
   stage.innerHTML = `
     <div class="fit-result">

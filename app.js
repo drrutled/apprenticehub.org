@@ -717,6 +717,15 @@ function showCurrentRoute() {
     window.scrollTo(0, 0);
     return;
   }
+  if (window.location.hash === "#profile") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderProfile(quizView, trades);
+    document.title = "ApprenticeHub - Your trade profile";
+    window.scrollTo(0, 0);
+    return;
+  }
   if (window.location.hash === "#pay") {
     homeView.hidden = true;
     detailView.hidden = true;

@@ -107,6 +107,10 @@ function renderChallenge(root, hash, packs) {
   };
 
   const finish = () => {
+    if (typeof profileRecord === "function") {
+      const prev = typeof profileLoad === "function" ? profileLoad().challengeBest : null;
+      profileRecord({ challengeBest: Number.isInteger(prev) ? Math.max(prev, score) : score });
+    }
     const shareUrl = `https://apprenticehub.org/#challenge/${seed}/${score}`;
     const verdict = challengeVerdict(score, friend);
     root.innerHTML = `
