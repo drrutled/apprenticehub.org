@@ -708,6 +708,15 @@ function showCurrentRoute() {
     window.scrollTo(0, 0);
     return;
   }
+  if (window.location.hash === "#stories") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderStories(quizView, CONTACT_EMAIL);
+    document.title = "ApprenticeHub - Real apprentice stories";
+    window.scrollTo(0, 0);
+    return;
+  }
   if (window.location.hash === "#pay") {
     homeView.hidden = true;
     detailView.hidden = true;
