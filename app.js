@@ -876,5 +876,7 @@ document.querySelectorAll?.("[data-trade-icon]").forEach((el) => {
 renderTrades();
 const homeFactRoot = document.getElementById("home-fact");
 if (homeFactRoot) bindHomeFacts(homeFactRoot, Math.floor(Math.random() * homeFacts.length));
+const ratherRoot = document.getElementById("would-you-rather");
+if (ratherRoot) bindRather(ratherRoot, exploreFamilies);
 locationNote.textContent = `Selected location: ${provinceSelect.value}.`;
 showCurrentRoute();
