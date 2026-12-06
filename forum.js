@@ -291,7 +291,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
           <label>Category<select id="forum-filter"><option value="">All</option>${options}</select></label>
           ${canPost() ? `<button class="quiz-submit" id="new-post" type="button">${isListing ? "New listing" : "New discussion"}</button>` : `<span class="fine-print">${readOnly ? "Posting is not available yet." : "Sign in and choose a display name to post."}</span>`}
         </div>
-        ${isListing ? grid : `${state.page === 0 && !state.search && !state.filter ? welcomePost(trade) : ""}<div class="resource-list">${list}</div>`}
+        ${isListing ? grid : `${welcomePost(trade)}<div class="resource-list">${list}</div>`}
         <nav class="forum-pages" aria-label="Forum pages">
           <button class="quiz-start" id="forum-previous" type="button"${state.page === 0 ? " disabled" : ""}>Previous</button>
           <span>Page ${state.page + 1}</span>
