@@ -5,6 +5,24 @@ const first90Days = {
     { day: "Day 30", title: "Hands on wire", text: "Pull cable, strip and terminate conductors, and label everything. Ask how the crew checks its work." },
     { day: "Day 60", title: "Read the drawings", text: "Follow a panel schedule and a floor plan. Ask one question a day about why something is wired the way it is." },
     { day: "Day 90", title: "Own a task", text: "Finish a small job from start to finish under supervision, then ask for feedback on what to improve." }
+  ],
+  welder: [
+    { day: "Week 1", title: "Safety first", text: "Get fitted for your helmet, gloves and respirator, and learn the fire watch and ventilation rules. Ask your journeyperson what to never touch." },
+    { day: "Day 30", title: "Prep and tack", text: "Cut, grind and fit up material, then tack parts. Good welds start with good prep, so ask how the crew checks fit-up." },
+    { day: "Day 60", title: "Read the weld symbols", text: "Follow a drawing and its weld symbols. Practice beads on scrap and ask for feedback on each one." },
+    { day: "Day 90", title: "Own a task", text: "Complete a small weld under supervision, then ask what to improve before the next job." }
+  ],
+  carpenter: [
+    { day: "Week 1", title: "Safety first", text: "Learn the site's fall protection and power tool rules. Ask who your journeyperson is and how the crew shares tools." },
+    { day: "Day 30", title: "Measure twice", text: "Layout, measure and cut accurately. Carry materials and keep the site tidy, since that is how you learn the flow." },
+    { day: "Day 60", title: "Frame and fasten", text: "Help frame walls or forms. Ask why each member sits where it does." },
+    { day: "Day 90", title: "Own a task", text: "Build a small piece, like a bench or a short wall, under supervision, then ask for feedback." }
+  ],
+  "automotive-service-technician": [
+    { day: "Week 1", title: "Safety first", text: "Learn the shop's lift, fluid and PPE rules. Ask who your journeyperson is and where the service manuals live." },
+    { day: "Day 30", title: "Maintenance basics", text: "Do oil changes, tire work and inspections. Learn to write up what you find clearly." },
+    { day: "Day 60", title: "Diagnose with a mentor", text: "Shadow a diagnosis from the complaint to the fix. Ask what they check first and why." },
+    { day: "Day 90", title: "Own a task", text: "Finish a routine service start to finish under supervision, then ask for feedback." }
   ]
 };
 
