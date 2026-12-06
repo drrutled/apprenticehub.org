@@ -57,6 +57,11 @@ function guideHtml(trade, insight) {
   <meta property="og:description" content="${escapeHtml(description)}">
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${siteUrl}/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeHtml(title)}">
+  <meta name="twitter:description" content="${escapeHtml(description)}">
+  <meta name="twitter:image" content="${siteUrl}/og-image.jpg">
+  <meta name="theme-color" content="#171a1c">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/styles.css?v=explore1">
@@ -73,6 +78,7 @@ function guideHtml(trade, insight) {
 <body>
   <header class="site-header">
     <a class="brand" href="/" aria-label="ApprenticeHub home"><span class="brand-mark" aria-hidden="true">A</span><span>ApprenticeHub</span></a>
+    <nav class="header-nav" aria-label="Main navigation"><a href="/#browse">Trades</a><a href="/#explore">Explore</a><a href="/#community/${trade.id}">Forums</a><a class="nav-cta" href="/#quiz">Find your trade <span aria-hidden="true">→</span></a></nav>
   </header>
   <main class="shell guide-static">
     <p class="eyebrow">${escapeHtml(trade.category || "Skilled trade")}</p>
@@ -87,6 +93,7 @@ function guideHtml(trade, insight) {
     ${tools}
     ${profile}
     <p><a class="browse-button" href="/#trade/${trade.id}">Open the interactive ${escapeHtml(trade.name)} guide</a></p>
+    <p>Questions about ${escapeHtml(trade.name.toLowerCase())}? <a href="/#community/${trade.id}">Ask the ${escapeHtml(trade.name)} community</a> or <a href="/#explore">explore other trades</a>.</p>
     <p class="fine-print"><a href="/#privacy">Privacy and disclaimers</a></p>
   </main>
 </body>
