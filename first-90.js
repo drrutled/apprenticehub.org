@@ -23,6 +23,18 @@ const first90Days = {
     { day: "Day 30", title: "Maintenance basics", text: "Do oil changes, tire work and inspections. Learn to write up what you find clearly." },
     { day: "Day 60", title: "Diagnose with a mentor", text: "Shadow a diagnosis from the complaint to the fix. Ask what they check first and why." },
     { day: "Day 90", title: "Own a task", text: "Finish a routine service start to finish under supervision, then ask for feedback." }
+  ],
+  plumbing: [
+    { day: "Week 1", title: "Safety first", text: "Learn the site's trench, confined space and PPE rules. Ask who your journeyperson is and how the crew shares tools." },
+    { day: "Day 30", title: "Cut, fit and join", text: "Measure, cut and join pipe and fittings, and keep the work area clean. Ask how the crew pressure tests a system." },
+    { day: "Day 60", title: "Read the drawings", text: "Follow a plumbing plan and a riser diagram. Ask why each fixture and vent sits where it does." },
+    { day: "Day 90", title: "Own a task", text: "Rough in a small fixture under supervision, then ask for feedback on what to improve." }
+  ],
+  "sheet-metal": [
+    { day: "Week 1", title: "Safety first", text: "Get fitted for gloves, eye and hearing protection, and learn the shop's cutting and lifting rules. Ask who your journeyperson is." },
+    { day: "Day 30", title: "Layout and cut", text: "Measure, mark and cut sheet accurately. Ask how the crew checks a layout before it is cut." },
+    { day: "Day 60", title: "Form and fit", text: "Form, seam and fit duct sections. Ask how a drawing turns into a flat pattern." },
+    { day: "Day 90", title: "Own a task", text: "Build a small fitting under supervision, then ask for feedback on what to improve." }
   ]
 };
 
