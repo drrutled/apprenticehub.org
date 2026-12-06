@@ -79,6 +79,18 @@ function welcomePost(trade) {
     <p>Glad you're here. Introduce yourself below!</p></div>`;
 }
 
+// One-click conversation starters for an empty board; they pre-fill the new discussion form.
+function starterPrompts(trade, show) {
+  if (!show) return "";
+  const t = trade.short;
+  const ideas = [
+    `Hi, I'm new here and interested in ${t}`,
+    `How do I get started in ${t}?`,
+    `What do you wish you knew before starting ${t}?`
+  ];
+  return `<div class="starter-prompts"><p>Not sure what to say? Try one of these:</p>${ideas.map((title) => `<button class="quiz-start" type="button" data-starter="${fEsc(title)}">${fEsc(title)}</button>`).join("")}</div>`;
+}
+
 function forumShell(trade, { discussionsOnly = false, readOnly = false } = {}) {
   return `
     <section class="content-block"><h2>Community forum</h2>
@@ -281,7 +293,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
         <span><strong>${p.pinned ? '<span class="pin-tag">PINNED</span>' : ""}${fEsc(p.title)}</strong>
         <small>${fEsc(p.category)} · ${fEsc(p.profiles?.display_name || "member")} · ${fDate(p.created_at)}${isListing ? ` · ${p.price == null ? "No price" : "$" + Number(p.price).toFixed(2)}${p.location ? " · " + fEsc(p.location) : ""}${p.status === "sold" ? " · SOLD" : ""}` : ""}</small></span>
         <span aria-hidden="true">→</span>
-      </button>`).join("") : `<div class="empty-state">Nothing here yet. Be the first to post.</div>`;
+      </button>`).join("") : `<div class="empty-state">Nothing here yet. Be the first to post.${starterPrompts(trade, canPost() && !state.search && !state.filter)}</div>`;
 
     body.innerHTML = `
       <section class="content-block">
@@ -305,11 +317,12 @@ async function initForum(root, trade, { readOnly = false } = {}) {
     body.querySelector("#forum-search-button").addEventListener("click", search);
     body.querySelector("#forum-previous").addEventListener("click", () => { if (state.page > 0) { state.page--; showTab(); } });
     body.querySelector("#forum-next").addEventListener("click", () => { if (hasNext) { state.page++; showTab(); } });
-    body.querySelector("#new-post")?.addEventListener("click", showNewPost);
+    body.querySelector("#new-post")?.addEventListener("click", () => showNewPost());
+    body.querySelectorAll("[data-starter]").forEach((b) => b.addEventListener("click", () => showNewPost({ title: b.dataset.starter })));
     body.querySelectorAll("[data-post]").forEach((b) => b.addEventListener("click", () => showPost(Number(b.dataset.post))));
   }
 
-  function showNewPost() {
+  function showNewPost(prefill = {}) {
     viewVersion++;
     const kind = state.tab;
     const isListing = kind === "listing";
@@ -329,6 +342,10 @@ async function initForum(root, trade, { readOnly = false } = {}) {
           <p class="forum-msg" role="status"></p>
         </form>
       </section>`;
+    if (prefill.title) {
+      body.querySelector('[name="title"]').value = prefill.title;
+      if ((trade.forumTopics || forumTopics).includes("Starting out")) body.querySelector('[name="category"]').value = "Starting out";
+    }
     body.querySelector("#cancel-post").addEventListener("click", showTab);
     body.querySelector("#post-form").addEventListener("submit", async (e) => {
       e.preventDefault();

@@ -242,3 +242,14 @@ test("non sheet metal trades show a trade-specific pinned welcome", async () => 
   await settle();
   assert.doesNotMatch(sheet.body.innerHTML, /Welcome to the/);
 });
+
+test("empty boards offer starter prompts that pre-fill a new discussion", async () => {
+  const forum = makeForum();
+  forum.posts.length = 0;
+  const started = forum.context.initForum(forum.root, { id: "plumbing", name: "Plumbing", short: "plumbing" }, {});
+  await settle();
+  forum.release();
+  await started;
+  await settle();
+  assert.match(forum.body.innerHTML, /data-starter="How do I get started in plumbing\?"/);
+});
