@@ -11,5 +11,6 @@ test("first 90 days shows steps for trades that have them and nothing for others
   assert.match(context.renderFirst90({ id: "electrician" }), /Your first 90 days/);
   assert.match(context.renderFirst90({ id: "welder" }), /Your first 90 days/);
   assert.match(context.renderFirst90({ id: "plumbing" }), /Your first 90 days/);
+  assert.match(context.renderFirst90({ id: "heavy-duty-technician" }), /Your first 90 days/);
   assert.equal(context.renderFirst90({ id: "baker" }), "");
 });
