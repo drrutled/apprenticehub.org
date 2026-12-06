@@ -187,8 +187,8 @@ async function initForum(root, trade, { readOnly = false } = {}) {
       authBox.querySelector("#profile-form").addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = new FormData(e.target).get("display_name").trim();
-        const { error } = await db.from("profiles").insert({ id: state.user.id, display_name: name });
-        if (error) { e.target.querySelector(".forum-msg").textContent = error.message; return; }
+        const { error } = await submitModerated({ type: "profile", display_name: name });
+        if (error) { e.target.querySelector(".forum-msg").textContent = error; return; }
         await refreshUser();
         showTab();
       });
@@ -196,6 +196,21 @@ async function initForum(root, trade, { readOnly = false } = {}) {
       authBox.innerHTML = `<p>Signed in as <strong>${fEsc(state.profile.display_name)}</strong>${state.isAdmin ? " (moderator)" : ""}. <button class="link-button" id="sign-out" type="button">Sign out</button></p>`;
       authBox.querySelector("#sign-out").addEventListener("click", async () => { await db.auth.signOut(); await refreshUser(); showTab(); });
     }
+  }
+
+  // Posts, replies and display names go through the moderation function, which checks them before saving.
+  async function submitModerated(payload) {
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      const response = await fetch(`${window.FORUM_CONFIG.url}/functions/v1/moderate-submit`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: window.FORUM_CONFIG.anonKey, Authorization: `Bearer ${session?.access_token || ""}` },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) return { error: result.error || "Could not post right now. Please try again." };
+      return { data: result };
+    } catch { return { error: "Could not reach the server. Please try again." }; }
   }
 
   const canPost = () => !readOnly && Boolean(state.user && state.profile);
@@ -309,8 +324,8 @@ async function initForum(root, trade, { readOnly = false } = {}) {
         condition: isListing ? f.condition : null,
         image_path: imagePath
       };
-      const { data, error } = await db.from("posts").insert(row).select("id").single();
-      if (error) { msg.textContent = error.message; return; }
+      const { data, error } = await submitModerated({ type: "post", trade: trade.id, kind, category: f.category, title: row.title, body: row.body });
+      if (error) { msg.textContent = error; return; }
       showPost(data.id);
     });
   }
@@ -375,8 +390,8 @@ async function initForum(root, trade, { readOnly = false } = {}) {
     body.querySelector("#reply-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const text = new FormData(e.target).get("body").trim();
-      const { error: err } = await db.from("replies").insert({ post_id: id, user_id: state.user.id, body: text });
-      if (err) { e.target.querySelector(".forum-msg").textContent = err.message; return; }
+      const { error: err } = await submitModerated({ type: "reply", post_id: id, body: text });
+      if (err) { e.target.querySelector(".forum-msg").textContent = err; return; }
       showPost(id);
     });
   }

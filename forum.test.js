@@ -64,7 +64,7 @@ function makeForum() {
   let releaseUser;
   const db = {
     from: (table) => new Query(table),
-    auth: { getUser: () => new Promise((resolve) => { releaseUser = () => resolve({ data: { user: { id: "user-1" } } }); }) }
+    auth: { getSession: async () => ({ data: { session: { access_token: "token" } } }), getUser: () => new Promise((resolve) => { releaseUser = () => resolve({ data: { user: { id: "user-1" } } }); }) }
   };
   const body = new Element();
   const auth = new Element();
@@ -77,6 +77,7 @@ function makeForum() {
     querySelector: (selector) => selector === "#forum-body" ? body : auth,
     querySelectorAll: () => tabs
   };
+  const requests = [];
   const context = vm.createContext({
     window: { FORUM_CONFIG: { url: "url", anonKey: "key" }, supabase: { createClient: () => db } },
     FormData: class {
@@ -84,11 +85,12 @@ function makeForum() {
       get(key) { return this.values[key]; }
       *[Symbol.iterator]() { yield* Object.entries(this.values); }
     },
+    fetch: async (url, options) => { requests.push({ url, body: JSON.parse(options.body) }); return { ok: true, json: async () => ({ id: 5 }) }; },
     CONTACT_EMAIL: "help@example.test",
     P: { id: "plumbing", short: "plumbing" }
   });
   vm.runInContext(fs.readFileSync(`${__dirname}/forum.js`, "utf8"), context);
-  return { body, auth, db, posts, tabs, queries, context, root, release: () => releaseUser() };
+  return { requests, body, auth, db, posts, tabs, queries, context, root, release: () => releaseUser() };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -116,9 +118,11 @@ test("forum lists and new posts remain bound to their trade after navigation", a
   form.values = { category: "Hand tools", title: "New tools", body: "Tools", price: "", location: "", condition: "Good" };
   form.querySelector = () => new Element();
   await form.handlers.submit({ preventDefault() {}, target: form });
-  const insert = forum.queries.find((query) => query.row);
-  assert.equal(insert.row.trade, "plumbing");
-  assert.equal(insert.row.kind, "listing");
+  assert.equal(forum.queries.find((query) => query.row), undefined);
+  assert.equal(forum.requests[0].url, "url/functions/v1/moderate-submit");
+  assert.equal(forum.requests[0].body.type, "post");
+  assert.equal(forum.requests[0].body.trade, "plumbing");
+  assert.equal(forum.requests[0].body.kind, "listing");
 });
 
 test("post details are filtered by trade and removed status", async () => {

@@ -29,7 +29,7 @@ function renderPrivacy(root) {
       <section class="privacy-block" aria-labelledby="privacy-data-title">
         <h2 id="privacy-data-title">Your privacy</h2>
         <p>ApprenticeHub doesn't need an account to read guides, take practice tests, or use the quizzes and games. Your last-viewed trade, practice test scores, learning path progress, roadmap ticks and daily review answers stay in your own browser and are not sent to us. Clearing browser data removes them.</p>
-        <p>If you create a community forum account, we store your email address, a display name you choose, and the posts, replies, listings, photos, and reports you submit. Your display name and posts are public. Your email is not shown to other members. Accounts and content are stored with Supabase, a third-party service.</p>
+        <p>If you create a community forum account, we store your email address, a display name you choose, and the posts, replies, listings, photos, and reports you submit. Your display name and posts are public. Your email is not shown to other members. Accounts and content are stored with Supabase, a third-party service. Before a post, reply, or display name is saved, its text is sent to an automated moderation service (OpenAI) to check for harmful content; flagged text is rejected and not stored.</p>
         <p>We count page visits with GoatCounter, a privacy-friendly tool. It uses no cookies and doesn't collect personal information, so there's no tracking banner.</p>
         <p>To request removal of your account or content, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
       </section>

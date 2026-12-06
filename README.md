@@ -15,7 +15,7 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 - Homepage "Myth or fact?" card (`home-facts.js`): statements with a short explanation and an official source. Add or edit items in `homeFacts`; every source must be an https link.
 - Friend challenge (`#challenge`, `challenge.js`): five Year 1 questions picked from a numeric seed, so `#challenge/{seed}/{friendScore}` gives a friend the same round. Shares a story-sized score card.
 - "What could I earn?" (`#pay`, `pay.js`): a slider of apprentice pay by year, estimated as a share of the journeyperson wage. Estimates only; link to Job Bank for real wages.
-- Community board (`#community`, `stories.js`): choose a trade to read existing discussions from the Supabase forum. Posting and replies are disabled until moderation is set up.
+- Community board (`#community`, `stories.js`): choose a trade to read existing discussions from the Supabase forum. Posting stays read-only until `moderation: true` is set in `forum-config.js`.
 - Trade profile (`#profile`, `profile.js`): recap of quiz type, saved trades and best challenge score, stored only in the browser, with a share card.
 - "How to start" plan (`#plan/{trade}`, `plan.js`): a checklist built from the trade and the selected province's apprenticeship office and safety links. Ticks are saved in the browser.
 - Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
@@ -62,6 +62,15 @@ GitHub Pages publishes the `main` branch from the repository root. The custom do
 3. Put the project URL and anon key in `forum-config.js` (the anon key is public by design; row level security protects data).
 4. Enable email sign-in in Authentication settings, and set `https://apprenticehub.org/` as the site URL. Password reset emails return users to this URL.
 5. After signing up on the site, add your user id to the `admins` table to moderate (see the end of the schema file).
+
+### Automatic moderation
+
+Posts, replies and display names are checked by the `moderate-submit` Supabase edge function (`supabase/functions/moderate-submit`) before they are saved. It blocks emails, phone numbers, link spam and rate-limited users, then sends the text to the OpenAI moderation API; flagged text is rejected and never stored. If moderation is unavailable, posting is refused.
+
+1. Create an OpenAI API key (platform.openai.com; the moderation API is free).
+2. With the Supabase CLI: `supabase login`, `supabase link --project-ref rsgnloonkhmanydhyqwk`, `supabase secrets set OPENAI_API_KEY=...`, `supabase functions deploy moderate-submit`.
+3. Run `supabase/moderation.sql` in the SQL editor. This stops members writing to the database directly.
+4. Set `moderation: true` in `forum-config.js` and push.
 
 ## Trade identity, trust and comparison
 
