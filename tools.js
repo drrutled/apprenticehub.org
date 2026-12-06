@@ -149,11 +149,9 @@ function toolEsc(text) {
   return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-// The chosen trade's tools come first, then the rest of the deck is filled with random tools from other trades.
 function toolBuildDeck(tradeId, rand = Math.random) {
-  const mine = toolShuffle(toolGame.filter((t) => t.trades.includes(tradeId)), rand);
-  const rest = toolShuffle(toolGame.filter((t) => !t.trades.includes(tradeId)), rand);
-  return [...mine, ...rest].slice(0, toolDeckSize).map((tool) => ({
+  const available = tradeId === "all" ? toolGame : toolGame.filter((t) => t.trades.includes(tradeId));
+  return toolShuffle(available, rand).slice(0, toolDeckSize).map((tool) => ({
     tool,
     names: toolShuffle([tool.name, ...tool.wrong], rand),
     pro: toolShuffle(tool.options, rand)
@@ -206,7 +204,7 @@ function renderToolGame(view, requestedId) {
   view.innerHTML = `
     <div class="tool-wrap">
       <a class="back-link" href="#home-view"><span aria-hidden="true">←</span> Home</a>
-      <p class="eyebrow">Test yourself · 10 tools · 20 questions</p>
+      <p class="eyebrow">Test yourself · ${toolState.deck.length} ${toolState.deck.length === 1 ? "tool" : "tools"} · ${toolState.deck.length * 2} questions</p>
       <h1 id="tool-title" tabindex="-1">Name that <span>tool</span></h1>
       <label class="myth-pick"><span>Tools from</span>
         <select id="tool-trade">
@@ -310,7 +308,7 @@ function renderToolEnd(view) {
       <p class="th-sub">${line}</p>
       ${top.length ? `<p class="tool-label">Where your instincts point</p><div class="tool-trades">${top.map((id) => `<a href="#trade/${id}">${toolEsc(toolTradeName(id))} <span aria-hidden="true">→</span></a>`).join("")}</div>` : ""}
       <div class="th-q-next-row">
-        <button type="button" class="th-cta" data-again>New 10 tools</button>
+        <button type="button" class="th-cta" data-again>Play again</button>
         <button type="button" class="th-ghost" data-share>📸 Share my result</button>
         ${top[0] || toolState.tradeId !== "all" ? `<a class="th-ghost" href="#trade/${top[0] || toolState.tradeId}/roadmap">How to start as a ${toolEsc(toolTradeName(top[0] || toolState.tradeId))} →</a>` : `<a class="th-ghost" href="#quiz">Find your trade in 60 seconds →</a>`}
       </div>

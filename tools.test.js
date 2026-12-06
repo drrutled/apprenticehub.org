@@ -19,13 +19,27 @@ test("every tool has a photo, credit, 4 distinct names and options, and real tra
   }
 });
 
-test("a trade's own tools come first and decks have 10 unique tools", () => {
-  const deck = toolBuildDeck("plumbing");
+test("a selected trade only gets tools associated with that trade", () => {
+  const tradeIds = new Set(toolGame.flatMap((tool) => tool.trades));
+  for (const tradeId of tradeIds) {
+    const deck = toolBuildDeck(tradeId);
+    const matching = toolGame.filter((t) => t.trades.includes(tradeId));
+    assert.strictEqual(deck.length, Math.min(10, matching.length), tradeId);
+    assert.strictEqual(new Set(deck.map((c) => c.tool.id)).size, deck.length, tradeId);
+    deck.forEach((c) => {
+      assert.ok(c.tool.trades.includes(tradeId), `${tradeId}: ${c.tool.id}`);
+      assert.ok(c.names.includes(c.tool.name));
+      assert.ok(c.pro.includes(c.tool.options[0]));
+    });
+  }
+  assert.strictEqual(toolBuildDeck("sheet-metal").length, 1);
+  assert.strictEqual(toolBuildDeck("unknown-trade").length, 0);
+});
+
+test("every-trade decks remain capped at 10 unique tools", () => {
+  const deck = toolBuildDeck("all");
   assert.strictEqual(deck.length, 10);
   assert.strictEqual(new Set(deck.map((c) => c.tool.id)).size, 10);
-  const mine = toolGame.filter((t) => t.trades.includes("plumbing")).length;
-  deck.slice(0, mine).forEach((c) => assert.ok(c.tool.trades.includes("plumbing")));
-  deck.forEach((c) => { assert.ok(c.names.includes(c.tool.name)); assert.ok(c.pro.includes(c.tool.options[0])); });
 });
 
 test("top trades only count tools that were named and answered right", () => {
