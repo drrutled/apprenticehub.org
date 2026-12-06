@@ -230,3 +230,15 @@ test("signed-out users can request a password reset without entering a password"
   assert.equal(emailSent, "member@example.test");
   assert.match(form.querySelector(".forum-msg").textContent, /reset link will be sent/);
 });
+
+test("non sheet metal trades show a trade-specific pinned welcome", async () => {
+  const forum = makeForum();
+  await forum.context.initForum(forum.root, { id: "plumbing", short: "plumbing" }, { readOnly: true });
+  await settle();
+  assert.match(forum.body.innerHTML, /Welcome to the plumbing discussion board/);
+  const sheet = makeForum();
+  sheet.context.P = { id: "sheet-metal", short: "sheet metal" };
+  await sheet.context.initForum(sheet.root, { id: "sheet-metal", short: "sheet metal" }, { readOnly: true });
+  await settle();
+  assert.doesNotMatch(sheet.body.innerHTML, /Welcome to the/);
+});

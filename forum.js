@@ -52,6 +52,22 @@ function fDate(iso) {
   return new Date(iso).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
 }
 
+// Built-in pinned guide shown at the top of each trade's discussions. Sheet metal keeps its own pinned post.
+function welcomePost(trade) {
+  if (trade.id === "sheet-metal") return "";
+  const t = fEsc(trade.short);
+  return `<div class="forum-welcome"><strong><span class="pin-tag">PINNED</span>Welcome to the ${t} discussion board</strong>
+    <p>This is the place to ask questions and share experiences about ${t}: how to get started, finding an apprenticeship, training and exams, tools, safety, and life on the job.</p>
+    <ul>
+      <li>Read first. Your question may already be answered, so try the search box.</li>
+      <li>Pick the category that fits your post and give it a clear title.</li>
+      <li>Be respectful and keep it about ${t}. Everyone here is learning.</li>
+      <li>Don't share personal information like phone numbers, emails or addresses.</li>
+      <li>Check with your province's apprenticeship authority for official rules. Advice here is from members, not experts.</li>
+    </ul>
+    <p>Every post is checked automatically. Anything flagged for harassment, hate, threats, sexual content or spam is rejected.</p></div>`;
+}
+
 function forumShell(trade, { discussionsOnly = false, readOnly = false } = {}) {
   return `
     <section class="content-block"><h2>Community forum</h2>
@@ -264,7 +280,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
           <label>Category<select id="forum-filter"><option value="">All</option>${options}</select></label>
           ${canPost() ? `<button class="quiz-submit" id="new-post" type="button">${isListing ? "New listing" : "New discussion"}</button>` : `<span class="fine-print">${readOnly ? "Posting is not available yet." : "Sign in and choose a display name to post."}</span>`}
         </div>
-        ${isListing ? grid : `<div class="resource-list">${list}</div>`}
+        ${isListing ? grid : `${state.page === 0 && !state.search && !state.filter ? welcomePost(trade) : ""}<div class="resource-list">${list}</div>`}
         <nav class="forum-pages" aria-label="Forum pages">
           <button class="quiz-start" id="forum-previous" type="button"${state.page === 0 ? " disabled" : ""}>Previous</button>
           <span>Page ${state.page + 1}</span>
