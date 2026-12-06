@@ -23,7 +23,7 @@ function openSite(storage, hash = "#home-view", catalog = []) {
     URLSearchParams, console: { warn() {} }
   });
 
-  for (const file of ["home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "tools.js", "tool-of-day.js", "first-90.js", "app.js"]) {
+  for (const file of ["home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "tools.js", "first-90.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
   }
   context.renderDetail = () => {};
@@ -32,6 +32,13 @@ function openSite(storage, hash = "#home-view", catalog = []) {
     context.showCurrentRoute();
   } };
 }
+
+test("home page excludes tool of the day but keeps the tool quiz and trade of the day", () => {
+  const html = fs.readFileSync(`${__dirname}/index.html`, "utf8");
+  assert.doesNotMatch(html, /tool-of-day/i);
+  assert.match(html, /id="trade-of-day"/);
+  assert.match(html, /href="#tools"/);
+});
 
 test("directory shows batches and search still finds trades beyond the first batch", () => {
   const catalog = Array.from({ length: 20 }, (_, i) => ({
