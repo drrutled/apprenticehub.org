@@ -52,20 +52,31 @@ function fDate(iso) {
   return new Date(iso).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
 }
 
-// Built-in pinned guide shown at the top of each trade's discussions. Sheet metal keeps its own pinned post.
+// Built-in pinned welcome for each trade's discussions, adapted from the sheet metal pinned post, which keeps its own.
 function welcomePost(trade) {
   if (trade.id === "sheet-metal") return "";
   const t = fEsc(trade.short);
-  return `<div class="forum-welcome"><strong><span class="pin-tag">PINNED</span>Welcome to the ${t} discussion board</strong>
-    <p>This is the place to ask questions and share experiences about ${t}: how to get started, finding an apprenticeship, training and exams, tools, safety, and life on the job.</p>
+  return `<div class="forum-welcome"><strong><span class="pin-tag">PINNED</span>Welcome to the ${fEsc(trade.name || trade.short)} community: start here</strong>
+    <p>Welcome! This is a place for ${t} apprentices, journeypersons, and anyone curious about the trade.</p>
+    <h3>What you can use it for</h3>
     <ul>
-      <li>Read first. Your question may already be answered, so try the search box.</li>
-      <li>Pick the category that fits your post and give it a clear title.</li>
-      <li>Be respectful and keep it about ${t}. Everyone here is learning.</li>
-      <li>Don't share personal information like phone numbers, emails or addresses.</li>
-      <li>Check with your province's apprenticeship authority for official rules. Advice here is from members, not experts.</li>
+      <li>Ask questions about ${t}: the work, tools, safety, or school.</li>
+      <li>Share tips, tricks, and lessons learned on the job.</li>
+      <li>Get help preparing for Red Seal and your yearly exams.</li>
+      <li>Compare notes on apprenticeship rules in different provinces.</li>
     </ul>
-    <p>Every post is checked automatically. Anything flagged for harassment, hate, threats, sexual content or spam is rejected.</p></div>`;
+    <h3>How it works</h3>
+    <ol>
+      <li>Create an account, or sign in, at the top of the forum.</li>
+      <li>Choose a display name. You don't have to use your real name.</li>
+      <li>Click "New discussion", pick a category, write your title and message, then post. Open any post to read and add replies.</li>
+      <li>See something wrong? Use the Report button and a moderator will review it.</li>
+    </ol>
+    <h3>This is a safe place</h3>
+    <p>Every question is a good question. Everyone here started somewhere. Disrespect, judgement, and ridicule will not be tolerated, and posts or accounts that break this rule will be removed.</p>
+    <p>Every post and reply is also checked automatically. Anything flagged for harassment, hate, threats, sexual content, spam, or sharing personal information is rejected.</p>
+    <p>Please don't share your home address, phone number, or employer-confidential information. Advice here is informal, so always follow your employer's procedures, local codes, and your journeyperson's direction.</p>
+    <p>Glad you're here. Introduce yourself below!</p></div>`;
 }
 
 function forumShell(trade, { discussionsOnly = false, readOnly = false } = {}) {

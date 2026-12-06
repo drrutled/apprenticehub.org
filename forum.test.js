@@ -233,9 +233,9 @@ test("signed-out users can request a password reset without entering a password"
 
 test("non sheet metal trades show a trade-specific pinned welcome", async () => {
   const forum = makeForum();
-  await forum.context.initForum(forum.root, { id: "plumbing", short: "plumbing" }, { readOnly: true });
+  await forum.context.initForum(forum.root, { id: "plumbing", name: "Plumbing", short: "plumbing" }, { readOnly: true });
   await settle();
-  assert.match(forum.body.innerHTML, /Welcome to the plumbing discussion board/);
+  assert.match(forum.body.innerHTML, /Welcome to the Plumbing community: start here[\s\S]*plumbing apprentices/);
   const sheet = makeForum();
   sheet.context.P = { id: "sheet-metal", short: "sheet metal" };
   await sheet.context.initForum(sheet.root, { id: "sheet-metal", short: "sheet metal" }, { readOnly: true });
