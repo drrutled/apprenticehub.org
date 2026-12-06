@@ -549,6 +549,7 @@ function renderDetail(trade, section = "overview") {
         ${renderGlance(trade, pack, province)}
       </div>
     </div>
+    ${renderFirst90(trade)}
     ${subNav}
     ${pack ? `<section class="th-section th-challenge" aria-labelledby="th-ch-title">
       <p class="eyebrow">Could you hack it?</p>

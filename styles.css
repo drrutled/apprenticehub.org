@@ -1329,6 +1329,13 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .next-ten-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .next-ten-links a { padding: 8px 12px; border: 1px solid var(--line); background: var(--panel-soft); text-decoration: none; font-size: 14px; font-weight: 700; }
 .next-ten-links a:hover, .next-ten-links a:focus-visible { border-color: var(--safety); color: var(--safety); }
+.first-90 { max-width: 860px; margin: 0 auto 40px; padding: 0 16px; }
+.first-90 h2 { margin: 0 0 16px; font-size: 24px; }
+.first-90-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.first-90-steps li { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-top: 3px solid var(--safety); background: var(--panel); }
+.first-90-day { color: var(--safety); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.first-90-steps span:last-child { color: var(--muted); font-size: 14px; line-height: 1.5; }
+@media (max-width: 760px) { .first-90-steps { grid-template-columns: minmax(0, 1fr); } }
 .hero-door a { color: var(--paper); }
 .home-fact { margin: 0 0 56px; }
 .home-fact-card { max-width: 760px; padding: 24px; border: 1px solid var(--line); border-left: 4px solid var(--safety); background: var(--panel); }
