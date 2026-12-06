@@ -31,10 +31,10 @@ const first90Days = {
     { day: "Day 90", title: "Own a task", text: "Rough in a small fixture under supervision, then ask for feedback on what to improve." }
   ],
   "sheet-metal": [
-    { day: "Week 1", title: "Safety first", text: "Get fitted for gloves, eye and hearing protection, and learn the shop's cutting and lifting rules. Ask who your journeyperson is." },
-    { day: "Day 30", title: "Layout and cut", text: "Measure, mark and cut sheet accurately. Ask how the crew checks a layout before it is cut." },
-    { day: "Day 60", title: "Form and fit", text: "Form, seam and fit duct sections. Ask how a drawing turns into a flat pattern." },
-    { day: "Day 90", title: "Own a task", text: "Build a small fitting under supervision, then ask for feedback on what to improve." }
+    { day: "Week 1", title: "Gear up, stay safe", text: "Get cut-resistant gloves, eye and hearing protection, and a tape and snips you can trust. Learn the shop's lifting and fire-watch rules, and ask your journeyperson what to never touch." },
+    { day: "Day 30", title: "Measure, mark, cut", text: "Lay out on flat sheet, cut with snips and shears, and deburr every edge. Ask how the crew checks a layout before anything gets cut. A wrong cut can't be uncut." },
+    { day: "Day 60", title: "Form, seam, fit", text: "Bend, seam and assemble ductwork and fittings, and see how a flat pattern becomes a 3D part. Ask to ride along on a site install to see where your shop work ends up." },
+    { day: "Day 90", title: "Own a small job", text: "Build a simple fitting from drawing to finished part under supervision, then ask for honest feedback. Start logging your hours, since they count toward your ticket." }
   ]
 };
 
