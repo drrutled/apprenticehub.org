@@ -13,6 +13,11 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 - Flashcards (cards plus glossary terms) with "Got it" / "Still learning", saved per trade in the browser, and a Start over option.
 - "Explore" (`#explore`, `explore.js`): seven interest-based trade families (for example "Power and controls"), each with who it suits, a day on the job, every trade in the family, and a 10-second "try it" question. To change a family, edit `exploreFamilies`. Each trade must belong to exactly one family; `explore.test.js` checks this.
 - Homepage "Myth or fact?" card (`home-facts.js`): statements with a short explanation and an official source. Add or edit items in `homeFacts`; every source must be an https link.
+- Friend challenge (`#challenge`, `challenge.js`): five Year 1 questions picked from a numeric seed, so `#challenge/{seed}/{friendScore}` gives a friend the same round. Shares a story-sized score card.
+- "What could I earn?" (`#pay`, `pay.js`): a slider of apprentice pay by year, estimated as a share of the journeyperson wage. Estimates only; link to Job Bank for real wages.
+- Real stories (`#stories`, `stories.js`): add objects to `apprenticeStories` only with the person's written permission (first name only; parent or guardian OK if under 18). The Share your story button opens a pre-filled email.
+- Trade profile (`#profile`, `profile.js`): recap of quiz type, saved trades and best challenge score, stored only in the browser, with a share card.
+- "How to start" plan (`#plan/{trade}`, `plan.js`): a checklist built from the trade and the selected province's apprenticeship office and safety links. Ticks are saved in the browser.
 - Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
 - Responsive layout with no framework; the optional community features load the Supabase client.
 

@@ -284,6 +284,7 @@ function renderQuizResult() {
   const why = reasons.length ? `Because ${reasons.join("; ")}.` : "It overlaps with several of your answers.";
   const hasPractice = typeof tradePacks !== "undefined" && tradePacks[top.trade.id];
 
+  if (typeof profileRecord === "function") profileRecord({ persona: { name: persona.name, emoji: persona.emoji }, topTrade: top.trade.id });
   try { sessionStorage.setItem("apprenticehub-quiz-matches", JSON.stringify([top, ...others].map((m) => m.trade.id))); } catch { /* storage blocked */ }
   stage.innerHTML = `
     <div class="fit-result">
@@ -298,6 +299,7 @@ function renderQuizResult() {
         ${top.trade.duration ? `<p class="fit-fact"><strong>Apprenticeship:</strong> ${top.trade.duration}. You earn a wage while you learn on the job.</p>` : ""}
         <div class="fit-actions">
           <a class="fit-primary" href="#trade/${top.trade.id}">See what the job is really like <span aria-hidden="true">→</span></a>
+          <a class="fit-secondary" href="#plan/${top.trade.id}">Make my plan to start</a>
           ${hasPractice ? `<a class="fit-secondary" href="#trade/${top.trade.id}/practice">Try a free practice test</a>` : ""}
         </div>
       </article>
@@ -329,7 +331,7 @@ async function shareQuizResult(persona, trade) {
   const text = quizShareText(persona, trade);
   const url = "https://apprenticehub.org/#quiz";
   if (typeof openShareCard === "function") {
-    openShareCard({ kicker: "My trade type", emoji: persona.emoji, title: persona.name, line: `Top match: ${trade.name}. ${trade.summary || ""}`, icon: trade.icon, cta: "Find your trade, free", path: "#quiz", text });
+    openShareCard({ kicker: "My trade type", emoji: persona.emoji, title: persona.name, line: `1 of ${Object.keys(quizPersonas).length} trade types. Top match: ${trade.name}. ${trade.summary || ""}`, icon: trade.icon, cta: "Find your trade, free", path: "#quiz", text });
     return;
   }
   try {
