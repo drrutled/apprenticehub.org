@@ -9,5 +9,6 @@ test("first 90 days shows steps for trades that have them and nothing for others
   });
   vm.runInContext(fs.readFileSync(`${__dirname}/first-90.js`, "utf8"), context);
   assert.match(context.renderFirst90({ id: "electrician" }), /Your first 90 days/);
-  assert.equal(context.renderFirst90({ id: "welder" }), "");
+  assert.match(context.renderFirst90({ id: "welder" }), /Your first 90 days/);
+  assert.equal(context.renderFirst90({ id: "baker" }), "");
 });
