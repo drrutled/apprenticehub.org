@@ -1523,3 +1523,5 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .forum-welcome ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .starter-prompts { display: grid; gap: 8px; justify-items: start; margin-top: 12px; }
 .starter-prompts p { margin: 0; }
+.pay-help { margin: 0 0 12px; padding: 12px 14px; border-left: 4px solid var(--safety); background: var(--panel); }
+.pay-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
