@@ -1540,3 +1540,10 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .answer-card:nth-child(3), .hook-card:nth-child(3) { animation-delay: .16s; }
 .answer-card:nth-child(4) { animation-delay: .24s; }
 @media (prefers-reduced-motion: reduce) { .hero > *, .answer-card, .hook-card, .community-banner { animation: none; } }
+
+.glossary { margin: 0 0 32px; border: 1px solid var(--line); border-left: 4px solid var(--safety); background: var(--panel); }
+.glossary summary { padding: 16px 20px; cursor: pointer; font-weight: 700; color: var(--paper); }
+.glossary summary:hover, .glossary summary:focus-visible { color: var(--safety); }
+.glossary dl { margin: 0; padding: 0 20px 18px; display: grid; gap: 4px; }
+.glossary dt { margin-top: 10px; font-weight: 700; color: var(--safety); }
+.glossary dd { margin: 0; color: #c3c4c0; line-height: 1.55; }
