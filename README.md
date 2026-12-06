@@ -15,7 +15,7 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 - Homepage "Myth or fact?" card (`home-facts.js`): statements with a short explanation and an official source. Add or edit items in `homeFacts`; every source must be an https link.
 - Friend challenge (`#challenge`, `challenge.js`): five Year 1 questions picked from a numeric seed, so `#challenge/{seed}/{friendScore}` gives a friend the same round. Shares a story-sized score card.
 - "What could I earn?" (`#pay`, `pay.js`): a slider of apprentice pay by year, estimated as a share of the journeyperson wage. Estimates only; link to Job Bank for real wages.
-- Real stories (`#stories`, `stories.js`): add objects to `apprenticeStories` only with the person's written permission (first name only; parent or guardian OK if under 18). The Share your story button opens a pre-filled email.
+- Community board (`#community`, `stories.js`): choose a trade to read existing discussions from the Supabase forum. Posting and replies are disabled until moderation is set up.
 - Trade profile (`#profile`, `profile.js`): recap of quiz type, saved trades and best challenge score, stored only in the browser, with a share card.
 - "How to start" plan (`#plan/{trade}`, `plan.js`): a checklist built from the trade and the selected province's apprenticeship office and safety links. Ticks are saved in the browser.
 - Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
@@ -25,7 +25,7 @@ The directory shows trades in batches; search and trade-type filters still apply
 
 Apprenticeship requirements, training length, funding, and certification can vary by jurisdiction. The guides link to official sources and avoid presenting one national duration as universal. Tool lists are informational, not purchase requirements. Each guide includes learning resources.
 
-The community forum is currently hidden to keep the site simple for newcomers. To bring it back, add `{ id: "forum", label: "Forum" }` to the sections arrays in `sheet-metal.js` and `plumbing.js` (other trades reuse these).
+The community board links to trade-specific discussions; the buy and sell forum remains hidden from the board and trade guides.
 
 The home page offers a shortcut to the last trade viewed on the same browser and device. It is stored locally when browser storage is available and is removed when browser data is cleared.
 

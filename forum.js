@@ -52,25 +52,26 @@ function fDate(iso) {
   return new Date(iso).toLocaleDateString("en-CA", { year: "numeric", month: "short", day: "numeric" });
 }
 
-function forumShell(trade) {
+function forumShell(trade, { discussionsOnly = false, readOnly = false } = {}) {
   return `
     <section class="content-block"><h2>Community forum</h2>
-      <p>Discussions, questions, and a buy and sell board for ${fEsc(trade.short)} apprentices and journeypersons. Posts and listings are specific to this trade. Read without an account; sign in to post.</p>
+      <p>Discussions and questions for people interested in ${fEsc(trade.short)}${discussionsOnly ? "" : ", plus a buy and sell board"}. Posts are specific to this trade. ${readOnly ? "Posting is not available yet." : "Read without an account; sign in to post."}</p>
+      <p class="fine-print">Be respectful and protect personal information. <a href="#privacy">Privacy and disclaimers</a></p>
       <div id="forum-auth" class="forum-auth"></div>
     </section>
-    <div class="sub-nav" role="tablist" aria-label="Forum views">
+    ${discussionsOnly ? "" : `<div class="sub-nav" role="tablist" aria-label="Forum views">
       <a href="#" data-forum-tab="discussion" role="tab">Discussions</a>
       <a href="#" data-forum-tab="listing" role="tab">Community buy &amp; sell</a>
-    </div>
+    </div>`}
     <div id="forum-body"></div>`;
 }
 
-function renderSheetMetalForum(trade) {
+function renderSheetMetalForum(trade, options) {
   if (!forumConfigured()) {
     return `<section class="content-block"><h2>Community forum</h2>
       <p>The forum is built but not switched on yet. The site owner needs to create a Supabase project, run <code>supabase/schema.sql</code>, and add the project URL and anon key to <code>forum-config.js</code>.</p></section>`;
   }
-  return `<div id="forum-root">${forumShell(trade)}</div>`;
+  return `<div id="forum-root">${forumShell(trade, options)}</div>`;
 }
 
 async function renderPasswordRecovery(root, linkError) {
@@ -105,7 +106,7 @@ async function renderPasswordRecovery(root, linkError) {
   }
 }
 
-async function initForum(root, trade) {
+async function initForum(root, trade, { readOnly = false } = {}) {
   const state = { user: null, profile: null, isAdmin: false, tab: "discussion", filter: "", search: "", page: 0 };
   let viewVersion = 0;
   const body = root.querySelector("#forum-body");
@@ -121,15 +122,17 @@ async function initForum(root, trade) {
   const db = forumClient;
 
   async function refreshUser() {
-    const { data } = await db.auth.getUser();
+    const { data, error } = await db.auth.getUser();
+    if (error && error.name !== "AuthSessionMissingError") throw error;
     state.user = data?.user || null;
     state.profile = null;
     state.isAdmin = false;
     if (state.user) {
-      const [{ data: profile }, { data: admin }] = await Promise.all([
+      const [{ data: profile, error: profileError }, { data: admin, error: adminError }] = await Promise.all([
         db.from("profiles").select("*").eq("id", state.user.id).maybeSingle(),
         db.from("admins").select("user_id").eq("user_id", state.user.id).maybeSingle()
       ]);
+      if (profileError || adminError) throw profileError || adminError;
       state.profile = profile;
       state.isAdmin = Boolean(admin);
     }
@@ -195,7 +198,7 @@ async function initForum(root, trade) {
     }
   }
 
-  const canPost = () => Boolean(state.user && state.profile);
+  const canPost = () => !readOnly && Boolean(state.user && state.profile);
 
   async function showTab() {
     const version = ++viewVersion;
@@ -244,7 +247,7 @@ async function initForum(root, trade) {
           <label>Search<input id="forum-search" type="search" value="${fEsc(state.search)}" placeholder="Search titles"></label>
           <button class="quiz-start" id="forum-search-button" type="button">Search</button>
           <label>Category<select id="forum-filter"><option value="">All</option>${options}</select></label>
-          ${canPost() ? `<button class="quiz-submit" id="new-post" type="button">${isListing ? "New listing" : "New discussion"}</button>` : `<span class="fine-print">Sign in and choose a display name to post.</span>`}
+          ${canPost() ? `<button class="quiz-submit" id="new-post" type="button">${isListing ? "New listing" : "New discussion"}</button>` : `<span class="fine-print">${readOnly ? "Posting is not available yet." : "Sign in and choose a display name to post."}</span>`}
         </div>
         ${isListing ? grid : `<div class="resource-list">${list}</div>`}
         <nav class="forum-pages" aria-label="Forum pages">
@@ -342,12 +345,12 @@ async function initForum(root, trade) {
           ${mine || state.isAdmin ? '<button class="quiz-start" id="delete-post" type="button">Delete</button>' : ""}
           ${state.isAdmin && !mine ? '<button class="quiz-start" id="remove-post" type="button">Remove (moderator)</button>' : ""}
           ${state.isAdmin && "pinned" in post ? `<button class="quiz-start" id="pin-post" type="button">${post.pinned ? "Unpin" : "Pin to top"}</button>` : ""}
-          ${state.user ? '<button class="quiz-start" id="report-post" type="button">Report</button>' : ""}
+          ${!readOnly && state.user ? '<button class="quiz-start" id="report-post" type="button">Report</button>' : ""}
         </div>
       </section>
       <section class="content-block"><h2>${isListing ? "Questions and replies" : "Replies"}</h2>${replyHtml}
         ${canPost() ? `<form id="reply-form" class="forum-form"><label>Your reply<textarea name="body" required maxlength="3000" rows="4"></textarea></label>
-          <div class="forum-actions"><button class="quiz-submit" type="submit">Reply</button></div><p class="forum-msg" role="status"></p></form>` : '<p class="fine-print">Sign in to reply.</p>'}
+          <div class="forum-actions"><button class="quiz-submit" type="submit">Reply</button></div><p class="forum-msg" role="status"></p></form>` : `<p class="fine-print">${readOnly ? "Replies are not available yet." : "Sign in to reply."}</p>`}
       </section>`;
 
     body.querySelector("#back-list").addEventListener("click", showTab);
@@ -386,6 +389,10 @@ async function initForum(root, trade) {
     showTab();
   }));
 
-  await refreshUser();
-  showTab();
+  try {
+    if (!readOnly) await refreshUser();
+    await showTab();
+  } catch (error) {
+    body.innerHTML = `<div class="empty-state">The community board could not be loaded: ${fEsc(error.message)}</div>`;
+  }
 }

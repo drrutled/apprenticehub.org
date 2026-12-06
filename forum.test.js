@@ -156,6 +156,19 @@ test("sheet metal discussions are shown in the sheet metal forum", async () => {
   assert.doesNotMatch(forum.body.innerHTML, /Plumbing post|Electrical post/);
 });
 
+test("read-only community boards display discussions without sign-in or posting controls", async () => {
+  const forum = makeForum();
+  await forum.context.initForum(forum.root, { id: "sheet-metal", short: "sheet metal" }, { readOnly: true });
+  assert.match(forum.body.innerHTML, /Sheet metal question/);
+  assert.match(forum.body.innerHTML, /Posting is not available yet/);
+  assert.doesNotMatch(forum.body.innerHTML, /id="new-post"/);
+  assert.equal(forum.auth.innerHTML, "");
+  const post = forum.body.querySelectorAll("[data-post]")[0];
+  await post.handlers.click();
+  assert.match(forum.body.innerHTML, /Replies are not available yet/);
+  assert.doesNotMatch(forum.body.innerHTML, /id="reply-form"/);
+});
+
 test("pagination and search keep results in the current trade", async () => {
   const forum = makeForum();
   for (let i = 0; i < 55; i++) forum.posts.push({ id: 100 + i, trade: "plumbing", kind: "discussion", title: `Extra ${i}`, category: "Starting out", status: "open", created_at: "2026-01-01" });

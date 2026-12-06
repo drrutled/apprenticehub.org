@@ -710,12 +710,12 @@ function showCurrentRoute() {
     window.scrollTo(0, 0);
     return;
   }
-  if (window.location.hash === "#stories") {
+  if (window.location.hash === "#stories" || /^#community(?:\/|$)/.test(window.location.hash)) {
     homeView.hidden = true;
     detailView.hidden = true;
     quizView.hidden = false;
-    renderStories(quizView, CONTACT_EMAIL);
-    document.title = "ApprenticeHub - Real apprentice stories";
+    renderCommunityBoard(quizView, trades, tradePacks, window.location.hash.split("/")[1]);
+    document.title = "ApprenticeHub - Community board";
     window.scrollTo(0, 0);
     return;
   }
