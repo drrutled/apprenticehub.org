@@ -222,6 +222,12 @@ h1, h2, h3, p { margin-top: 0; }
   .hero h1 { font-size: clamp(54px, 6.2vw, 84px); }
 }
 /* On narrow screens, show the quiz right after the intro text instead of below every button. */
+.community-banner { display: flex; align-items: center; gap: 16px; padding: 20px 24px; margin: 0 0 16px; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); color: var(--paper); text-decoration: none; }
+.community-banner:hover, .community-banner:focus-visible { border-color: var(--paper); }
+.community-banner > span:nth-child(2) { display: grid; gap: 4px; flex: 1; }
+.community-banner .hook-emoji { font-size: 32px; }
+.community-banner-cta { font-weight: 700; white-space: nowrap; }
+@media (max-width: 700px) { .community-banner { flex-wrap: wrap; } }
 @media (max-width: 980px) {
   #home-view .hero { gap: 0; }
   .hero > div { display: contents; }
@@ -567,7 +573,7 @@ h1, h2, h3, p { margin-top: 0; }
 @media (max-width: 650px) {
   .site-header { min-height: 66px; padding: 12px 18px; }
   .header-nav { gap: 14px; }
-  .header-nav a:not(.nav-cta) { display: none; }
+  .header-nav a:not(.nav-cta):not(.nav-community) { display: none; }
   .header-nav .nav-cta { padding: 10px 12px; font-size: 10px; }
   .shell { padding: 0 18px; }
   .hero { grid-template-columns: 1fr; gap: 26px; min-height: auto; padding-top: 52px; padding-bottom: 48px; }
