@@ -18,6 +18,10 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 - Community board (`#community`, `stories.js`): choose a trade to read existing discussions from the Supabase forum. Posting stays read-only until `moderation: true` is set in `forum-config.js`.
 - Trade profile (`#profile`, `profile.js`): recap of quiz type, saved trades and best challenge score, stored only in the browser, with a share card.
 - "How to start" plan (`#plan/{trade}`, `plan.js`): a checklist built from the trade and the selected province's apprenticeship office and safety links. Ticks are saved in the browser.
+- Trade finder (`trade-finder.js`): the search box in the hero lists matching trades as you type; Enter opens the best match.
+- "Jobs and pay" panel on each trade guide (`jobs-wages.js`): live Job Bank links for the chosen province, plus real median wages once `wage-data.js` is generated. Run `node scripts/build-wage-data.js wages.csv 2025` with the Job Bank wages open-data CSV; trades are matched through `data/trade-noc.json`. Trades without a NOC code show links only.
+- "Get hired" (`#hired`, `hired.js`): resume checklist, an employer script, where to look, and funding links. It quotes no grant amounts or deadlines; links go to official sources.
+- Entry test practice (`#entrance`, `entrance.js`): 12 general math, measurement, mechanical and reading questions with explanations. Not an official test.
 - Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
 - Responsive layout with no framework; the optional community features load the Supabase client.
 
