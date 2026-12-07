@@ -1564,7 +1564,7 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .finder-empty { padding: 10px 14px; color: #c3c4c0; font-size: 14px; }
 .finder-empty a { display: inline; padding: 0; border: 0; background: none; color: var(--safety); }
 .hero .trade-finder { order: 2; }
-.hero-more { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.hero .hero-more { order: 2; margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 .hero-more a { color: var(--paper); }
 .start-here { padding: 8px 0 48px; }
 .start-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0 0 24px; padding: 0; list-style: none; }
@@ -1587,3 +1587,20 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .jw-link { display: grid; gap: 4px; padding: 16px; border: 2px solid var(--line); border-radius: 16px; color: var(--paper); text-decoration: none; }
 .jw-link span:nth-child(2) { color: #c3c4c0; font-size: 14px; }
 .jw-link:hover, .jw-link:focus-visible { border-color: var(--safety); outline: none; }
+
+/* Get hired and entry test */
+.hired-view, .entrance-view { padding-bottom: 56px; }
+.hired-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 0 0 32px; }
+.hired-card { padding: 22px; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); }
+.hired-card h2 { margin: 0 0 10px; font-size: 20px; text-transform: uppercase; }
+.hired-card ul, .hired-card ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: #c3c4c0; font-size: 14px; line-height: 1.5; }
+.hired-card p { color: #c3c4c0; font-size: 14px; }
+.hired-card a:not(.th-cta) { color: var(--safety); font-weight: 700; }
+.hired-sub { margin: 0 0 14px; text-transform: uppercase; }
+.entrance-q { max-width: 640px; margin: 0 0 20px; font-size: 20px; line-height: 1.5; }
+.entrance-options { display: grid; gap: 10px; max-width: 520px; margin: 0 0 20px; }
+.entrance-review { display: grid; gap: 10px; margin: 0 0 24px; padding: 0; list-style: none; }
+.entrance-review li { display: grid; gap: 4px; padding: 14px 16px; border-left: 4px solid var(--line); background: var(--panel); }
+.entrance-review li.right { border-left-color: #3fb27f; }
+.entrance-review li.wrong { border-left-color: #e5484d; }
+.entrance-review span { color: #c3c4c0; font-size: 14px; }

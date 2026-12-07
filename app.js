@@ -738,6 +738,24 @@ function showCurrentRoute() {
     window.scrollTo(0, 0);
     return;
   }
+  if (window.location.hash === "#hired") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderHired(quizView, provinceSelect.value, { nationalResources, provincialRules });
+    document.title = "ApprenticeHub - Get hired";
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (window.location.hash === "#entrance") {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    renderEntrance(quizView);
+    document.title = "ApprenticeHub - Entry test practice";
+    window.scrollTo(0, 0);
+    return;
+  }
   if (window.location.hash === "#pay") {
     homeView.hidden = true;
     detailView.hidden = true;

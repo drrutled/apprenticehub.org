@@ -27,7 +27,7 @@ function loadSite() {
   });
   const scripts = ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"];
   const tradeFiles = fs.readdirSync(path.join(root, "trades")).filter((f) => f.endsWith(".js")).sort().map((f) => `trades/${f}`);
-  for (const file of [...scripts, ...tradeFiles, "home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "first-90.js", "wage-data.js", "jobs-wages.js", "app.js"]) {
+  for (const file of [...scripts, ...tradeFiles, "home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "first-90.js", "wage-data.js", "jobs-wages.js", "hired.js", "entrance.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
   }
   return {
