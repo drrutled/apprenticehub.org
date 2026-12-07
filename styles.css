@@ -1547,3 +1547,43 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .glossary dl { margin: 0; padding: 0 20px 18px; display: grid; gap: 4px; }
 .glossary dt { margin-top: 10px; font-weight: 700; color: var(--safety); }
 .glossary dd { margin: 0; color: #c3c4c0; line-height: 1.55; }
+
+/* Hero trade finder, start steps */
+.trade-finder { width: 100%; max-width: 520px; margin: 0 0 18px; }
+.trade-finder label { display: block; margin-bottom: 8px; font-size: 17px; font-weight: 800; }
+.finder-box { display: flex; gap: 8px; }
+.finder-box input { flex: 1; min-width: 0; padding: 15px 16px; border: 2px solid var(--safety); border-radius: 12px; background: var(--panel); color: var(--paper); font-size: 17px; }
+.finder-box button { padding: 0 22px; border: 0; border-radius: 12px; background: var(--safety); color: var(--ink); font-size: 16px; font-weight: 800; cursor: pointer; }
+.finder-results { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.finder-results a { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--paper); text-decoration: none; }
+.finder-results a:hover, .finder-results a:focus-visible { border-color: var(--safety); outline: none; }
+.finder-results a > span:nth-child(2) { flex: 1; }
+.finder-results small { display: block; color: #c3c4c0; font-size: 13px; }
+.finder-icon { width: 28px; height: 28px; display: grid; place-items: center; }
+.finder-icon svg { max-width: 100%; max-height: 100%; }
+.finder-empty { padding: 10px 14px; color: #c3c4c0; font-size: 14px; }
+.finder-empty a { display: inline; padding: 0; border: 0; background: none; color: var(--safety); }
+.hero .trade-finder { order: 2; }
+.hero-more { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.hero-more a { color: var(--paper); }
+.start-here { padding: 8px 0 48px; }
+.start-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 0 0 24px; padding: 0; list-style: none; }
+.start-steps li { display: grid; gap: 6px; align-content: start; padding: 20px; border: 2px solid var(--line); border-radius: 18px; background: var(--panel); }
+.start-steps p { margin: 0; color: #c3c4c0; font-size: 14px; line-height: 1.5; }
+.start-steps a { color: var(--safety); font-weight: 700; text-decoration: none; }
+.step-num { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--safety); color: var(--ink); font-weight: 800; }
+.where-at h3 { margin: 0 0 10px; font-size: 16px; }
+.where-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.where-links a { padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; color: var(--paper); text-decoration: none; font-weight: 700; }
+.where-links a:hover, .where-links a:focus-visible { border-color: var(--safety); color: var(--safety); outline: none; }
+
+/* Jobs and pay panel */
+.jw-wage { display: grid; gap: 4px; margin: 0 0 18px; padding: 18px 20px; border-left: 4px solid var(--safety); background: rgba(244, 169, 0, .08); }
+.jw-label { color: var(--safety); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.jw-wage strong { font-size: clamp(26px, 5vw, 38px); line-height: 1.1; }
+.jw-wage small { color: #c3c4c0; font-size: 14px; line-height: 1.5; }
+.jw-wage small a { color: var(--safety); font-weight: 700; }
+.jw-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.jw-link { display: grid; gap: 4px; padding: 16px; border: 2px solid var(--line); border-radius: 16px; color: var(--paper); text-decoration: none; }
+.jw-link span:nth-child(2) { color: #c3c4c0; font-size: 14px; }
+.jw-link:hover, .jw-link:focus-visible { border-color: var(--safety); outline: none; }

@@ -23,7 +23,7 @@ function openSite(storage, hash = "#home-view", catalog = []) {
     URLSearchParams, console: { warn() {} }
   });
 
-  for (const file of ["home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "tools.js", "first-90.js", "app.js"]) {
+  for (const file of ["home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "tools.js", "first-90.js", "jobs-wages.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
   }
   context.renderDetail = () => {};

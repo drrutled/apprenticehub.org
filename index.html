@@ -36,10 +36,10 @@
     </a>
     <nav class="header-nav" aria-label="Main navigation">
       <a href="#browse">Trades</a>
-      <a href="#explore">Explore</a>
-      <a class="nav-community" href="#community">Forums</a>
-      <a href="#about">About</a>
-      <a class="nav-cta" href="#quiz">Find your trade <span aria-hidden="true">→</span></a>
+      <a href="#start-here">How to start</a>
+      <a href="#pay">Pay</a>
+      <a href="#community">Forums</a>
+      <a class="nav-cta" href="#quiz">Take the quiz <span aria-hidden="true">→</span></a>
     </nav>
   </header>
 
@@ -55,9 +55,16 @@
           </a>
           <p class="fine-print" id="recent-trade-status" role="status"></p>
           <p class="hero-copy">Whether you're exploring your first career or ready for a change, discover skilled trades across Canada, see what the work is really like, and learn how to get started. Explore apprenticeship pathways, training, and resources for free, with no sign-up needed.</p>
-          <a class="browse-button hero-cta" href="#quiz"><span><strong>What trade are you? Take the 60-second quiz</strong><small>6 taps · get your type · share it with friends</small></span><span aria-hidden="true">→</span></a>
-          <a class="quiz-button swipe-button" href="#swipe"><span aria-hidden="true">👆</span> Swipe through 54 trades, one quick card at a time <span aria-hidden="true">→</span></a>
-          <a class="quiz-button explore-button" href="#explore"><span aria-hidden="true">🔎</span> Discover trades you didn't know existed <span aria-hidden="true">→</span></a>
+          <form class="trade-finder" id="finder-form" role="search" aria-label="Find a trade">
+            <label for="finder-input">Which trade are you curious about?</label>
+            <div class="finder-box">
+              <input id="finder-input" type="search" placeholder="Try electrician, welder, hair, cars…" autocomplete="off" aria-controls="finder-results">
+              <button type="submit">Go</button>
+            </div>
+            <ul class="finder-results" id="finder-results" aria-live="polite"></ul>
+          </form>
+          <a class="browse-button hero-cta" href="#quiz"><span><strong>Not sure? Take the 60-second quiz</strong><small>6 taps · get your type · share it with friends</small></span><span aria-hidden="true">→</span></a>
+          <p class="hero-more">Or <a href="#browse">browse all 54 trades</a></p>
           <p class="hero-door">Already in an apprenticeship? <a href="#browse">Go to your study tools →</a></p>
           <div class="hero-stats" aria-label="What's on ApprenticeHub">
             <span class="stat-chip"><strong>54</strong> trades</span>
@@ -71,15 +78,31 @@
         </figure>
       </section>
 
-      <a class="community-banner" href="#community">
-        <span class="hook-emoji" aria-hidden="true">💬</span>
-        <span><strong>Community board</strong><span>Got a question? Ask people in the trade. Pick yours and jump in.</span></span>
-        <span class="community-banner-cta">Open the board →</span>
-      </a>
+      <section class="start-here" id="start-here" aria-labelledby="start-title">
+        <div class="section-heading"><div>
+          <p class="eyebrow">How it works</p>
+          <h2 id="start-title">Starting a trade in 3 steps</h2>
+        </div></div>
+        <ol class="start-steps">
+          <li><span class="step-num" aria-hidden="true">1</span><strong>Pick a trade</strong><p>Not sure which? Take the quiz or search above.</p><a href="#quiz">Find your trade →</a></li>
+          <li><span class="step-num" aria-hidden="true">2</span><strong>Get hired as an apprentice</strong><p>An employer hires you and pays you while you learn. Job Bank lists openings near you.</p><a href="#pay">See what you could earn →</a></li>
+          <li><span class="step-num" aria-hidden="true">3</span><strong>Register and learn on the job</strong><p>Register with your province, work, and do short school blocks. Open any trade for your checklist.</p><a href="#browse">Open a trade guide →</a></li>
+        </ol>
+        <div class="where-at" aria-labelledby="where-title">
+          <h3 id="where-title">Where are you at?</h3>
+          <div class="where-links">
+            <a href="#quiz">Still in school</a>
+            <a href="#explore">Just graduated</a>
+            <a href="#pay">Changing careers</a>
+            <a href="#browse">Already an apprentice</a>
+          </div>
+        </div>
+      </section>
 
       <section class="teen-hooks" aria-label="Things to try">
+        <a class="hook-card" href="#swipe"><span class="hook-emoji" aria-hidden="true">👆</span><strong>Swipe the trades</strong><span>One quick card per trade. Save the ones you like.</span></a>
+        <a class="hook-card" href="#explore"><span class="hook-emoji" aria-hidden="true">🔎</span><strong>Discover new trades</strong><span>Find trades you didn't know existed, by the work you like.</span></a>
         <a class="hook-card" href="#pay"><span class="hook-emoji" aria-hidden="true">💸</span><strong>What could I earn?</strong><span>See what you'd earn each year of your apprenticeship.</span></a>
-        <a class="hook-card" href="#challenge"><span class="hook-emoji" aria-hidden="true">⚔️</span><strong>Challenge a friend</strong><span>Same 5 trade questions. Send your score, see who wins.</span></a>
         <a class="hook-card" href="#profile"><span class="hook-emoji" aria-hidden="true">🪪</span><strong>Your trade profile</strong><span>Your trade type, top match and saved trades, all in one place.</span></a>
               </section>
 
@@ -95,6 +118,12 @@
           <div class="answer-card"><span class="answer-q">Where does it lead?</span><strong>A ticket you can take anywhere.</strong><p>Finish your hours and exams to become a journeyperson. In Red Seal trades, your ticket is recognized across Canada.</p></div>
         </div>
       </section>
+
+      <a class="community-banner" href="#community">
+        <span class="hook-emoji" aria-hidden="true">💬</span>
+        <span><strong>Community board</strong><span>Got a question? Ask people in the trade. Pick yours and jump in.</span></span>
+        <span class="community-banner-cta">Open the board →</span>
+      </a>
 
       <details class="glossary">
         <summary>New to the trades? What do these words mean?</summary>
@@ -318,6 +347,7 @@
   <script src="/home-facts.js?v=explore1" defer></script>
   <script src="/explore.js?v=explore1" defer></script>
   <script src="/trade-of-day.js?v=tod1" defer></script>
+  <script src="/trade-finder.js?v=1" defer></script>
   <script src="/would-you-rather.js?v=rather1" defer></script>
   <script src="/analytics.js?v=counts1" defer></script>
   <script src="/challenge.js?v=2" defer></script>
@@ -326,6 +356,8 @@
   <script src="/profile.js?v=2" defer></script>
   <script src="/plan.js?v=1" defer></script>
   <script src="/first-90.js?v=f92" defer></script>
+  <script src="/wage-data.js?v=1" defer></script>
+  <script src="/jobs-wages.js?v=1" defer></script>
   <script src="/app.js?v=community1" defer></script>
   <script src="/home-quiz.js?v=profile1" defer></script>
 </body>

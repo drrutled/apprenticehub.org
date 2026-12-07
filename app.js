@@ -550,6 +550,7 @@ function renderDetail(trade, section = "overview") {
       </div>
     </div>
     ${renderFirst90(trade)}
+    ${typeof renderJobsWages === "function" ? renderJobsWages(trade, province, typeof wageData === "undefined" ? null : wageData) : ""}
     ${subNav}
     ${pack ? `<section class="th-section th-challenge" aria-labelledby="th-ch-title">
       <p class="eyebrow">Could you hack it?</p>
@@ -935,6 +936,8 @@ const homeFactRoot = document.getElementById("home-fact");
 if (homeFactRoot) bindHomeFacts(homeFactRoot, Math.floor(Math.random() * homeFacts.length));
 const ratherRoot = document.getElementById("would-you-rather");
 if (ratherRoot) bindRather(ratherRoot, exploreFamilies);
+const finderInput = document.getElementById("finder-input");
+if (finderInput) renderTradeFinder(finderInput, document.getElementById("finder-results"), document.getElementById("finder-form"), trades);
 const todRoot = document.getElementById("trade-of-day");
 if (todRoot) renderTradeOfDay(todRoot, trades);
 locationNote.textContent = `Selected location: ${provinceSelect.value}.`;

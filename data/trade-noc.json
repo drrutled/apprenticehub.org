@@ -1,0 +1,19 @@
+{
+  "machinist": "72100",
+  "tool-and-die-maker": "72101",
+  "sheet-metal": "72102",
+  "boilermaker": "72103",
+  "metal-fabricator": "72104",
+  "ironworker-structural": "72105",
+  "welder": "72106",
+  "electrician": "72200",
+  "industrial-electrician": "72201",
+  "plumbing": "72300",
+  "steamfitter-pipefitter": "72301",
+  "carpenter": "72310",
+  "cabinetmaker": "72311",
+  "bricklayer": "72320",
+  "millwright": "72400",
+  "heavy-duty-technician": "72401",
+  "automotive-service-technician": "72410"
+}
