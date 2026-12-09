@@ -27,6 +27,8 @@ test("wage data shows the provincial median, falling back to Canada", () => {
   const data = { asOf: "2025", trades: { welder: { Canada: { low: 22, median: 32, high: 44 }, Alberta: { low: 25, median: 36.5, high: 50 } } } };
   assert.match(renderJobsWages(welder, "Alberta", data), /Alberta[\s\S]*\$36\.50\/hr/);
   assert.match(renderJobsWages(welder, "Ontario", data), /Canada[\s\S]*\$32\.00\/hr/);
+  assert.match(renderJobsWages(welder, "Alberta", data), /Median occupation wage/);
+  assert.doesNotMatch(renderJobsWages(welder, "Alberta", data), /Journeyperson wage|earn more each year/);
 });
 
 test("the wage builder maps NOC rows to trades and reports trades with no data", () => {

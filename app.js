@@ -836,11 +836,15 @@ function showCurrentRoute() {
     window.scrollTo(0, 0);
     document.getElementById("detail-title").focus({ preventScroll: true });
   } else {
+    const returningHome = homeView.hidden;
     homeView.hidden = false;
     detailView.hidden = true;
     loadRecentTrade();
     document.title = "ApprenticeHub - Find your trade";
     setPageMeta("ApprenticeHub - Find your trade", defaultDescription);
+    if (returningHome && ["#home-view", "#school", "#browse", "#start-here", "#about", "#test-yourself"].includes(window.location.hash)) {
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.({ block: "start" });
+    }
   }
 }
 

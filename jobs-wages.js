@@ -29,9 +29,9 @@ function renderJobsWages(trade, province, data) {
   const wage = wageFor(data, trade.id, province);
   const money = (n) => `$${Number(n).toFixed(2)}`;
   const wageBlock = wage
-    ? `<div class="jw-wage"><span class="jw-label">Journeyperson wage in ${escapeHtml(wage.area)}</span>
+    ? `<div class="jw-wage"><span class="jw-label">Median occupation wage in ${escapeHtml(wage.area)}</span>
         <strong>${money(wage.median)}/hr</strong>
-        <small>${wage.low > 0 && wage.high > 0 ? `Typical range ${money(wage.low)} to ${money(wage.high)}. ` : ""}Source: Job Bank${wage.asOf ? `, ${escapeHtml(wage.asOf)}` : ""}. Apprentices start lower and earn more each year. <a href="#pay">See the year-by-year pay →</a></small></div>`
+        <small>${wage.low > 0 && wage.high > 0 ? `Low to high: ${money(wage.low)} to ${money(wage.high)}. ` : ""}Source: Job Bank${wage.asOf ? `, ${escapeHtml(wage.asOf)}` : ""}. Apprentice pay and progression vary. <a href="#pay">Explore an example →</a></small></div>`
     : `<div class="jw-wage"><span class="jw-label">What it pays</span><strong>See current wages</strong><small>Job Bank shows the low, median and high wage for this trade. <a href="#pay">Estimate your apprentice pay →</a></small></div>`;
   const tile = (url, title, text) => url ? `<a class="jw-link" href="${url}" target="_blank" rel="noopener noreferrer"><strong>${title}</strong><span>${text}</span><span aria-hidden="true">↗</span></a>` : "";
   return `<section class="th-section jobs-wages" aria-labelledby="jw-title">
@@ -39,7 +39,7 @@ function renderJobsWages(trade, province, data) {
     <h2 id="jw-title">Can I get hired?</h2>
     ${wageBlock}
     <div class="jw-links">
-      ${tile(links.openings, `Openings in ${escapeHtml(province)}`, "Live apprentice job postings on Job Bank")}
+      ${tile(links.openings, `Openings in ${escapeHtml(province)}`, "Search Job Bank for apprentice jobs")}
       ${tile(links.outlook, "Job outlook", "How in-demand this trade is across Canada")}
       ${tile(links.wages, "Wages by province", "Low, median and high pay on Job Bank")}
     </div>

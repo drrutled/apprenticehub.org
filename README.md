@@ -27,6 +27,8 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 
 On phones, the homepage uses a compact navigation, shorter cards and larger tap targets while keeping the full trade content available.
 
+The high-school starting section (`#school`) suggests ways to explore, speak with a school counsellor and check provincial or territorial apprenticeship and safety requirements.
+
 The directory shows trades in batches; search and trade-type filters still apply to the full directory. The default first six are selected guides representing popular apprenticeship trade groups in the [Statistics Canada apprenticeship dashboard](https://www150.statcan.gc.ca/n1/pub/71-607-x/71-607-x2020016-eng.htm), not a ranking of individual trades. Each trade guide shows all section tabs, and its overview highlights common next steps.
 
 Apprenticeship requirements, training length, funding, and certification can vary by jurisdiction. The guides link to official sources and avoid presenting one national duration as universal. Tool lists are informational, not purchase requirements. Each guide includes learning resources.
@@ -57,6 +59,10 @@ After submitting a year test or mock exam, learners can review missed and unansw
 Trade guides live in `trades/<id>.js` and call `registerTrade({...})` from `trade-common.js`; add a script tag in `index.html` for each new file. Registering a trade also removes its title from `upcomingTrades`. Links in the newer guides are YouTube searches and organization home pages, so please spot-check them, and have a journeyperson review practice questions and reference figures before relying on them. Verify new resource links and jurisdiction-specific details with official sources before publishing.
 
 After adding or changing a trade, run `node scripts/build-guide-pages.js`. It writes `guides/<id>.html` (crawlable pages for search engines), `sitemap.xml` and `robots.txt`. Commit the regenerated files.
+
+## Visitor counts
+
+Sign in to [the GoatCounter dashboard](https://drrutled.goatcounter.com/) with the site account to see visits and page categories. `analytics.js` uses the site code `drrutled`; leave it empty to disable counting. The home page, interactive route types (such as `/quiz`, `/trade`, and `/community`), and standalone guide pages (`/guides`) are counted as broad categories. Home-page anchors and switches within the same category do not add another count; individual trades and guide pages are not separated. No raw hash, query, forum ID, challenge score, or recovery information is used in page names; pages with query strings are not counted because GoatCounter's client includes the query automatically. No referrer is supplied in the pageview parameters; browsers may send the site's origin in request headers. Blockers, disabled JavaScript, and filtered local or bot traffic can make counts incomplete. Counts show visits, not purchases or revenue.
 
 ## Publish
 

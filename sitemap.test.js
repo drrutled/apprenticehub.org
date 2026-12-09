@@ -11,6 +11,7 @@ test("every sitemap URL for a guide has a generated guide page, and robots.txt p
     const guidePath = path.join(__dirname, "guides", `${id}.html`);
     assert.ok(fs.existsSync(guidePath), id);
     const guide = fs.readFileSync(guidePath, "utf8");
+    assert.match(guide, /src="\/analytics\.js\?v=counts2"/, id);
     assert.match(guide, /class="amazon-tool-link" href="https:\/\/www\.amazon\.ca\/s\?/, id);
     assert.match(guide, /tag=apprenticeh0f-20/, id);
     assert.match(guide, /class="fine-print affiliate-disclosure"/, id);

@@ -23,7 +23,7 @@
   <meta name="twitter:image:alt" content="ApprenticeHub: Find your start in the trades.">
   <link rel="canonical" href="https://apprenticehub.org/">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=mobile1">
+  <link rel="stylesheet" href="/styles.css?v=pathways1">
   <title>ApprenticeHub - Find your start in the trades</title>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ApprenticeHub","url":"https://apprenticehub.org/","description":"Free guides to Canadian skilled trades and apprenticeships: take the quiz, explore trades, and see how to start.","inLanguage":"en-CA","publisher":{"@type":"Organization","name":"ApprenticeHub","url":"https://apprenticehub.org/","logo":"https://apprenticehub.org/favicon.svg"}}</script>
 </head>
@@ -49,7 +49,7 @@
       <section class="hero" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">Get paid to learn. Seriously.</p>
-          <h1 id="page-title">Skip the debt.<br>Start your <span>career.</span></h1>
+          <h1 id="page-title">Build your skills.<br>Start your <span>career.</span></h1>
           <a class="recent-trade" id="recent-trade" hidden>
             <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="4"/><path d="M32 18v15l10 6" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <span><strong>Return to your last trade</strong><small id="recent-trade-name"></small></span><span class="hero-path-arrow" aria-hidden="true">→</span>
@@ -66,6 +66,7 @@
           </form>
           <a class="browse-button hero-cta" href="#quiz"><span><strong>Not sure? Take the 60-second quiz</strong><small>6 taps · get your type · share it with friends</small></span><span aria-hidden="true">→</span></a>
           <p class="hero-more">Or <a href="#browse">browse all 54 trades</a></p>
+          <p class="hero-school">Still in high school? <a href="#school">Start here →</a></p>
           <p class="hero-door">Already in an apprenticeship? <a href="#browse">Go to your study tools →</a></p>
           <div class="hero-stats" aria-label="What's on ApprenticeHub">
             <span class="stat-chip"><strong>54</strong> trades</span>
@@ -79,6 +80,64 @@
         </figure>
       </section>
 
+      <section class="school-start" id="school" aria-labelledby="school-title">
+        <p class="eyebrow">Still in high school?</p>
+        <h2 id="school-title">Start exploring now</h2>
+        <p>You don't have to pick a trade today. Here are a few ways to get started:</p>
+        <ol>
+          <li><strong>Explore your interests.</strong> Try the <a href="#quiz">trade quiz</a> or <a href="#browse">browse the guides</a>.</li>
+          <li><strong>Talk to your school counsellor.</strong> Ask about relevant courses, career fairs, and supervised co-op or youth apprenticeship opportunities.</li>
+          <li><strong>Check local requirements.</strong> Entry, age, registration and school-program rules vary. <a href="https://www.canada.ca/en/services/jobs/training/support-skilled-trades-apprentices/provinces-territories.html" target="_blank" rel="noopener noreferrer">Find your provincial or territorial apprenticeship authority ↗</a>.</li>
+          <li><strong>Plan your next step.</strong> Ask about safe, supervised ways to learn, then use our <a href="#hired">getting hired guide</a> when you're ready.</li>
+        </ol>
+      </section>
+
+      <section class="directory" id="browse" aria-labelledby="browse-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Pick a trade</p>
+            <h2 id="browse-title">Explore 54 trades</h2>
+            <p>Tap a trade to see what the job is really like, then test yourself.</p>
+          </div>
+          <span class="result-count" id="result-count" aria-live="polite"></span>
+        </div>
+        <p class="fine-print" id="popular-trade-note">Popular trades first, based on <a href="https://www150.statcan.gc.ca/n1/pub/71-607-x/71-607-x2020016-eng.htm" target="_blank" rel="noopener noreferrer">Statistics Canada data ↗</a>.</p>
+
+        <div class="filters">
+          <div class="field">
+            <label for="trade-search">Search trades</label>
+            <div class="input-wrap">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="trade-search" type="search" placeholder="Try electrician or plumbing" autocomplete="off">
+            </div>
+          </div>
+          <div class="field">
+            <label for="province-select">Your province or territory</label>
+            <select id="province-select">
+              <option value="Ontario" selected>Ontario</option>
+              <option value="Alberta">Alberta</option>
+              <option value="British Columbia">British Columbia</option>
+              <option value="Manitoba">Manitoba</option>
+              <option value="New Brunswick">New Brunswick</option>
+              <option value="Newfoundland and Labrador">Newfoundland and Labrador</option>
+              <option value="Northwest Territories">Northwest Territories</option>
+              <option value="Nova Scotia">Nova Scotia</option>
+              <option value="Nunavut">Nunavut</option>
+              <option value="Prince Edward Island">Prince Edward Island</option>
+              <option value="Quebec">Quebec</option>
+              <option value="Saskatchewan">Saskatchewan</option>
+              <option value="Yukon">Yukon</option>
+            </select>
+          </div>
+        </div>
+        <div class="group-chips" id="trade-groups" aria-label="Filter trades by type"></div>
+        <p class="location-note" id="location-note" role="status"></p>
+        <button type="button" class="rules-link" id="rules-toggle" aria-expanded="false" aria-controls="rules-panel">How apprenticeships work in your province <span aria-hidden="true">↓</span></button>
+        <section class="rules-panel" id="rules-panel" hidden></section>
+        <div class="trade-grid" id="trade-grid"></div>
+        <button class="show-more-trades" id="show-more-trades" type="button" hidden>Show more trades</button>
+      </section>
+
       <section class="start-steps-section" id="start-here" aria-labelledby="start-title">
         <div class="section-heading"><div>
           <p class="eyebrow">How it works</p>
@@ -86,13 +145,13 @@
         </div></div>
         <ol class="start-steps">
           <li><span class="step-num" aria-hidden="true">1</span><strong>Pick a trade</strong><p>Not sure which? Take the quiz or search above.</p><a href="#quiz">Find your trade →</a></li>
-          <li><span class="step-num" aria-hidden="true">2</span><strong>Get hired as an apprentice</strong><p>An employer hires you and pays you while you learn. Job Bank lists openings near you.</p><a href="#hired">Get hired: resume, script, funding →</a></li>
-          <li><span class="step-num" aria-hidden="true">3</span><strong>Register and learn on the job</strong><p>Register with your province, work, and do short school blocks. Open any trade for your checklist.</p><a href="#browse">Open a trade guide →</a></li>
+          <li><span class="step-num" aria-hidden="true">2</span><strong>Find an employer or sponsor</strong><p>Look for an employer who can support your apprenticeship. Job Bank lists openings.</p><a href="#hired">Get hired: resume, script, funding →</a></li>
+          <li><span class="step-num" aria-hidden="true">3</span><strong>Register and learn</strong><p>Confirm local registration requirements and combine paid work with technical training.</p><a href="https://www.canada.ca/en/services/jobs/training/support-skilled-trades-apprentices/become-apprentice.html" target="_blank" rel="noopener noreferrer">How to become an apprentice ↗</a></li>
         </ol>
         <div class="where-at" aria-labelledby="where-title">
           <h3 id="where-title">Where are you at?</h3>
           <div class="where-links">
-            <a href="#quiz">Still in school</a>
+            <a href="#school">Still in school</a>
             <a href="#explore">Just graduated</a>
             <a href="#pay">Changing careers</a>
             <a href="#browse">Already an apprentice</a>
@@ -113,10 +172,10 @@
           <h2 id="answers-title">Stuff nobody tells you about the trades (so we will)</h2>
         </div></div>
         <div class="answers-grid">
-          <div class="answer-card"><span class="answer-q">Do I get paid while I learn?</span><strong>Yes.</strong><p>An apprentice is a real employee. About 80% of your training is on the job, and you're paid for those hours. Your pay goes up as you move through each level.</p></div>
-          <div class="answer-card"><span class="answer-q">Do I need college first?</span><strong>No.</strong><p>Most trades ask for high school or an entrance test. School comes in short blocks, a few weeks per level, not four straight years of tuition.</p></div>
-          <div class="answer-card"><span class="answer-q">How do I actually start?</span><strong>Get hired, then get registered.</strong><p>Find an employer who will take you on as an apprentice, then register with your province. Every trade guide here shows you the steps.</p></div>
-          <div class="answer-card"><span class="answer-q">Where does it lead?</span><strong>A ticket you can take anywhere.</strong><p>Finish your hours and exams to become a journeyperson. In Red Seal trades, your ticket is recognized across Canada.</p></div>
+          <div class="answer-card"><span class="answer-q">Do I get paid while I learn?</span><strong>Yes, for your work.</strong><p>Apprentices are paid for their work on the job. Most training happens at work, with technical training as the apprenticeship progresses. Pay and progression vary.</p></div>
+          <div class="answer-card"><span class="answer-q">Do I need college first?</span><strong>Not necessarily.</strong><p>Entry requirements and technical training vary by trade and province. Ask your local authority what qualifications and schooling are needed.</p></div>
+          <div class="answer-card"><span class="answer-q">How do I actually start?</span><strong>Check your local pathway.</strong><p>Look for an employer or sponsor and check how to register with your provincial or territorial authority. The order and requirements can vary.</p></div>
+          <div class="answer-card"><span class="answer-q">Where does it lead?</span><strong>A recognized qualification.</strong><p>Complete your local requirements to qualify. A Red Seal endorsement is recognized across Canada; check local requirements before working in another jurisdiction.</p></div>
         </div>
       </section>
 
@@ -180,52 +239,6 @@
         <div class="family-strip-grid" id="family-strip"></div>
       </section>
 
-      <section class="directory" id="browse" aria-labelledby="browse-title">
-        <div class="section-heading">
-          <div>
-            <p class="eyebrow">Pick a trade</p>
-            <h2 id="browse-title">Explore 54 trades</h2>
-            <p>Tap a trade to see what the job is really like, then test yourself.</p>
-          </div>
-          <span class="result-count" id="result-count" aria-live="polite"></span>
-        </div>
-        <p class="fine-print" id="popular-trade-note">Popular trades first, based on <a href="https://www150.statcan.gc.ca/n1/pub/71-607-x/71-607-x2020016-eng.htm" target="_blank" rel="noopener noreferrer">Statistics Canada data ↗</a>.</p>
-
-        <div class="filters">
-          <div class="field">
-            <label for="trade-search">Search trades</label>
-            <div class="input-wrap">
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-              <input id="trade-search" type="search" placeholder="Try electrician or plumbing" autocomplete="off">
-            </div>
-          </div>
-          <div class="field">
-            <label for="province-select">Your province or territory</label>
-            <select id="province-select">
-              <option value="Ontario" selected>Ontario</option>
-              <option value="Alberta">Alberta</option>
-              <option value="British Columbia">British Columbia</option>
-              <option value="Manitoba">Manitoba</option>
-              <option value="New Brunswick">New Brunswick</option>
-              <option value="Newfoundland and Labrador">Newfoundland and Labrador</option>
-              <option value="Northwest Territories">Northwest Territories</option>
-              <option value="Nova Scotia">Nova Scotia</option>
-              <option value="Nunavut">Nunavut</option>
-              <option value="Prince Edward Island">Prince Edward Island</option>
-              <option value="Quebec">Quebec</option>
-              <option value="Saskatchewan">Saskatchewan</option>
-              <option value="Yukon">Yukon</option>
-            </select>
-          </div>
-        </div>
-        <div class="group-chips" id="trade-groups" aria-label="Filter trades by type"></div>
-        <p class="location-note" id="location-note" role="status"></p>
-        <button type="button" class="rules-link" id="rules-toggle" aria-expanded="false" aria-controls="rules-panel">How apprenticeships work in your province <span aria-hidden="true">↓</span></button>
-        <section class="rules-panel" id="rules-panel" hidden></section>
-        <div class="trade-grid" id="trade-grid"></div>
-        <button class="show-more-trades" id="show-more-trades" type="button" hidden>Show more trades</button>
-      </section>
-
       <section class="test-yourself" id="test-yourself" aria-labelledby="test-title">
         <div class="section-heading"><div>
           <p class="eyebrow">Already have a trade in mind?</p>
@@ -253,7 +266,7 @@
       <section class="next-step" id="about" aria-labelledby="about-title">
         <div>
           <p class="eyebrow">About ApprenticeHub</p>
-          <h2 id="about-title">Your future, minus the student debt.</h2>
+          <h2 id="about-title">A clearer path into the trades.</h2>
           <p>ApprenticeHub explains what each trade involves, how apprenticeship works, and what the job is really like day to day. It's free, and you don't need an account.</p>
           <p>If something's wrong, confusing or missing, <a class="about-feedback" id="feedback-link">tell us <span aria-hidden="true">→</span></a></p>
           <p>Want to support this free resource? <a class="about-feedback" id="partner-link">Ask about partnering with ApprenticeHub <span aria-hidden="true">→</span></a></p>
@@ -347,24 +360,24 @@
   <script src="/trades/transport-trailer-technician.js" defer></script>
   <script src="/trades/truck-transport-mechanic.js" defer></script>
   <script src="/trades/welder.js" defer></script>
-  <script src="/privacy.js?v=affiliate1" defer></script>
+  <script src="/privacy.js?v=pathways1" defer></script>
   <script src="/home-facts.js?v=explore1" defer></script>
   <script src="/explore.js?v=explore1" defer></script>
   <script src="/trade-of-day.js?v=tod1" defer></script>
   <script src="/trade-finder.js?v=1" defer></script>
   <script src="/would-you-rather.js?v=rather1" defer></script>
-  <script src="/analytics.js?v=counts1" defer></script>
+  <script src="/analytics.js?v=counts2" defer></script>
   <script src="/challenge.js?v=2" defer></script>
-  <script src="/pay.js?v=2" defer></script>
+  <script src="/pay.js?v=3" defer></script>
   <script src="/stories.js?v=moderation1" defer></script>
   <script src="/profile.js?v=2" defer></script>
   <script src="/plan.js?v=1" defer></script>
   <script src="/first-90.js?v=f92" defer></script>
   <script src="/wage-data.js?v=1" defer></script>
-  <script src="/jobs-wages.js?v=1" defer></script>
+  <script src="/jobs-wages.js?v=2" defer></script>
   <script src="/hired.js?v=1" defer></script>
   <script src="/entrance.js?v=1" defer></script>
-  <script src="/app.js?v=affiliate1" defer></script>
+  <script src="/app.js?v=pathways1" defer></script>
   <script src="/home-quiz.js?v=profile1" defer></script>
 </body>
 </html>

@@ -45,6 +45,21 @@ test("home page excludes tool of the day but keeps the tool quiz and trade of th
   assert.match(html, /id="partner-link"/);
 });
 
+test("school pathway and directory are easy to find and returning from a trade reveals the anchor", () => {
+  const html = fs.readFileSync(`${__dirname}/index.html`, "utf8");
+  assert.match(html, /href="#school"/);
+  assert.ok(html.indexOf('id="school"') < html.indexOf('id="browse"'));
+  assert.ok(html.indexOf('id="browse"') < html.indexOf('id="start-here"'));
+  assert.match(html, /school counsellor/);
+  const site = openSite({ getItem: () => null });
+  let scrolled = false;
+  site.element("school").scrollIntoView = () => { scrolled = true; };
+  site.element("home-view").hidden = true;
+  site.navigate("#school");
+  assert.equal(site.element("home-view").hidden, false);
+  assert.equal(scrolled, true);
+});
+
 test("the partnership link opens a prefilled email inquiry", () => {
   const site = openSite({ getItem: () => null });
   assert.equal(site.element("partner-link").href, "mailto:info@apprenticehub.org?subject=ApprenticeHub%20partnership%20inquiry");
