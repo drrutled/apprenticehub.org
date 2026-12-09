@@ -1,7 +1,9 @@
 Trade guide data format (trades/<id>.js)
 
-Each file calls registerTrade({...}) from trade-common.js. Add a matching <script> tag to index.html
-(after trade-common.js) and an entry in tradeGroupOf in app.js. Every trade must follow the same
+Each file calls registerTrade({...}) from trade-common.js. Don't add a <script> tag to index.html.
+After adding or editing a trade, run `node scripts/build-trade-index.js` to refresh trade-index.js (the
+home page loads only that light index; the full file loads when someone opens the guide). Also add an
+entry in tradeGroupOf in app.js. Every trade must follow the same
 structure as the Sheet Metal Worker master guide. Do not copy content between trades.
 
 Required keys
