@@ -874,6 +874,14 @@ groupBar.addEventListener("click", (event) => {
   activeGroup = button.dataset.group;
   visibleTradeCount = tradePageSize;
   groupBar.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b === button)));
+  // On phones the filters are one swipeable row; bring a half-hidden choice fully into view.
+  if (typeof groupBar.scrollBy === "function" && groupBar.scrollWidth > groupBar.clientWidth) {
+    const bar = groupBar.getBoundingClientRect();
+    const chip = button.getBoundingClientRect();
+    const fade = bar.width * 0.15;
+    if (chip.right > bar.right - fade) groupBar.scrollBy({ left: chip.right - bar.right + fade, behavior: "smooth" });
+    else if (chip.left < bar.left) groupBar.scrollBy({ left: chip.left - bar.left - 8, behavior: "smooth" });
+  }
   renderTrades();
 });
 searchInput.addEventListener("input", () => {

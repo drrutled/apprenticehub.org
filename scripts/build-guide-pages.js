@@ -69,7 +69,7 @@ function guideHtml(trade, insight, amazonSearchUrl, amazonHomeUrl, hasAmazonAsso
   <meta name="theme-color" content="#171a1c">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=lazy4">
+  <link rel="stylesheet" href="/styles.css?v=compact2">
   <title>${escapeHtml(title)}</title>
   <script src="/analytics.js?v=counts2" defer></script>
   <script type="application/ld+json">${JSON.stringify({

@@ -1814,3 +1814,31 @@ details.glossary { display: block; font-size: inherit; }
   .community-banner .hook-emoji { width: 40px; text-align: center; }
   .community-banner-cta { margin-left: 56px; }
 }
+
+/* Phones: compact trade cards, one swipeable row of filters, and no duplicate location line. */
+@media (max-width: 700px) {
+  .trade-card {
+    display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; align-items: start;
+    min-height: 0; padding: 16px;
+  }
+  .trade-card .card-top { display: contents; }
+  .trade-card .available-tag { display: none; }
+  .trade-card .coming-tag { justify-self: start; margin-bottom: 8px; }
+  .trade-card .trade-art { grid-row: 1 / span 3; width: 48px; height: 48px; }
+  .trade-card .trade-art svg { width: 28px; height: 28px; }
+  .trade-card h3 { margin: 0 0 4px; font-size: 18px; }
+  .trade-card p {
+    margin: 0 0 10px; font-size: 13px; line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .trade-card .card-link { margin-top: 0; padding-top: 10px; font-size: 10px; }
+  .trade-grid { gap: 10px; }
+  .group-chips {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -18px; padding-right: 18px;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .group-chips::-webkit-scrollbar { display: none; }
+  .group-chips button { flex: none; white-space: nowrap; }
+  .location-note { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+}
