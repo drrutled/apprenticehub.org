@@ -32,3 +32,13 @@ test("Amazon search URLs remain usable without adding a tracking tag", () => {
   assert.equal(new URL(affiliate.amazonHomeUrl()).searchParams.has("tag"), false);
   assert.equal(affiliate.hasAmazonAssociateTag(), false);
 });
+
+test("trade tool cards link to tagged Amazon searches marked as sponsored", () => {
+  const context = vm.createContext({ URLSearchParams, window: {}, document: { getElementById: () => null } });
+  vm.runInContext(fs.readFileSync(`${__dirname}/affiliate-config.js`, "utf8"), context);
+  vm.runInContext(fs.readFileSync(`${__dirname}/sheet-metal.js`, "utf8"), context);
+  const html = vm.runInContext("toolCard(toolGroups[0].items[0], 'Starter', false)", context);
+  const href = html.match(/href="([^"]+)"/)[1];
+  assert.equal(new URL(href.replace(/&amp;/g, "&")).searchParams.get("tag"), "apprenticeh0f-20");
+  assert.match(html, /rel="sponsored noopener noreferrer"/);
+});

@@ -286,7 +286,7 @@ const toolBadges = ["Essential", "Year 1–2", "Later", "School"];
 const toolAnchors = ["Essentials", "First & second year", "Specialized", "School supplies"];
 
 function toolCard(item, badge, featured) {
-  return `<a class="tool-card${featured ? " is-featured" : ""}" href="${toolLink(item)}" target="_blank" rel="noopener noreferrer">
+  return `<a class="tool-card${featured ? " is-featured" : ""}" href="${toolLink(item)}" target="_blank" rel="sponsored noopener noreferrer">
     <span class="tool-badge">${featured ? "Tool of the month" : badge}</span>
     <strong>${item.name}</strong>
     <span class="tool-why">${item.why}</span>
