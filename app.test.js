@@ -19,11 +19,11 @@ function openSite(storage, hash = "#home-view", catalog = []) {
       getElementById: element, querySelector: (selector) => selector === ".site-header" ? element("header") : null,
       documentElement: { style: { setProperty() {} } }
     },
-    window: { location: { hash }, addEventListener() {}, scrollTo() {} },
+    window: { location: { hash }, APPRENTICEHUB_AMAZON_TAG: "", addEventListener() {}, scrollTo() {} },
     URLSearchParams, console: { warn() {} }
   });
 
-  for (const file of ["home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "tools.js", "first-90.js", "jobs-wages.js", "hired.js", "entrance.js", "app.js"]) {
+  for (const file of ["affiliate-config.js", "home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "tools.js", "first-90.js", "jobs-wages.js", "hired.js", "entrance.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
   }
   context.renderDetail = () => {};
@@ -38,6 +38,8 @@ test("home page excludes tool of the day but keeps the tool quiz and trade of th
   assert.doesNotMatch(html, /tool-of-day/i);
   assert.match(html, /id="trade-of-day"/);
   assert.match(html, /href="#tools"/);
+  assert.match(html, /id="amazon-shop-link"/);
+  assert.match(html, /id="amazon-shop-disclosure"/);
 });
 
 test("directory shows batches and search still finds trades beyond the first batch", () => {

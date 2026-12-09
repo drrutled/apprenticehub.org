@@ -15,13 +15,8 @@ const sheetMetalSections = [
   { id: "rules", label: "Privacy" }
 ];
 
-// Amazon Associates Canada tracking ID (e.g. "yourname-20"). Leave empty until your account is approved.
-const AMAZON_TAG = "";
-
 function toolLink(item) {
-  const params = new URLSearchParams({ k: item.search });
-  if (AMAZON_TAG) params.set("tag", AMAZON_TAG);
-  return `https://www.amazon.ca/s?${params}`;
+  return window.amazonSearchUrl(item.search);
 }
 
 const toolGroups = [
@@ -310,7 +305,7 @@ function renderSheetMetalTools() {
   const jump = `<div class="jump-chips" aria-label="Jump to a section">${toolAnchors.map((label, gi) => `<button type="button" data-jump="tool-group-${gi}">${label}</button>`).join("")}</div>`;
   return `
     <section class="content-block"><h2>Buying tools</h2>
-      <p>A practical shopping guide for ${P.short} apprentices. Ask your employer, union local, and training provider what is supplied or required before you buy. ${AMAZON_TAG ? "<strong>As an Amazon Associate I earn from qualifying purchases.</strong> Tool links open Amazon.ca searches and are affiliate links: if you buy, ApprenticeHub may earn a small commission at no extra cost to you. Recommendations are chosen for quality, not commission." : "Tool links open Amazon.ca searches. They are not affiliate links."} Compare prices at other Canadian retailers too.</p>
+      <p>A practical shopping guide for ${P.short} apprentices. Ask your employer, union local, and training provider what is supplied or required before you buy. ${window.hasAmazonAssociateTag() ? "<strong>As an Amazon Associate I earn from qualifying purchases.</strong> Tool links open Amazon.ca searches and are affiliate links: if you buy, ApprenticeHub may earn a small commission at no extra cost to you. Affiliate proceeds help pay for hosting, site improvements, and attending future trade events. Recommendations are chosen for quality, not commission." : "Tool links open Amazon.ca searches. They are not affiliate links until a tracking ID is configured."} Compare prices at other Canadian retailers too.</p>
     </section>
     <section class="content-block"><h2>Tool of the month</h2><div class="tool-grid">${toolCard(pick, "", true)}</div><p class="fine-print">Rotates monthly from our core list. It is not paid placement.</p></section>${jump}${groups}`;
 }
@@ -559,7 +554,7 @@ function renderSheetMetalRules() {
     <section class="content-block"><h2>Advice and links disclaimer</h2>
       <p>Content here is informal and for learning. It is not official Red Seal material or professional, legal, or safety advice. Always follow your employer's procedures, local codes, and your journeyperson's direction. External sites are maintained by others.</p></section>
     <section class="content-block"><h2>Affiliate disclosure</h2>
-      <p>If tool links become affiliate links, we will say so clearly on the Buying tools page, and recommendations stay based on quality, not commission.</p></section>`;
+      <p>${window.hasAmazonAssociateTag() ? "As an Amazon Associate I earn from qualifying purchases. Amazon links may earn ApprenticeHub a small commission at no extra cost to you. Affiliate proceeds help pay for hosting, site improvements, and attending future trade events." : "Amazon links are not affiliate links until a tracking ID is configured."} Ask your employer what tools are supplied before buying.</p></section>`;
 }
 
 function renderSheetMetalSection(section) {

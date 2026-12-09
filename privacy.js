@@ -54,7 +54,7 @@ function renderPrivacy(root) {
           <dt>Starting point, not a test</dt>
           <dd>The trade quiz is a starting point. Read the guide, watch the videos and talk to people in the trade before you choose.</dd>
           <dt>Tool recommendations</dt>
-          <dd>Tool lists are informational, not purchase requirements. Ask your employer or school what they supply. If tool links become affiliate links, we will say so clearly on the Buying tools page.</dd>
+          <dd>Tool lists are informational, not purchase requirements. Ask your employer or school what they supply. Amazon search links are affiliate links when a tracking ID is configured; the disclosure appears beside the links. ${window.hasAmazonAssociateTag() ? "As an Amazon Associate, ApprenticeHub may earn from qualifying purchases at no extra cost to you. Affiliate proceeds help pay for hosting, site improvements, and attending future trade events." : "Amazon search links are not affiliate links until a tracking ID is configured."}</dd>
         </dl>
       </section>
 

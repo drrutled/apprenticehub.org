@@ -25,25 +25,30 @@ function loadSite() {
     window: { location: { hash: "#home-view" }, addEventListener() {}, scrollTo() {} },
     URLSearchParams, console: { warn() {} }
   });
-  const scripts = ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"];
+  const scripts = ["affiliate-config.js", "sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"];
   const tradeFiles = fs.readdirSync(path.join(root, "trades")).filter((f) => f.endsWith(".js")).sort().map((f) => `trades/${f}`);
   for (const file of [...scripts, ...tradeFiles, "home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "first-90.js", "wage-data.js", "jobs-wages.js", "hired.js", "entrance.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, file), "utf8"), context);
   }
   return {
     trades: vm.runInContext("trades", context),
-    insights: vm.runInContext("tradeInsights", context)
+    insights: vm.runInContext("tradeInsights", context),
+    amazonSearchUrl: vm.runInContext("window.amazonSearchUrl", context),
+    amazonHomeUrl: vm.runInContext("window.amazonHomeUrl", context),
+    hasAmazonAssociateTag: vm.runInContext("window.hasAmazonAssociateTag", context)
   };
 }
 
-function guideHtml(trade, insight) {
+function guideHtml(trade, insight, amazonSearchUrl, amazonHomeUrl, hasAmazonAssociateTag) {
   const list = (items) => (items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
   const title = `${trade.name} apprenticeship guide - ApprenticeHub`;
   const description = `${trade.summary} Learn what the ${trade.name.toLowerCase()} job involves, typical training length, and starter tools.`;
   const url = `${siteUrl}/guides/${trade.id}.html`;
   const skills = insight && insight.skills ? `<h2>Skills that help</h2><ul>${list(insight.skills)}</ul>` : "";
   const hazards = insight && insight.hazards ? `<h2>Safety on the job</h2><ul>${list(insight.hazards)}</ul>` : "";
-  const tools = trade.tools && trade.tools.length ? `<h2>Starter tools</h2><ul>${list(trade.tools)}</ul>` : "";
+  const affiliateDisclosure = "As an Amazon Associate I earn from qualifying purchases. Affiliate proceeds help pay for hosting, site improvements, and attending future trade events.";
+  const tools = trade.tools && trade.tools.length ? `<h2>Starter tools</h2><ul>${list(trade.tools)}</ul><p class="fine-print affiliate-disclosure">${hasAmazonAssociateTag() ? `${affiliateDisclosure} Amazon links may earn ApprenticeHub a small commission at no extra cost to you.` : "Amazon search links are not affiliate links until a tracking ID is configured."} Ask your employer or school what tools they supply before buying.</p><p><a class="amazon-tool-link" href="${escapeHtml(amazonSearchUrl(`${trade.name} tools`))}" target="_blank" rel="sponsored noopener noreferrer">Browse ${escapeHtml(trade.name)} tools on Amazon.ca ↗</a></p>` : "";
+  const amazonPromo = `<footer class="site-footer"><span class="amazon-footer"><a class="amazon-site-link" href="${escapeHtml(amazonHomeUrl())}" target="_blank" rel="sponsored noopener noreferrer">Shop Amazon.ca ↗</a><small>${hasAmazonAssociateTag() ? affiliateDisclosure : "Amazon links are not affiliate links until a tracking ID is configured."}</small></span></footer>`;
   const profile = trade.profileUrl ? `<p><a href="${escapeHtml(trade.profileUrl)}" rel="noopener noreferrer">Official Red Seal trade profile</a></p>` : "";
   return `<!doctype html>
 <html lang="en">
@@ -64,7 +69,7 @@ function guideHtml(trade, insight) {
   <meta name="theme-color" content="#171a1c">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=explore1">
+  <link rel="stylesheet" href="/styles.css?v=cool7">
   <title>${escapeHtml(title)}</title>
   <script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
@@ -96,17 +101,18 @@ function guideHtml(trade, insight) {
     <p>Questions about ${escapeHtml(trade.name.toLowerCase())}? <a href="/#community/${trade.id}">Ask the ${escapeHtml(trade.name)} community</a> or <a href="/#explore">explore other trades</a>.</p>
     <p class="fine-print"><a href="/#privacy">Privacy and disclaimers</a></p>
   </main>
+  ${amazonPromo}
 </body>
 </html>
 `;
 }
 
 function main() {
-  const { trades, insights } = loadSite();
+  const { trades, insights, amazonSearchUrl, amazonHomeUrl, hasAmazonAssociateTag } = loadSite();
   const outDir = path.join(root, "guides");
   fs.mkdirSync(outDir, { recursive: true });
   for (const trade of trades) {
-    fs.writeFileSync(path.join(outDir, `${trade.id}.html`), guideHtml(trade, insights[trade.id]));
+    fs.writeFileSync(path.join(outDir, `${trade.id}.html`), guideHtml(trade, insights[trade.id], amazonSearchUrl, amazonHomeUrl, hasAmazonAssociateTag));
   }
   const urls = [`${siteUrl}/`, ...trades.map((trade) => `${siteUrl}/guides/${trade.id}.html`)];
   fs.writeFileSync(path.join(root, "sitemap.xml"),
