@@ -14,7 +14,7 @@ test("every sitemap URL for a guide has a generated guide page, and robots.txt p
     assert.match(guide, /class="amazon-tool-link" href="https:\/\/www\.amazon\.ca\/s\?/, id);
     assert.match(guide, /tag=apprenticeh0f-20/, id);
     assert.match(guide, /class="fine-print affiliate-disclosure"/, id);
-    assert.match(guide, /class="amazon-site-link" href="https:\/\/www\.amazon\.ca\/\?tag=apprenticeh0f-20"/, id);
+    assert.match(guide, /class="amazon-site-link store-button" href="https:\/\/www\.amazon\.ca\/\?tag=apprenticeh0f-20"/, id);
     assert.match(guide, /Affiliate proceeds help pay for hosting, site improvements, and attending future trade events/, id);
   }
   assert.match(fs.readFileSync(path.join(__dirname, "robots.txt"), "utf8"), /Sitemap: https:\/\/apprenticehub\.org\/sitemap\.xml/);

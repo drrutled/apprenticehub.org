@@ -568,6 +568,8 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer span:last-child { color: var(--paper); }
 .site-footer .amazon-footer { display: grid; gap: 4px; letter-spacing: 0; text-transform: none; }
 .site-footer .amazon-footer a { color: var(--safety); font-size: 12px; }
+.site-footer .amazon-footer .store-button { display: inline-flex; width: fit-content; min-height: 36px; align-items: center; padding: 6px 12px; border: 1px solid rgba(244, 169, 0, .45); border-radius: 6px; text-decoration: none; }
+.site-footer .amazon-footer .store-button:hover, .site-footer .amazon-footer .store-button:focus-visible { border-color: var(--safety); background: rgba(244, 169, 0, .08); }
 .site-footer .amazon-footer small { color: var(--muted); font-size: 10px; font-weight: 400; }
 
 @media (max-width: 850px) {

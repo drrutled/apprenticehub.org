@@ -48,7 +48,7 @@ function guideHtml(trade, insight, amazonSearchUrl, amazonHomeUrl, hasAmazonAsso
   const hazards = insight && insight.hazards ? `<h2>Safety on the job</h2><ul>${list(insight.hazards)}</ul>` : "";
   const affiliateDisclosure = "As an Amazon Associate I earn from qualifying purchases. Affiliate proceeds help pay for hosting, site improvements, and attending future trade events.";
   const tools = trade.tools && trade.tools.length ? `<h2>Starter tools</h2><ul>${list(trade.tools)}</ul><p class="fine-print affiliate-disclosure">${hasAmazonAssociateTag() ? `${affiliateDisclosure} Amazon links may earn ApprenticeHub a small commission at no extra cost to you.` : "Amazon search links are not affiliate links until a tracking ID is configured."} Ask your employer or school what tools they supply before buying.</p><p><a class="amazon-tool-link" href="${escapeHtml(amazonSearchUrl(`${trade.name} tools`))}" target="_blank" rel="sponsored noopener noreferrer">Browse ${escapeHtml(trade.name)} tools on Amazon.ca ↗</a></p>` : "";
-  const amazonPromo = `<footer class="site-footer"><span class="amazon-footer"><a class="amazon-site-link" href="${escapeHtml(amazonHomeUrl())}" target="_blank" rel="sponsored noopener noreferrer">Shop Amazon.ca ↗</a><small>${hasAmazonAssociateTag() ? affiliateDisclosure : "Amazon links are not affiliate links until a tracking ID is configured."}</small></span></footer>`;
+  const amazonPromo = `<footer class="site-footer"><span class="amazon-footer"><a class="amazon-site-link store-button" href="${escapeHtml(amazonHomeUrl())}" target="_blank" rel="sponsored noopener noreferrer">Store ↗</a><small>${hasAmazonAssociateTag() ? affiliateDisclosure : "Amazon links are not affiliate links until a tracking ID is configured."}</small></span></footer>`;
   const profile = trade.profileUrl ? `<p><a href="${escapeHtml(trade.profileUrl)}" rel="noopener noreferrer">Official Red Seal trade profile</a></p>` : "";
   return `<!doctype html>
 <html lang="en">
@@ -69,7 +69,7 @@ function guideHtml(trade, insight, amazonSearchUrl, amazonHomeUrl, hasAmazonAsso
   <meta name="theme-color" content="#171a1c">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=cool7">
+  <link rel="stylesheet" href="/styles.css?v=cool8">
   <title>${escapeHtml(title)}</title>
   <script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
