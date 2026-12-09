@@ -1807,3 +1807,10 @@ body {
 
 /* Long trade names like "(Structural/Ornamental)" wrap instead of clipping on phones. */
 .th-hero h1 { overflow-wrap: anywhere; }
+/* The homepage glossary is a <details> box, not the two-column term list on trade pages. */
+details.glossary { display: block; font-size: inherit; }
+@media (max-width: 700px) {
+  .community-banner > span:nth-child(2) { min-width: 60%; }
+  .community-banner .hook-emoji { width: 40px; text-align: center; }
+  .community-banner-cta { margin-left: 56px; }
+}
