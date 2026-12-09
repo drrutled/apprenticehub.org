@@ -69,7 +69,7 @@ function guideHtml(trade, insight, amazonSearchUrl, amazonHomeUrl, hasAmazonAsso
   <meta name="theme-color" content="#171a1c">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=cool8">
+  <link rel="stylesheet" href="/styles.css?v=mobile1">
   <title>${escapeHtml(title)}</title>
   <script type="application/ld+json">${JSON.stringify({
     "@context": "https://schema.org",
