@@ -296,11 +296,11 @@ function renderQuizResult() {
         <div class="quiz-match-head"><span class="trade-art">${top.trade.icon}</span><h3>${top.trade.name}</h3></div>
         <p>${top.trade.summary}</p>
         <p class="quiz-why"><strong>Why you:</strong> ${why}</p>
-        ${top.trade.duration ? `<p class="fit-fact"><strong>Apprenticeship:</strong> ${top.trade.duration}. You earn a wage while you learn on the job.</p>` : ""}
+        ${top.trade.duration ? `<p class="fit-fact"><strong>Apprenticeship:</strong> ${top.trade.duration}, paid on the job.</p>` : ""}
         <div class="fit-actions">
-          <a class="fit-primary" href="#trade/${top.trade.id}">See what the job is really like <span aria-hidden="true">→</span></a>
+          <a class="fit-primary" href="#trade/${top.trade.id}">See the job <span aria-hidden="true">→</span></a>
           <a class="fit-secondary" href="#plan/${top.trade.id}">Make my plan to start</a>
-          ${hasPractice ? `<a class="fit-secondary" href="#trade/${top.trade.id}/practice">Try a free practice test</a>` : ""}
+          ${hasPractice ? `<a class="fit-secondary" href="#trade/${top.trade.id}/practice">Practice test</a>` : ""}
         </div>
       </article>
       ${others.length ? `<h3 class="fit-also">Also worth a look</h3>

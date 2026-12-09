@@ -17,7 +17,7 @@ test("pay calculator presents a four-year scenario rather than guaranteed wages"
   };
   context.renderPay(root);
   assert.match(root.innerHTML, /actual pay and progression depend/i);
-  assert.match(root.innerHTML, /assumes four years, 1,800 paid hours/);
+  assert.match(root.innerHTML, /4 years, 1,800 hrs\/yr, 60–90% of the chosen wage/);
   assert.doesNotMatch(root.innerHTML, /Typical:|what you'll earn|pay goes up every year/i);
   assert.match(elements.get("#pay-total").innerHTML, /before tax under these assumptions/);
   assert.doesNotMatch(elements.get("#pay-total").innerHTML, /with a trade at the end/);

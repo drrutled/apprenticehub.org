@@ -29,8 +29,7 @@ function renderPay(root) {
     <section class="pay-view">
       <p class="eyebrow">Explore an example</p>
       <h1 id="pay-title" tabindex="-1">What could I earn?</h1>
-      <p class="hero-copy">Apprentices are paid for their work. Explore an example below; actual pay and progression depend on the trade, location and employer.</p>
-      <p class="pay-help"><strong>What's a journeyperson wage?</strong> It's the hourly pay of a qualified tradesperson. This example uses a percentage of a chosen rate for each year; neither the rate nor the percentages are guaranteed.</p>
+      <p class="hero-copy">Apprentices usually earn a rising share of a qualified tradesperson's (journeyperson's) wage. Pick a rate to see an example.</p>
       <div class="pay-presets" role="group" aria-label="Pick a starting point">
         <button class="quiz-start" type="button" data-wage="28">Example: $28/hr</button>
         <button class="quiz-start" type="button" data-wage="38">Example: $38/hr</button>
@@ -40,14 +39,14 @@ function renderPay(root) {
       <input id="pay-rate" type="range" min="20" max="70" step="1" value="38">
       <div class="pay-total" id="pay-total" aria-live="polite"></div>
       <div class="pay-rows" id="pay-rows"></div>
-      <p class="fine-print">This example assumes four years, ${payHoursPerYear.toLocaleString("en-CA")} paid hours each year and rates from 60% to 90% of the chosen wage. Actual training length, hours, wages and progression vary by trade, location and employer. These examples are before tax and aren't wage data for a specific trade. Look up occupation wages on <a href="https://www.jobbank.gc.ca/wagereport" target="_blank" rel="noopener noreferrer">Job Bank ↗</a>.</p>
+      <p class="fine-print">Example only: 4 years, ${payHoursPerYear.toLocaleString("en-CA")} hrs/yr, 60–90% of the chosen wage, before tax. Actual pay and progression depend on trade, location and employer. See real wages on <a href="https://www.jobbank.gc.ca/wagereport" target="_blank" rel="noopener noreferrer">Job Bank ↗</a>.</p>
       <a class="th-cta" href="#quiz">Find a trade that fits you</a>
     </section>`;
   const input = root.querySelector("#pay-rate");
   const update = () => {
     const est = payEstimate(input.value);
     root.querySelector("#pay-rate-out").textContent = payMoney(est.rate);
-    root.querySelector("#pay-total").innerHTML = `<span>Example earnings while learning</span><strong>${payMoney(est.whileLearning)}</strong><small>over 4 years before tax under these assumptions. Year 1 averages about ${payMoney(est.rows[0].yearly / 52)} a week before tax.</small>`;
+    root.querySelector("#pay-total").innerHTML = `<span>Example earnings while learning</span><strong>${payMoney(est.whileLearning)}</strong><small>over 4 years before tax under these assumptions. About ${payMoney(est.rows[0].yearly / 52)}/week in Year 1.</small>`;
     root.querySelector("#pay-rows").innerHTML = est.rows.map((row) => `
       <div class="pay-row"><span>${row.label}</span><span>${payMoney(row.hourly)}/hr</span><strong>${payMoney(row.yearly)}/yr</strong></div>`).join("");
   };

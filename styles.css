@@ -1775,6 +1775,17 @@ body {
 .roadmap-list li::before { border-radius: 50%; }
 .site-footer { font-size: 11px; letter-spacing: .06em; }
 
+/* Inner pages: same sentence-case headings as the home page */
+.th-hero h1, .th-section h2, .th-real-card h3, .th-more > summary, .th-q-done h2, .myth-wrap h1, .quiz-view h1 {
+  font-family: var(--font-sans);
+  text-transform: none;
+}
+.th-hero h1, .myth-wrap h1, .quiz-view h1 { font-weight: 850; letter-spacing: -.035em; line-height: 1.02; }
+.th-section h2, .th-q-done h2 { font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
+.th-real-card h3 { font-size: 16px; letter-spacing: -.01em; }
+.th-more > summary { letter-spacing: 0; }
+.th-section, .th-hero, .th-real-card, .th-more { border-radius: var(--radius); }
+
 @media (max-width: 900px) {
   .home-duo { grid-template-columns: minmax(0, 1fr); }
 }

@@ -480,13 +480,7 @@ function renderDetail(trade, section = "overview") {
       <div class="tile-grid">${renderGuideLinks(guideLinks.slice(3))}</div>
     </details>
   </section>` : "";
-  const startHere = isSheetMetal ? `<section class="content-block start-here"><h2>Start here</h2>
-        <ol class="steps-list"><li><a href="${base}/roadmap">Read the roadmap</a> to see what each year of the apprenticeship looks like.</li><li><a href="${base}/tools">Check the tool guide</a> before you buy anything, and ask your employer what they supply.</li><li><a href="${base}/practice">Try a Year 1 practice test</a> to see where you stand, then use the <a href="${base}/flashcards">flashcards</a> to review.</li><li><a href="${base}/jobs">Look at jobs and unions</a> in ${province}.</li></ol></section>` : "";
   const insight = tradeInsights[trade.id];
-  const toolsAndMedia = `<section class="content-block"><h2>Tools and affiliate links</h2><p>${window.hasAmazonAssociateTag() ? "As an Amazon Associate I earn from qualifying purchases. Amazon search links may earn ApprenticeHub a small commission at no extra cost to you. Affiliate proceeds help pay for hosting, site improvements, and attending future trade events." : "Amazon search links are not affiliate links until a tracking ID is configured."} Tool recommendations are informational; ask your employer or school what they supply before buying.${isSheetMetal ? ` <a href="${base}/tools">See the full buying-tools guide</a>.` : ""}</p></section>`;
-  const communityBlock = isSheetMetal
-    ? `<section class="content-block"><h2>Videos and practice</h2><p>Browse <a href="${base}/learn">videos and audio</a>, play the <a href="${base}/games">matching game</a>, or take a <a href="${base}/practice">practice test</a>.</p></section>`
-    : `<section class="content-block"><h2>Videos and practice</h2><p>Videos, practice tests and games for this trade are coming next.</p></section>`;
 
   const regionHtml = `<div class="detail-region"><label class="detail-province">Your province or territory
       <select id="detail-province-select">${Array.from(provinceSelect.options, (option) => `<option value="${escapeHtml(option.value)}"${option.value === province ? " selected" : ""}>${escapeHtml(option.textContent)}</option>`).join("")}</select>
@@ -499,8 +493,6 @@ function renderDetail(trade, section = "overview") {
     <div class="detail-columns">
       <div>
         <section class="content-block"><h2>Getting started</h2><ol class="steps-list"><li>Check entry requirements with your province or territory.</li><li>Look for an employer or union apprenticeship opportunity and ask about sponsorship.</li><li>Register your apprenticeship as required locally; combine supervised work with technical training.</li><li>Complete local requirements and ask about the Red Seal exam and endorsement.</li></ol></section>
-        ${startHere}
-        ${toolsAndMedia}
       </div>
       <div>
         <section class="content-block"><h2>Funding and support</h2><div class="resource-list">
@@ -510,7 +502,6 @@ function renderDetail(trade, section = "overview") {
           ${externalLink(nationalResources.provinces, "Provincial and territorial programs", "Find your local authority and ask about regional funding.")}
         </div></section>
         <section class="content-block"><h2>Useful places to start</h2><div class="resource-list">${resources}</div></section>
-        ${communityBlock}
       </div>
     </div>`;
 
@@ -552,7 +543,7 @@ function renderDetail(trade, section = "overview") {
     ${pack ? `<section class="th-section th-challenge" aria-labelledby="th-ch-title">
       <p class="eyebrow">Could you hack it?</p>
       <h2 id="th-ch-title">${levelsCount} real questions. Level 1 to ${levelsCount}.</h2>
-      <p class="th-sub">One from each year of the apprenticeship. They get harder. No sign-up, no pressure.</p>
+      <p class="th-sub">One per year. They get harder.</p>
       <div id="th-challenge"></div>
     </section>` : ""}
     ${video ? `<section class="th-section th-video" id="th-video" aria-labelledby="th-video-title">
@@ -570,14 +561,13 @@ function renderDetail(trade, section = "overview") {
     <section class="th-section" aria-labelledby="th-road-title">
       <p class="eyebrow">Your road</p><h2 id="th-road-title">From day one to Red Seal</h2>
       <ol class="th-road">${Array.from({ length: levelsCount }, (_, i) => `<li><strong>Level ${i + 1}</strong><span>Work + school</span></li>`).join("")}<li class="th-road-end"><strong>🍁 Certified</strong><span>Journeyperson</span></li></ol>
-      <p class="th-sub">${trainingLength(trade, province).text}. You get paid on the job the whole way.${pack ? ` <a href="${base}/roadmap">See the full roadmap →</a>` : ""}</p>
+      <p class="th-sub">${trainingLength(trade, province).text}. Paid on the job throughout.${pack ? ` <a href="${base}/roadmap">See the full roadmap →</a>` : ""}</p>
     </section>
     <section class="th-section" aria-labelledby="th-gear-title">
       <p class="eyebrow">Gear</p><h2 id="th-gear-title">Tools you'll get your hands on</h2>
       <ul class="th-gear">${trade.tools.map((tool) => `<li>${escapeHtml(tool)}</li>`).join("")}</ul>
-      <p class="fine-print affiliate-disclosure">${window.hasAmazonAssociateTag() ? "As an Amazon Associate I earn from qualifying purchases. Amazon links may earn ApprenticeHub a small commission at no extra cost to you. Affiliate proceeds help pay for hosting, site improvements, and attending future trade events." : "Amazon search links are not affiliate links until a tracking ID is configured."} Ask your employer or school what tools they supply before buying.</p>
-      <p class="fine-print"><a href="${escapeHtml(window.amazonSearchUrl(`${trade.name} tools`))}" target="_blank" rel="sponsored noopener noreferrer">Browse ${escapeHtml(trade.name)} tools on Amazon.ca ↗</a></p>
-      <p class="fine-print">Don't buy anything yet. Ask your employer or school what they supply.${pack ? ` <a href="${base}/tools">Tool guide →</a>` : ""}</p>
+      <p class="fine-print">Ask your employer or school what they supply before buying.${pack ? ` <a href="${base}/tools">Tool guide →</a>` : ""} <a href="${escapeHtml(window.amazonSearchUrl(`${trade.name} tools`))}" target="_blank" rel="sponsored noopener noreferrer">Shop on Amazon.ca ↗</a></p>
+      <p class="fine-print affiliate-disclosure">${window.hasAmazonAssociateTag() ? "As an Amazon Associate I earn from qualifying purchases. Proceeds help pay for hosting, site improvements, and future trade events." : "Amazon links are not affiliate links until a tracking ID is configured."}</p>
       ${typeof toolGame !== "undefined" && toolGame.some((t) => t.trades.includes(trade.id)) ? `<a class="th-ghost tool-gear-cta" href="#tools/${trade.id}">🧰 Think you know them? Name that tool →</a>` : ""}
     </section>
     ${tiles}

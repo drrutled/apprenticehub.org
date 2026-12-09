@@ -40,7 +40,7 @@ function renderProfile(root, trades) {
     <section class="profile-view">
       <p class="eyebrow">Just for you</p>
       <h1 id="profile-title" tabindex="-1">Your trade profile</h1>
-      ${p.empty ? `<p class="hero-copy">Nothing here yet. Take the quiz, save a few trades or play the challenge and your profile builds itself. It stays on this device.</p>` : `
+      ${p.empty ? `<p class="hero-copy">Nothing here yet. Take the quiz or save a few trades to build it.</p>` : `
       <div class="profile-card">
         ${persona ? `<div class="profile-row"><span aria-hidden="true">${esc(persona.emoji || "")}</span><div><small>Your trade type</small><strong>${esc(persona.name)}</strong></div></div>` : ""}
         ${p.topTrade ? `<div class="profile-row"><span aria-hidden="true">🎯</span><div><small>Top match</small><strong>${esc(p.topTrade.name)}</strong><a href="#plan/${esc(p.topTrade.id)}">Make my plan →</a></div></div>` : ""}
@@ -49,7 +49,7 @@ function renderProfile(root, trades) {
       </div>
       <button type="button" class="th-cta" id="profile-share">Share my profile</button>`}
       ${p.nextStep ? `<a class="th-ghost" href="${p.nextStep.href}">${esc(p.nextStep.label)} →</a>` : ""}
-      <p class="fine-print" role="status" id="profile-status">Saved only in this browser. Clearing your browser data removes it.</p>
+      <p class="fine-print" role="status" id="profile-status">Saved only in this browser.</p>
     </section>`;
   const share = root.querySelector("#profile-share");
   if (share) share.addEventListener("click", () => {
