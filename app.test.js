@@ -39,6 +39,7 @@ test("home page excludes tool of the day but keeps the tool quiz and trade of th
   assert.match(html, /id="trade-of-day"/);
   assert.match(html, /href="#tools"/);
   assert.match(html, /id="amazon-shop-link"/);
+  assert.match(html, /id="amazon-shop-link" href="https:\/\/www\.amazon\.ca\/\?tag=apprenticeh0f-20"/);
   assert.match(html, /id="amazon-shop-disclosure"/);
 });
 
