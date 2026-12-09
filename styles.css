@@ -1653,3 +1653,143 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
   .hook-card span:last-child { font-size: 13px; }
   .hook-emoji { font-size: 28px; }
 }
+
+/* ==========================================================================
+   Design refresh: one consistent system for type, surfaces and controls.
+   Keep this block last so it overrides older component layers above.
+   ========================================================================== */
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --surface: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, 0) 60%), var(--panel);
+  --shadow-hover: 0 14px 34px rgba(0, 0, 0, .35);
+  --ring: 0 0 0 3px rgba(244, 169, 0, .35);
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: radial-gradient(1100px 520px at 90% -8%, rgba(244, 169, 0, .09), transparent 65%) no-repeat, var(--ink);
+}
+::selection { background: var(--safety); color: var(--ink); }
+
+/* Headings: sentence case, heavy and tight instead of all-caps condensed */
+.brand, .hero h1, .section-heading h2, .trade-card h3, .hero-quiz h2, .next-step h2, .detail-hero h1,
+.content-block h2, .compare h1, .challenge h1, .pay-view h1, .stories-view h1, .profile-view h1, .plan-view h1,
+.fit-prompt, .fit-persona h2, .answer-card strong, .hero-cta strong, .hook-card strong, .tile strong, .story-card h2 {
+  font-family: var(--font-sans);
+  text-transform: none;
+}
+.brand { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.brand-mark { border-radius: 8px; transform: none; }
+.hero h1 { max-width: 640px; font-size: clamp(44px, 5.6vw, 76px); font-weight: 850; letter-spacing: -.035em; line-height: 1.02; }
+.hero h1 span { padding: 0 .14em; border-radius: 10px; transform: rotate(-1deg); }
+.section-heading h2 { font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.section-heading p { font-size: 15px; line-height: 1.55; }
+.detail-hero h1, .compare h1, .challenge h1, .pay-view h1, .stories-view h1, .profile-view h1, .plan-view h1 { font-weight: 850; letter-spacing: -.04em; line-height: 1.02; }
+.trade-card h3 { margin: 20px 0 8px; font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.trade-card p { font-size: 14px; }
+.hero-quiz h2, .next-step h2 { font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
+.content-block h2 { font-size: 21px; letter-spacing: -.015em; }
+.answer-card strong { font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.hook-card strong { font-size: 18px; font-weight: 800; }
+.tile strong { font-size: 16px; letter-spacing: -.01em; }
+.fit-prompt, .fit-persona h2 { letter-spacing: -.03em; }
+.eyebrow { font-size: 12px; letter-spacing: .14em; }
+.hero-copy, .next-step p { font-size: 16px; }
+
+/* Header */
+.site-header { background: rgba(23, 26, 28, .82); backdrop-filter: saturate(160%) blur(14px); }
+.header-nav a { font-size: 14px; font-weight: 600; }
+.header-nav .nav-cta { border-radius: 999px; padding: 10px 18px; font-size: 13px; letter-spacing: .04em; }
+
+/* Surfaces: one card style everywhere on the home page */
+.trade-card, .answer-card, .hook-card, .start-steps li, .school-start, .community-banner, .glossary,
+.home-fact-card, .rather-card, .tod-card, .hero-quiz, .myth-teaser, .next-step, .family-strip-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.trade-card, .answer-card, .hook-card, .start-steps li, .community-banner, .myth-teaser, .family-strip-card {
+  transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.trade-card:hover, .trade-card:focus-visible, .hook-card:hover, .hook-card:focus-visible,
+.community-banner:hover, .community-banner:focus-visible, .myth-teaser:hover, .myth-teaser:focus-visible,
+.family-strip-card:hover, .family-strip-card:focus-visible {
+  border-color: rgba(244, 169, 0, .7);
+  background: var(--surface);
+  box-shadow: var(--shadow-hover);
+  transform: translateY(-3px);
+  outline: none;
+}
+.answer-card:hover { transform: none; box-shadow: none; }
+.hero-quiz:hover { transform: none; box-shadow: none; }
+.school-start { background: linear-gradient(135deg, rgba(244, 169, 0, .1), rgba(244, 169, 0, 0) 55%), var(--panel); border-color: rgba(244, 169, 0, .35); }
+.trade-art { border-radius: 12px; }
+.available-tag, .coming-tag { border-radius: 999px; padding: 5px 10px; }
+.card-link { letter-spacing: .06em; }
+.people-photo { border-radius: 14px; border-bottom: 1px solid var(--line); }
+.hero-photo { border-radius: 20px; box-shadow: 0 30px 70px rgba(0, 0, 0, .45); }
+.detail-hero, .content-block, .tile, .resource-link, .hired-card, .story-card, .story-empty, .plan-step,
+.profile-card, .jw-link, .pay-row, .pay-help, .fit-top, .fit-other, .fit-option, .empty-state, .location-note, .jw-wage {
+  border-radius: var(--radius);
+}
+.pay-help, .location-note, .jw-wage { border-left-width: 1px; border: 1px solid rgba(244, 169, 0, .25); }
+.glossary { overflow: hidden; }
+.recent-trade { border-radius: var(--radius-sm); }
+.tod-card { max-width: none; height: 100%; align-items: flex-start; }
+.tod-art { width: 72px; height: 72px; flex-basis: 72px; padding: 14px; border-radius: 14px; background: rgba(244, 169, 0, .1); }
+.rather-card { max-width: none; }
+.rather-title, .tod-title { font-family: var(--font-sans); font-weight: 750; letter-spacing: -.02em; text-transform: none; }
+.home-fact-card { max-width: none; }
+.guide-static h1 { margin: 10px 0 18px; font-size: clamp(36px, 5vw, 56px); font-weight: 850; letter-spacing: -.035em; line-height: 1.05; }
+.guide-static h2 { font-weight: 750; letter-spacing: -.015em; }
+.guide-static p, .guide-static li { line-height: 1.65; }
+.guide-more { border-radius: var(--radius); }
+
+/* Controls: consistent rounded buttons, inputs and chips */
+.browse-button, .quiz-button, .th-cta, .th-ghost, .show-more-trades, .quiz-start, .quiz-submit, .rather-option, .rather-cta,
+.rather-ghost, .home-fact-choice, .home-fact-next, .explore-try-option, .fit-primary, .fit-secondary, .fit-share, .fit-retake,
+.challenge-option, .finder-box input, .finder-box button, .field input, .field select, .hero-quiz select, .rules-close {
+  border-radius: var(--radius-sm);
+}
+.browse-button { font-size: 14px; }
+.browse-button:hover, .browse-button:focus-visible { outline: none; box-shadow: var(--ring); }
+.group-chips button { border-radius: 999px; }
+.field input:focus, .field select:focus, .finder-box input:focus { box-shadow: var(--ring); }
+.hero-cta { max-width: 520px; padding: 18px 22px; border-radius: var(--radius); box-shadow: 0 12px 30px rgba(244, 169, 0, .22); }
+.hero-cta:hover, .hero-cta:focus-visible { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(244, 169, 0, .32); }
+.hero-cta strong { font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
+.hero-cta small { font-weight: 600; }
+.stat-chip { border-radius: 999px; }
+
+/* Home layout */
+.home-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; margin: 0 0 56px; }
+.home-duo > section { display: flex; flex-direction: column; margin: 0; }
+.home-duo .rather-card, .home-duo .tod-card { flex: 1; }
+.next-step { grid-template-columns: minmax(0, 1fr); padding: clamp(24px, 4vw, 40px); }
+.answers-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 900px) { .answers-grid { grid-template-columns: minmax(0, 1fr); } }
+.roadmap-list li { font-size: 14px; }
+.roadmap-list li::before { border-radius: 50%; }
+.site-footer { font-size: 11px; letter-spacing: .06em; }
+
+@media (max-width: 900px) {
+  .home-duo { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 650px) {
+  .hero h1 { font-size: clamp(38px, 11vw, 56px); }
+  .section-heading h2 { font-size: clamp(26px, 7.5vw, 32px); }
+  .site-header { justify-content: space-between; }
+  .site-header::after { content: ""; flex-basis: 100%; order: 2; }
+  .header-nav .nav-cta { order: 1; margin-left: auto; min-height: 40px; padding: 8px 14px; font-size: 11px; letter-spacing: .03em; }
+  .header-nav a:not(.nav-cta) { flex: 1 1 auto; justify-content: center; font-size: 13px; }
+  .header-nav a:not(.nav-cta):first-of-type { justify-content: flex-start; }
+  .header-nav a:not(.nav-cta):last-of-type { justify-content: flex-end; }
+  .trade-card h3 { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trade-card, .answer-card, .hook-card, .start-steps li, .community-banner, .myth-teaser, .family-strip-card, .hero-cta { transition: none; }
+  .trade-card:hover, .hook-card:hover, .community-banner:hover, .myth-teaser:hover, .family-strip-card:hover, .hero-cta:hover { transform: none; }
+}

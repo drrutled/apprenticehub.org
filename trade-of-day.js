@@ -11,7 +11,6 @@ function renderTradeOfDay(root, trades, now = new Date()) {
   root.innerHTML = `
     <div class="tod-art" aria-hidden="true">${trade.icon}</div>
     <div class="tod-copy">
-      <p class="eyebrow">Trade of the day</p>
       <h3 class="tod-title">${escapeHtml(trade.name)}</h3>
       <p class="tod-summary">${escapeHtml(trade.summary)}</p>
       ${tool ? `<p class="tod-tool"><strong>Top tool:</strong> ${escapeHtml(tool)}</p>` : ""}
