@@ -42,6 +42,12 @@ test("home page excludes tool of the day but keeps the tool quiz and trade of th
   assert.match(html, /class="store-button" id="amazon-shop-link"/);
   assert.match(html, /id="amazon-shop-link" href="https:\/\/www\.amazon\.ca\/\?tag=apprenticeh0f-20"/);
   assert.match(html, /id="amazon-shop-disclosure"/);
+  assert.match(html, /id="partner-link"/);
+});
+
+test("the partnership link opens a prefilled email inquiry", () => {
+  const site = openSite({ getItem: () => null });
+  assert.equal(site.element("partner-link").href, "mailto:info@apprenticehub.org?subject=ApprenticeHub%20partnership%20inquiry");
 });
 
 test("directory shows batches and search still finds trades beyond the first batch", () => {

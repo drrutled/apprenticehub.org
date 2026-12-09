@@ -847,6 +847,7 @@ function showCurrentRoute() {
 const groupBar = document.getElementById("trade-groups");
 document.getElementById("contact-link").href = `mailto:${CONTACT_EMAIL}`;
 document.getElementById("feedback-link").href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("What's missing on ApprenticeHub?")}`;
+document.getElementById("partner-link").href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("ApprenticeHub partnership inquiry")}`;
 groupBar.innerHTML = tradeGroups.map(([id, label]) => `<button type="button" data-group="${id}"${id === "all" ? ' aria-pressed="true"' : ' aria-pressed="false"'}>${label}</button>`).join("");
 groupBar.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-group]");
