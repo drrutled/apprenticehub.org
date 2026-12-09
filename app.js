@@ -786,7 +786,7 @@ function showCurrentRoute() {
     renderMyths(quizView, window.location.hash.split("/")[1]);
     document.title = "ApprenticeHub - Myth or fact?";
     window.scrollTo(0, 0);
-    document.getElementById("myth-title").focus({ preventScroll: true });
+    document.getElementById("myth-title")?.focus({ preventScroll: true });
     return;
   }
   if (/^#tools(?:\/|$)/.test(window.location.hash)) {

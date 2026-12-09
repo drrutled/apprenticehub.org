@@ -69,7 +69,7 @@ function guideHtml(trade, insight, amazonSearchUrl, amazonHomeUrl, hasAmazonAsso
   <meta name="theme-color" content="#171a1c">
   <link rel="canonical" href="${url}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/styles.css?v=compact2">
+  <link rel="stylesheet" href="/styles.css?v=fix1">
   <title>${escapeHtml(title)}</title>
   <script src="/analytics.js?v=counts2" defer></script>
   <script type="application/ld+json">${JSON.stringify({
@@ -88,7 +88,7 @@ function guideHtml(trade, insight, amazonSearchUrl, amazonHomeUrl, hasAmazonAsso
   </header>
   <main class="shell guide-static">
     <p class="eyebrow">${escapeHtml(trade.category || "Skilled trade")}</p>
-    <h1>${escapeHtml(trade.name)}</h1>
+    <h1>${escapeHtml(trade.name).replace(/\//g, "/<wbr>")}</h1>
     <p>${escapeHtml(trade.summary)}</p>
     <h2>What the work is</h2>
     <p>${escapeHtml(trade.work)}</p>

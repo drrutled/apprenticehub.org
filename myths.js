@@ -107,8 +107,12 @@ function renderMyths(view, requestedId) {
   if (trade && tradePacks[tradeId].lazy && typeof ensureTradePack === "function") {
     view.innerHTML = '<p class="fine-print" role="status">Loading…</p>';
     const hash = window.location.hash;
-    ensureTradePack(tradeId).then(() => { if (window.location.hash === hash) renderMyths(view, tradeId); },
-      () => { if (window.location.hash === hash) renderMyths(view, "general"); });
+    const done = (id) => {
+      if (window.location.hash !== hash) return;
+      renderMyths(view, id);
+      view.querySelector("#myth-title")?.focus({ preventScroll: true });
+    };
+    ensureTradePack(tradeId).then(() => done(tradeId), () => done("general"));
     return;
   }
   mythState.tradeId = tradeId;
