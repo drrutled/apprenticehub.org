@@ -33,6 +33,12 @@ function openSite(storage, hash = "#home-view", catalog = []) {
   } };
 }
 
+function loadTradeFiles(context) {
+  for (const file of fs.readdirSync(`${__dirname}/trades`).filter((f) => f.endsWith(".js")).sort()) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/trades/${file}`, "utf8"), context);
+  }
+}
+
 test("home page excludes tool of the day but keeps the tool quiz and trade of the day", () => {
   const html = fs.readFileSync(`${__dirname}/index.html`, "utf8");
   assert.doesNotMatch(html, /tool-of-day/i);
@@ -122,9 +128,8 @@ test("featured guides exist in the actual trade catalog", () => {
     vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
   }
   const html = fs.readFileSync(`${__dirname}/index.html`, "utf8");
-  for (const [, file] of html.matchAll(/src="\/(trades\/[^"]+\.js)"/g)) {
-    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
-  }
+  assert.doesNotMatch(html, /src="\/trades\//);
+  vm.runInContext(fs.readFileSync(`${__dirname}/trade-index.js`, "utf8"), context);
   const catalog = vm.runInContext("tradeCatalog", context);
   const site = openSite({ getItem: () => null }, "#home-view", catalog);
   const ids = [...site.element("trade-grid").innerHTML.matchAll(/href="#trade\/([^"]+)"/g)].map((match) => match[1]);
@@ -137,10 +142,7 @@ test("each trade guide displays every section tab and marks the current section"
   for (const file of ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"]) {
     vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), packs);
   }
-  const index = fs.readFileSync(`${__dirname}/index.html`, "utf8");
-  for (const [, file] of index.matchAll(/src="\/(trades\/[^"]+\.js)"/g)) {
-    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), packs);
-  }
+  loadTradeFiles(packs);
   const site = openSite({ getItem: () => null });
   site.context.escapeHtml = vm.runInContext("escapeHtml", packs);
   const tradePacks = vm.runInContext("tradePacks", packs);
@@ -210,9 +212,7 @@ function loadRealCatalog() {
   for (const file of ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js"]) {
     vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
   }
-  for (const [, file] of fs.readFileSync(`${__dirname}/index.html`, "utf8").matchAll(/src="\/(trades\/[^"]+\.js)"/g)) {
-    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
-  }
+  loadTradeFiles(context);
   return { catalog: vm.runInContext("tradeCatalog", context), packs: vm.runInContext("tradePacks", context), escapeHtml: vm.runInContext("escapeHtml", context) };
 }
 
@@ -305,4 +305,36 @@ test("training length in the chip and overview follows the selected province", (
   assert.match(site.context.trainingLength(trade, "Ontario").text, /^9,000 hours \(about 5 years\) in Ontario/);
   assert.match(site.context.trainingLength(trade, "Quebec").text, /^6,000 hours/);
   assert.equal(site.context.trainingLength({ id: "welder", duration: "fallback" }, "Ontario").text, "fallback");
+});
+
+test("trade-index.js is up to date with trades/", () => {
+  const { buildTradeIndex } = require("./scripts/build-trade-index.js");
+  assert.equal(fs.readFileSync(`${__dirname}/trade-index.js`, "utf8"), buildTradeIndex(), "Run: node scripts/build-trade-index.js");
+});
+
+test("a lazy trade loads its full pack once and keeps its indexed card and sample", () => {
+  const appended = [];
+  const context = vm.createContext({ document: { createElement: () => ({}), head: { appendChild: (el) => appended.push(el) } } });
+  for (const file of ["sheet-metal.js", "plumbing.js", "electrician.js", "trade-common.js", "trade-index.js"]) {
+    vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
+  }
+  const stub = vm.runInContext("tradePacks.carpenter", context);
+  assert.equal(stub.lazy, true);
+  assert.equal(stub.practiceBank, undefined);
+  assert.ok(stub.sample.length > 0 && stub.stats.questions > 0);
+  assert.ok(stub.sections.some((section) => section.id === "practice"));
+  const loading = vm.runInContext("ensureTradePack('carpenter')", context);
+  assert.equal(vm.runInContext("ensureTradePack('carpenter')", context), loading);
+  assert.equal(appended.length, 1);
+  assert.match(appended[0].src, /^\/trades\/carpenter\.js\?v=[0-9a-f]{10}$/);
+  const before = vm.runInContext("tradeCatalog.length", context);
+  vm.runInContext(fs.readFileSync(`${__dirname}/trades/carpenter.js`, "utf8"), context);
+  appended[0].onload();
+  const full = vm.runInContext("tradePacks.carpenter", context);
+  assert.equal(full.lazy, undefined);
+  assert.equal(full.practiceBank[1].length >= stub.sample.length, true);
+  assert.deepEqual(full.sample, stub.sample);
+  assert.equal(full.stats, undefined);
+  assert.equal(vm.runInContext("tradeCatalog.length", context), before);
+  return loading.then((pack) => assert.equal(pack, full));
 });

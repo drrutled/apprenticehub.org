@@ -83,7 +83,7 @@ function mythStanding(deck, results) {
 }
 
 function mythTradeList() {
-  return trades.filter((t) => typeof tradePacks !== "undefined" && tradePacks[t.id] && tradePacks[t.id].practiceBank)
+  return trades.filter((t) => typeof tradePacks !== "undefined" && tradePacks[t.id] && (tradePacks[t.id].practiceBank || tradePacks[t.id].sample))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -104,6 +104,13 @@ function renderMyths(view, requestedId) {
   let tradeId = requestedId || mythDefaultTrade();
   if (tradeId !== "general" && !list.some((t) => t.id === tradeId)) tradeId = "general";
   const trade = list.find((t) => t.id === tradeId);
+  if (trade && tradePacks[tradeId].lazy && typeof ensureTradePack === "function") {
+    view.innerHTML = '<p class="fine-print" role="status">Loading…</p>';
+    const hash = window.location.hash;
+    ensureTradePack(tradeId).then(() => { if (window.location.hash === hash) renderMyths(view, tradeId); },
+      () => { if (window.location.hash === hash) renderMyths(view, "general"); });
+    return;
+  }
   mythState.tradeId = tradeId;
   mythState.deck = trade ? mythBuildDeck(tradePacks[tradeId].practiceBank) : mythShuffle(mythGeneral).slice(0, mythDeckSize);
   if (!mythState.deck.length) { mythState.tradeId = "general"; mythState.deck = mythShuffle(mythGeneral).slice(0, mythDeckSize); }

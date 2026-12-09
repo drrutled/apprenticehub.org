@@ -25,7 +25,8 @@ function challengeBuild(packs, seed) {
   const rng = challengeRng(seed);
   const pool = [];
   Object.keys(packs).sort().forEach((id) => {
-    const bank = packs[id] && packs[id].practiceBank && packs[id].practiceBank[1];
+    // Use the indexed sample when a trade has one, so the same link gives the same round whether or not its full pack has loaded.
+    const bank = packs[id] && (packs[id].sample || packs[id].practiceBank && packs[id].practiceBank[1]);
     (Array.isArray(bank) ? bank : []).forEach((q, i) => {
       if (q && q.q && q.explain && Array.isArray(q.options) && q.options.length >= 2 && Number.isInteger(q.answer) && q.answer < q.options.length) {
         pool.push({ trade: packs[id].name || id, key: `${id}:${i}`, q });

@@ -34,8 +34,9 @@ function swipeSnack(text) {
 
 function swipeQuestion(tradeId) {
   const pack = typeof tradePacks !== "undefined" ? tradePacks[tradeId] : null;
-  if (!pack || !pack.practiceBank) return null;
-  const pool = (pack.practiceBank[1] || Object.values(pack.practiceBank).flat()).filter((q) => q && q.options && q.q.length < 120);
+  const bank = pack && (pack.practiceBank || (pack.sample && { 1: pack.sample }));
+  if (!bank) return null;
+  const pool = (bank[1] || Object.values(bank).flat()).filter((q) => q && q.options && q.q.length < 120);
   return pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
 }
 

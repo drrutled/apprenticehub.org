@@ -1804,3 +1804,6 @@ body {
   .trade-card, .answer-card, .hook-card, .start-steps li, .community-banner, .myth-teaser, .family-strip-card, .hero-cta { transition: none; }
   .trade-card:hover, .hook-card:hover, .community-banner:hover, .myth-teaser:hover, .family-strip-card:hover, .hero-cta:hover { transform: none; }
 }
+
+/* Long trade names like "(Structural/Ornamental)" wrap instead of clipping on phones. */
+.th-hero h1 { overflow-wrap: anywhere; }

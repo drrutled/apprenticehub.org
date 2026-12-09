@@ -109,10 +109,44 @@ function registerTrade(def) {
     forumTopics: def.forumTopics
   };
   pack.reference = () => tradeReference(pack, def.reference);
+  const stub = tradePacks[def.id];
+  // Keep the indexed sample so friend-challenge rounds stay the same after a full pack loads.
+  if (stub && stub.sample) pack.sample = stub.sample;
   tradePacks[def.id] = pack;
+  if (tradeCatalog.some((t) => t.id === def.id)) return;
   tradeCatalog.push({
     id: def.id, title: def.title, name: def.name, category: def.category, summary: def.summary, work: def.work,
     duration: def.duration, profileUrl: def.profileUrl, durationUrl: def.durationUrl, union: def.union, unionUrl: def.unionUrl, jobSearch: def.jobSearch,
     tools: def.tools, insight: def.insight, aliases: def.aliases || "", icon: def.icon || tradeIcons[def.id] || defaultTradeIcon
   });
+}
+
+// Light stubs from trade-index.js. Each stub has card data, counts and a few Year 1 questions;
+// ensureTradePack() swaps in the full pack (questions, tools, roadmap) when a page needs it.
+function registerTradeIndex(entries) {
+  entries.forEach(({ src, card, pack }) => {
+    if (tradePacks[pack.id]) return;
+    tradePacks[pack.id] = { sections: plumbingSections.map((section) => ({ ...section })), ...pack, lazy: true, src };
+    if (!tradeCatalog.some((t) => t.id === card.id)) tradeCatalog.push(card);
+  });
+}
+
+const tradePackLoads = {};
+function ensureTradePack(id) {
+  const pack = tradePacks[id];
+  if (!pack || !pack.lazy) return Promise.resolve(pack || null);
+  if (!tradePackLoads[id]) {
+    tradePackLoads[id] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = pack.src;
+      script.async = true;
+      script.onload = () => tradePacks[id] && !tradePacks[id].lazy ? resolve(tradePacks[id]) : reject(new Error(`Trade ${id} did not load`));
+      script.onerror = () => reject(new Error(`Trade ${id} did not load`));
+      document.head.appendChild(script);
+    }).catch((error) => {
+      delete tradePackLoads[id];
+      throw error;
+    });
+  }
+  return tradePackLoads[id];
 }

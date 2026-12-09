@@ -10,7 +10,8 @@ function heroQuizQuestions(bank) {
 
 function heroQuizTrades(packs) {
   return Object.values(packs)
-    .filter((pack) => heroQuizQuestions(pack.practiceBank && pack.practiceBank[1]).length >= heroQuizSize)
+    .filter((pack) => (pack.lazy && pack.stats ? pack.stats.yearOne
+      : heroQuizQuestions(pack.practiceBank && pack.practiceBank[1]).length) >= heroQuizSize)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -53,6 +54,15 @@ function bindHeroQuiz(root, packs, recentTradeId) {
   function start() {
     const select = root.querySelector("#hero-quiz-trade");
     if (select && packs[select.value]) tradeId = select.value;
+    if (trade().lazy && typeof ensureTradePack === "function") {
+      const button = root.querySelector('[data-action="start"]');
+      if (button) { button.disabled = true; button.textContent = "Loading…"; }
+      const waitingFor = tradeId;
+      ensureTradePack(tradeId).then(() => { if (tradeId === waitingFor) start(); }, () => {
+        if (button) { button.disabled = false; button.textContent = "Couldn't load. Try again"; }
+      });
+      return;
+    }
     questions = shuffle(heroQuizQuestions(trade().practiceBank[1])).slice(0, heroQuizSize).map(heroQuizShuffleOptions);
     index = 0;
     correct = 0;

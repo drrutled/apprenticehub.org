@@ -290,6 +290,7 @@ function setPageMeta(title, description) {
 function countOf(list) { return Array.isArray(list) ? list.length : 0; }
 
 function tradeStats(trade, pack) {
+  if (pack && pack.lazy && pack.stats) return { questions: pack.stats.questions, cards: pack.stats.cards, terms: pack.stats.terms };
   return {
     questions: pack ? Object.values(pack.practiceBank || {}).reduce((sum, bank) => sum + countOf(bank), 0) : 0,
     cards: pack ? countOf(pack.cards) + countOf(pack.glossary) : 0,
@@ -524,7 +525,7 @@ function renderDetail(trade, section = "overview") {
       <div class="th-copy">
         <p class="th-tag">${escapeHtml(groupLabels[group] || trade.category)}</p>
         <div class="th-art" aria-hidden="true">${trade.icon}</div>
-        <h1 id="detail-title" tabindex="-1">${trade.name}</h1>
+        <h1 id="detail-title" tabindex="-1">${trade.name.replace(/\//g, "/<wbr>")}</h1>
         <p class="th-hook">${firstSentence(trade.summary)}</p>
         <ul class="th-facts">${facts.map(([e, label, value]) => `<li><span aria-hidden="true">${e}</span><small>${label}</small><strong>${escapeHtml(value)}</strong></li>`).join("")}</ul>
         <div class="th-actions">
@@ -587,7 +588,7 @@ function renderDetail(trade, section = "overview") {
     <div class="detail-hero">
       <div>
         <p class="eyebrow">Trade guide · ${trade.category}</p>
-        <h1 id="detail-title" tabindex="-1">${trade.name}</h1>
+        <h1 id="detail-title" tabindex="-1">${trade.name.replace(/\//g, "/<wbr>")}</h1>
         <p>${trade.summary}</p>
         ${renderGlance(trade, pack, province)}
       </div>
@@ -659,8 +660,32 @@ function renderCompare(root, firstId, secondId) {
   root.querySelector("#compare-b").addEventListener("change", go);
 }
 
+// Pages that need a trade's full question bank wait for it; everything else renders straight away.
+function routeNeedsTradePack(hash) {
+  const match = String(hash).match(/^#(trade|myths)\/([a-z-]+)/);
+  const pack = match && tradePacks[match[2]];
+  return pack && pack.lazy && typeof ensureTradePack === "function" ? { kind: match[1], id: match[2] } : null;
+}
+
 function showCurrentRoute() {
   const quizView = document.getElementById("quiz-view");
+  const pending = routeNeedsTradePack(window.location.hash);
+  if (pending) {
+    const hash = window.location.hash;
+    const target = pending.kind === "trade" ? detailContent : quizView;
+    homeView.hidden = true;
+    detailView.hidden = pending.kind !== "trade";
+    quizView.hidden = pending.kind === "trade";
+    target.innerHTML = '<p class="fine-print" role="status">Loading…</p>';
+    ensureTradePack(pending.id).then(() => {
+      if (window.location.hash === hash) showCurrentRoute();
+    }, () => {
+      if (window.location.hash !== hash) return;
+      target.innerHTML = `<p class="fine-print" role="alert">This guide didn't load. Check your connection and <a href="${escapeHtml(hash)}" data-retry>try again</a>.</p>`;
+      target.querySelector("[data-retry]")?.addEventListener("click", (event) => { event.preventDefault(); showCurrentRoute(); });
+    });
+    return;
+  }
   const authParams = new URLSearchParams(window.location.hash.slice(1));
   if (authParams.get("type") === "recovery" || authParams.has("error_description")) {
     homeView.hidden = true;
