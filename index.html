@@ -68,7 +68,12 @@
           <p class="hero-more">Or <a href="#browse">browse all trades</a> · In high school? <a href="#school">Start here →</a></p>
         </div>
         <figure class="hero-photo">
-          <img src="/images/people/electrician.jpg" alt="Electrical apprentice in a red hard hat and safety glasses wiring a panel" width="800" height="600" fetchpriority="high" decoding="async">
+          <picture>
+            <!-- Phones hide this photo, so they get a blank pixel instead of downloading it. -->
+            <source media="(max-width: 700px)" srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+            <source srcset="/images/people/electrician.webp" type="image/webp">
+            <img src="/images/people/electrician.jpg" alt="Electrical apprentice in a red hard hat and safety glasses wiring a panel" width="800" height="600" fetchpriority="high" decoding="async">
+          </picture>
           <figcaption>Electrical apprentice, Skills Canada B.C.</figcaption>
         </figure>
       </section>
@@ -221,28 +226,11 @@
   <script src="/plumbing.js?v=simple1" defer></script>
   <script src="/electrician.js?v=practice-feedback2" defer></script>
   <script src="/trade-common.js?v=lazy1" defer></script>
-  <script src="/quiz.js?v=concise2" defer></script>
-  <script src="/swipe.js?v=lazy1" defer></script>
-  <script src="/myths.js?v=fix1" defer></script>
-  <script src="/tools.js?v=trade-decks1" defer></script>
-  <script src="/share-card.js?v=share2" defer></script>
   <script src="/trade-index.js?v=lazy1" defer></script>
-  <script src="/privacy.js?v=pathways1" defer></script>
-  <script src="/home-facts.js?v=explore1" defer></script>
-  <script src="/explore.js?v=explore1" defer></script>
   <script src="/trade-of-day.js?v=design1" defer></script>
   <script src="/trade-finder.js?v=1" defer></script>
   <script src="/analytics.js?v=counts2" defer></script>
-  <script src="/challenge.js?v=lazy1" defer></script>
-  <script src="/pay.js?v=concise2" defer></script>
-  <script src="/stories.js?v=moderation1" defer></script>
-  <script src="/profile.js?v=concise2" defer></script>
-  <script src="/plan.js?v=1" defer></script>
-  <script src="/first-90.js?v=f92" defer></script>
-  <script src="/wage-data.js?v=1" defer></script>
-  <script src="/jobs-wages.js?v=2" defer></script>
-  <script src="/hired.js?v=1" defer></script>
-  <script src="/entrance.js?v=1" defer></script>
-  <script src="/app.js?v=fix1" defer></script>
+  <script src="/feature-loader.js?v=1" defer></script>
+  <script src="/app.js?v=lazy2" defer></script>
 </body>
 </html>

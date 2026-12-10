@@ -667,23 +667,41 @@ function routeNeedsTradePack(hash) {
   return pack && pack.lazy && typeof ensureTradePack === "function" ? { kind: match[1], id: match[2] } : null;
 }
 
+const homeAnchors = ["#home-view", "#school", "#browse", "#start-here", "#about", "#more", "#faq"];
+
+// Every page except the homepage needs the scripts in feature-loader.js.
+function routeNeedsFeatures(hash) {
+  return typeof ensureFeatures === "function" && !featuresReady && Boolean(hash) && hash !== "#" && !homeAnchors.includes(hash);
+}
+
+function showRouteWhenLoaded(target, loading, failMessage) {
+  const hash = window.location.hash;
+  target.innerHTML = '<p class="fine-print" role="status">Loading…</p>';
+  loading.then(() => {
+    if (window.location.hash === hash) showCurrentRoute();
+  }, () => {
+    if (window.location.hash !== hash) return;
+    target.innerHTML = `<p class="fine-print" role="alert">${failMessage} Check your connection and <a href="${escapeHtml(hash)}" data-retry>try again</a>.</p>`;
+    target.querySelector("[data-retry]")?.addEventListener("click", (event) => { event.preventDefault(); showCurrentRoute(); });
+  });
+}
+
 function showCurrentRoute() {
   const quizView = document.getElementById("quiz-view");
+  if (routeNeedsFeatures(window.location.hash)) {
+    homeView.hidden = true;
+    detailView.hidden = true;
+    quizView.hidden = false;
+    showRouteWhenLoaded(quizView, ensureFeatures(), "This page didn't load.");
+    return;
+  }
   const pending = routeNeedsTradePack(window.location.hash);
   if (pending) {
-    const hash = window.location.hash;
     const target = pending.kind === "trade" ? detailContent : quizView;
     homeView.hidden = true;
     detailView.hidden = pending.kind !== "trade";
     quizView.hidden = pending.kind === "trade";
-    target.innerHTML = '<p class="fine-print" role="status">Loading…</p>';
-    ensureTradePack(pending.id).then(() => {
-      if (window.location.hash === hash) showCurrentRoute();
-    }, () => {
-      if (window.location.hash !== hash) return;
-      target.innerHTML = `<p class="fine-print" role="alert">This guide didn't load. Check your connection and <a href="${escapeHtml(hash)}" data-retry>try again</a>.</p>`;
-      target.querySelector("[data-retry]")?.addEventListener("click", (event) => { event.preventDefault(); showCurrentRoute(); });
-    });
+    showRouteWhenLoaded(target, ensureTradePack(pending.id), "This guide didn't load.");
     return;
   }
   const authParams = new URLSearchParams(window.location.hash.slice(1));
@@ -857,7 +875,7 @@ function showCurrentRoute() {
     loadRecentTrade();
     document.title = "ApprenticeHub - Find your trade";
     setPageMeta("ApprenticeHub - Find your trade", defaultDescription);
-    if (returningHome && ["#home-view", "#school", "#browse", "#start-here", "#about", "#more", "#faq"].includes(window.location.hash)) {
+    if (returningHome && homeAnchors.includes(window.location.hash)) {
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.({ block: "start" });
     }
   }
@@ -987,3 +1005,13 @@ const todRoot = document.getElementById("trade-of-day");
 if (todRoot) renderTradeOfDay(todRoot, trades);
 locationNote.textContent = `Selected location: ${provinceSelect.value}.`;
 showCurrentRoute();
+
+// After the homepage has loaded, fetch the other pages' scripts so opening them is instant.
+// Skipped when the visitor has turned on data saver; those pages then load when opened.
+if (typeof ensureFeatures === "function" && !(typeof navigator !== "undefined" && navigator.connection && navigator.connection.saveData)) {
+  const preloadFeatures = () => ensureFeatures().catch(() => {});
+  window.addEventListener("load", () => {
+    if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(preloadFeatures, { timeout: 3000 });
+    else setTimeout(preloadFeatures, 1000);
+  });
+}
