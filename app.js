@@ -857,7 +857,7 @@ function showCurrentRoute() {
     loadRecentTrade();
     document.title = "ApprenticeHub - Find your trade";
     setPageMeta("ApprenticeHub - Find your trade", defaultDescription);
-    if (returningHome && ["#home-view", "#school", "#browse", "#start-here", "#about", "#test-yourself"].includes(window.location.hash)) {
+    if (returningHome && ["#home-view", "#school", "#browse", "#start-here", "#about", "#more", "#faq"].includes(window.location.hash)) {
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.({ block: "start" });
     }
   }
