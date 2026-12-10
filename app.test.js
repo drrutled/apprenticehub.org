@@ -3,12 +3,12 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
 
-function openSite(storage, hash = "#home-view", catalog = []) {
+function openSite(storage, hash = "#home-view", catalog = [], appended = null) {
   const elements = new Map();
   function element(id) {
     if (!elements.has(id)) elements.set(id, {
       hidden: false, value: id === "province-select" ? "Ontario" : "", textContent: "",
-      offsetHeight: 76, handlers: {}, addEventListener(event, handler) { this.handlers[event] = handler; }, setAttribute() {}, querySelectorAll() { return []; }, focus() {}
+      offsetHeight: 76, handlers: {}, addEventListener(event, handler) { this.handlers[event] = handler; }, setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; }, focus() {}
     });
     return elements.get(id);
   }
@@ -17,13 +17,14 @@ function openSite(storage, hash = "#home-view", catalog = []) {
     escapeHtml: (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
     document: {
       getElementById: element, querySelector: (selector) => selector === ".site-header" ? element("header") : null,
-      documentElement: { style: { setProperty() {} } }
+      documentElement: { style: { setProperty() {} } },
+      createElement: () => ({}), head: { appendChild: (el) => appended && appended.push(el) }
     },
     window: { location: { hash }, APPRENTICEHUB_AMAZON_TAG: "", addEventListener() {}, scrollTo() {} },
     URLSearchParams, console: { warn() {} }
   });
 
-  for (const file of ["affiliate-config.js", "home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "tools.js", "first-90.js", "jobs-wages.js", "hired.js", "entrance.js", "app.js"]) {
+  for (const file of ["affiliate-config.js", "home-facts.js", "explore.js", "would-you-rather.js", "trade-of-day.js", "trade-finder.js", "tools.js", "first-90.js", "jobs-wages.js", "hired.js", "entrance.js", ...(appended ? ["feature-loader.js"] : []), "app.js"]) {
     vm.runInContext(fs.readFileSync(`${__dirname}/${file}`, "utf8"), context);
   }
   context.renderDetail = () => {};
@@ -64,6 +65,35 @@ test("school pathway and directory are easy to find and returning from a trade r
   site.navigate("#school");
   assert.equal(site.element("home-view").hidden, false);
   assert.equal(scrolled, true);
+});
+
+test("the homepage loads other pages' scripts only when needed", async () => {
+  const html = fs.readFileSync(`${__dirname}/index.html`, "utf8");
+  const loader = fs.readFileSync(`${__dirname}/feature-loader.js`, "utf8");
+  const featureScripts = [...loader.matchAll(/"\/([\w-]+\.js)\?v=[^"]+"/g)].map((m) => m[1]);
+  assert.ok(featureScripts.length > 0);
+  for (const file of featureScripts) {
+    assert.ok(fs.existsSync(`${__dirname}/${file}`), file);
+    assert.doesNotMatch(html, new RegExp(`src="/${file.replace(".", "\\.")}`), `${file} should load through feature-loader.js`);
+  }
+  assert.ok(html.indexOf('src="/feature-loader.js') < html.indexOf('src="/app.js'));
+
+  const appended = [];
+  const site = openSite({ getItem: () => null }, "#home-view", [], appended);
+  site.navigate("#browse");
+  assert.equal(appended.length, 0);
+  site.navigate("#hired");
+  assert.equal(appended.length, featureScripts.length);
+  assert.match(site.element("quiz-view").innerHTML, /Loading/);
+  appended[0].onerror();
+  for (const script of appended.slice(1)) script.onload();
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.match(site.element("quiz-view").innerHTML, /didn't load/);
+  site.navigate("#hired");
+  assert.equal(appended.length, featureScripts.length + 1, "only the failed script is requested again");
+  appended.at(-1).onload();
+  await new Promise((resolve) => setTimeout(resolve));
+  assert.match(site.element("quiz-view").innerHTML, /Land your first apprenticeship/);
 });
 
 test("the partnership link opens a prefilled email inquiry", () => {

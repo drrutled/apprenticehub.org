@@ -4,7 +4,7 @@ const goatCounterCode = "drrutled";
 function analyticsPage(pathname, hash) {
   if (/^\/guides\/[a-z0-9-]+\.html$/.test(pathname)) return "/guides";
   if (pathname !== "/") return null;
-  if (["", "#home-view", "#school", "#browse", "#start-here", "#about", "#test-yourself"].includes(hash)) return "/";
+  if (["", "#home-view", "#school", "#browse", "#start-here", "#about", "#more", "#faq"].includes(hash)) return "/";
   const simple = ["quiz", "explore", "hired", "entrance", "pay", "privacy", "credits", "profile"];
   if (simple.includes(hash.slice(1))) return `/${hash.slice(1)}`;
   if (hash === "#stories") return "/community";

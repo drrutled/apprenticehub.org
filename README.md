@@ -37,7 +37,7 @@ The community board links to trade-specific discussions; the buy and sell forum 
 
 The home page offers a shortcut to the last trade viewed on the same browser and device. It is stored locally when browser storage is available and is removed when browser data is cleared.
 
-The home page also has a "Could you pass a first-year test?" panel (`home-quiz.js`). Visitors pick any trade with at least five Year 1 practice questions and answer five of them, with the answer order shuffled. Each answer shows its explanation right away, and the result links to that trade's full learning path and guide. It preselects the last trade viewed, otherwise Construction Electrician. Nothing is saved.
+The homepage is kept short: hero and trade search, a high-school note, the trade directory, "Starting a trade in 3 steps", trade of the day, a "More to explore" grid of links to the quizzes and tools, a tap-to-open "Straight answers" FAQ (with the glossary), and About. To add a homepage link, add a `<a class="more-tile">` to the "More to explore" grid instead of a new section. `home-quiz.js` and `would-you-rather.js` are no longer loaded on the homepage.
 
 Each trade guide has a matching game using that trade's glossary. Each round is four pairs, and finishing a round starts a new set of terms. There is no score or streak, so it stays a study aid.
 
@@ -50,6 +50,8 @@ After submitting a year test or mock exam, learners can review missed and unansw
 - `index.html` contains the page structure.
 - `styles.css` contains the design and responsive layout.
 - `app.js` contains the trade guide content, search/filter behavior, and resource links.
+- `feature-loader.js` lists the scripts for pages other than the homepage (quiz, pay, swipe, community, trade guide extras and so on). They load when one of those pages opens, or in the background once the homepage has loaded, so the first visit downloads less. Add a new page's script there (not in `index.html`) and bump its `?v=` there when it changes.
+- The homepage photo is served as `images/people/electrician.webp` on larger screens, and phones (where it is hidden) skip it. If you replace `electrician.jpg`, regenerate the WebP too, for example `cwebp -q 78 electrician.jpg -o electrician.webp`.
 - `favicon.svg` is the ApprenticeHub logo used for the browser bookmark icon.
 - `CONTACT_EMAIL` near the top of `app.js` controls the contact address in the footer, forum, and privacy page.
 - `affiliate-config.js` controls Amazon Associates Canada tracking. `APPRENTICEHUB_AMAZON_TAG` is the tracking ID. Tagged links appear beside starter-tool lists, in buying-tools guides and in the sitewide "Shop Amazon.ca" link; each has an affiliate disclosure. Run `node scripts/build-guide-pages.js` after changing the tag to refresh standalone guide pages.
