@@ -644,16 +644,17 @@ h1, h2, h3, p { margin-top: 0; }
 .forum-pages button:disabled { opacity: .5; cursor: default; }
 .forum-msg { color: var(--safety) !important; }
 .forum-row { width: 100%; font: inherit; text-align: left; cursor: pointer; background: none; color: inherit; }
-.forum-reply { padding: 18px 0; border-top: 1px solid var(--line); }
-.forum-reply small { display: block; margin-bottom: 6px; color: var(--muted); font-size: 14px; }
+.forum-reply { padding: 22px 0; border-top: 1px solid var(--line); }
+.forum-reply small { display: block; margin-bottom: 8px; color: #c9c7c0; font-size: 16px; }
 /* Post and reply bodies: large, high-contrast text with a comfortable line length for easy reading. */
-.forum-text { max-width: 68ch; margin: 18px 0 20px !important; white-space: pre-wrap; overflow-wrap: anywhere; color: #ebe7dd !important; font-size: 18px !important; line-height: 1.8 !important; letter-spacing: .005em; }
-.forum-reply .forum-text { margin: 0 !important; font-size: 17px !important; }
-.content-block .forum-title { max-width: 30ch; font-size: clamp(24px, 3vw, 30px); line-height: 1.2; }
-.forum-post .forum-meta { font-size: 14px !important; }
+.forum-text { max-width: 62ch; margin: 22px 0 24px !important; white-space: pre-wrap; overflow-wrap: anywhere; color: #f6f3ec !important; font-size: 22px !important; line-height: 1.75 !important; letter-spacing: .005em; }
+.forum-reply .forum-text { margin: 0 !important; font-size: 20px !important; }
+.content-block .forum-title { max-width: 28ch; font-size: clamp(28px, 4vw, 38px); line-height: 1.2; }
+.forum-post .forum-meta { color: #c9c7c0 !important; font-size: 16px !important; }
+.forum-post #back-list { font-size: 17px; }
 @media (max-width: 650px) {
-  .forum-text { font-size: 17px !important; line-height: 1.75 !important; }
-  .forum-reply .forum-text { font-size: 16px !important; }
+  .forum-text { font-size: 20px !important; line-height: 1.7 !important; }
+  .forum-reply .forum-text { font-size: 19px !important; }
 }
 .link-button { padding: 0; border: 0; background: none; color: var(--safety); font: inherit; text-decoration: underline; cursor: pointer; }
 .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
