@@ -256,6 +256,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
 
   async function showTab() {
     const version = ++viewVersion;
+    root.classList?.remove("is-reading");
     root.querySelectorAll("[data-forum-tab]").forEach((a) => a.setAttribute("aria-current", a.dataset.forumTab === state.tab ? "page" : "false"));
     body.innerHTML = '<p class="fine-print">Loading…</p>';
     const isListing = state.tab === "listing";
@@ -324,6 +325,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
 
   function showNewPost(prefill = {}) {
     viewVersion++;
+    root.classList?.remove("is-reading");
     const kind = state.tab;
     const isListing = kind === "listing";
     const categories = (isListing ? listingCategories : (trade.forumTopics || forumTopics)).map((c) => `<option>${fEsc(c)}</option>`).join("");
@@ -391,9 +393,10 @@ async function initForum(root, trade, { readOnly = false } = {}) {
       <div class="forum-reply"><small>${fEsc(r.profiles?.display_name || "member")} · ${fDate(r.created_at)}${state.user && (r.user_id === state.user.id || state.isAdmin) ? ` · <button class="link-button" data-del-reply="${r.id}" type="button">Delete</button>` : ""}</small>
       <p class="forum-text">${fEsc(r.body)}</p></div>`).join("") || '<p class="fine-print">No replies yet.</p>';
 
+    root.classList?.add("is-reading");
     body.innerHTML = `
-      <section class="content-block forum-post">
-        <button class="link-button" id="back-list" type="button">← Back</button>
+      <section class="content-block forum-post forum-post-main">
+        <button class="forum-back" id="back-list" type="button">← Back to ${isListing ? "listings" : "discussions"}</button>
         <h2 class="forum-title">${fEsc(post.title)}</h2>
         <p class="fine-print forum-meta">${fEsc(post.category)} · ${fEsc(post.profiles?.display_name || "member")} · ${fDate(post.created_at)}</p>
         ${post.image_path ? `<img class="listing-photo" src="${fEsc(photoUrl(post.image_path))}" alt="Photo of ${fEsc(post.title)}">` : ""}
@@ -413,6 +416,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
       </section>`;
 
     body.querySelector("#back-list").addEventListener("click", showTab);
+    root.scrollIntoView?.({ block: "start" });
     body.querySelector("#mark-sold")?.addEventListener("click", async () => { await db.from("posts").update({ status: "sold" }).eq("id", id); showPost(id); });
     body.querySelector("#delete-post")?.addEventListener("click", async () => {
       if (confirm("Delete this post?")) { if (post.image_path) await db.storage.from("listing-photos").remove([post.image_path]);
