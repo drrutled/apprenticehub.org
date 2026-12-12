@@ -382,11 +382,11 @@ async function initForum(root, trade, { readOnly = false } = {}) {
     const { data: post, error } = await db.from("posts").select("*,profiles(display_name)")
       .eq("id", id).eq("trade", trade.id).neq("status", "removed").maybeSingle();
     if (version !== viewVersion) return;
-    if (error || !post) { body.innerHTML = '<div class="empty-state">That post is not available.</div>'; return; }
+    if (error || !post) { root.classList?.remove("is-reading"); body.innerHTML = '<div class="empty-state">That post is not available.</div>'; return; }
     const { data: replies, error: repliesError } = await db.from("replies")
       .select("id,body,user_id,created_at,profiles(display_name)").eq("post_id", id).order("created_at");
     if (version !== viewVersion) return;
-    if (repliesError) { body.innerHTML = `<div class="empty-state">${fEsc(repliesError.message)}</div>`; return; }
+    if (repliesError) { root.classList?.remove("is-reading"); body.innerHTML = `<div class="empty-state">${fEsc(repliesError.message)}</div>`; return; }
     const mine = state.user && post.user_id === state.user.id;
     const isListing = post.kind === "listing";
     const replyHtml = (replies || []).map((r) => `
