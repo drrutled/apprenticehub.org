@@ -390,15 +390,21 @@ async function initForum(root, trade, { readOnly = false } = {}) {
     const mine = state.user && post.user_id === state.user.id;
     const isListing = post.kind === "listing";
     const replyHtml = (replies || []).map((r) => `
-      <div class="forum-reply"><small>${fEsc(r.profiles?.display_name || "member")} · ${fDate(r.created_at)}${state.user && (r.user_id === state.user.id || state.isAdmin) ? ` · <button class="link-button" data-del-reply="${r.id}" type="button">Delete</button>` : ""}</small>
+      <div class="forum-reply"><small><strong>${fEsc(r.profiles?.display_name || "member")}</strong> · ${fDate(r.created_at)}${state.user && (r.user_id === state.user.id || state.isAdmin) ? ` · <button class="link-button" data-del-reply="${r.id}" type="button">Delete</button>` : ""}</small>
       <p class="forum-text">${fEsc(r.body)}</p></div>`).join("") || '<p class="fine-print">No replies yet.</p>';
 
     root.classList?.add("is-reading");
     body.innerHTML = `
       <section class="content-block forum-post forum-post-main">
-        <button class="forum-back" id="back-list" type="button">← Back to ${isListing ? "listings" : "discussions"}</button>
-        <h2 class="forum-title">${fEsc(post.title)}</h2>
-        <p class="fine-print forum-meta">${fEsc(post.category)} · ${fEsc(post.profiles?.display_name || "member")} · ${fDate(post.created_at)}</p>
+        <div class="forum-post-head">
+          <div class="forum-post-bar">
+            <span class="forum-badge"><span class="brand-mark" aria-hidden="true">A</span><span>ApprenticeHub forum<small>${fEsc(trade.name || trade.short)}</small></span></span>
+            <button class="forum-back" id="back-list" type="button">← Back to ${isListing ? "listings" : "discussions"}</button>
+          </div>
+          <p class="eyebrow forum-eyebrow">${fEsc(post.category)}</p>
+          <h2 class="forum-title">${fEsc(post.title)}</h2>
+          <p class="forum-meta">Posted by <strong>${fEsc(post.profiles?.display_name || "member")}</strong> · ${fDate(post.created_at)}</p>
+        </div>
         ${post.image_path ? `<img class="listing-photo" src="${fEsc(photoUrl(post.image_path))}" alt="Photo of ${fEsc(post.title)}">` : ""}
         ${isListing ? `<p><strong>${post.price == null ? "No price listed" : "$" + Number(post.price).toFixed(2) + " CAD"}</strong>${post.location ? " · " + fEsc(post.location) : ""}${post.condition ? " · " + fEsc(post.condition) : ""}${post.status === "sold" ? " · <strong>SOLD</strong>" : ""}</p>` : ""}
         <p class="forum-text">${fEsc(post.body)}</p>
@@ -410,7 +416,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
           ${!readOnly && state.user ? '<button class="quiz-start" id="report-post" type="button">Report</button>' : ""}
         </div>
       </section>
-      <section class="content-block forum-post"><h2>${isListing ? "Questions and replies" : "Replies"}</h2>${replyHtml}
+      <section class="content-block forum-post"><h2 class="forum-replies-title">${isListing ? "Questions and replies" : "Replies"} <span class="forum-count">${(replies || []).length}</span></h2>${replyHtml}
         ${canPost() ? `<form id="reply-form" class="forum-form"><label>Your reply<textarea name="body" required maxlength="3000" rows="4"></textarea></label>
           <div class="forum-actions"><button class="quiz-submit" type="submit">Reply</button></div><p class="forum-msg" role="status"></p></form>` : `<p class="fine-print">${readOnly ? "Replies are not available yet." : "Sign in to reply."}</p>`}
       </section>`;
