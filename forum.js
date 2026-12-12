@@ -389,13 +389,13 @@ async function initForum(root, trade, { readOnly = false } = {}) {
     const isListing = post.kind === "listing";
     const replyHtml = (replies || []).map((r) => `
       <div class="forum-reply"><small>${fEsc(r.profiles?.display_name || "member")} · ${fDate(r.created_at)}${state.user && (r.user_id === state.user.id || state.isAdmin) ? ` · <button class="link-button" data-del-reply="${r.id}" type="button">Delete</button>` : ""}</small>
-      <p>${fEsc(r.body)}</p></div>`).join("") || '<p class="fine-print">No replies yet.</p>';
+      <p class="forum-text">${fEsc(r.body)}</p></div>`).join("") || '<p class="fine-print">No replies yet.</p>';
 
     body.innerHTML = `
-      <section class="content-block">
+      <section class="content-block forum-post">
         <button class="link-button" id="back-list" type="button">← Back</button>
-        <h2>${fEsc(post.title)}</h2>
-        <p class="fine-print">${fEsc(post.category)} · ${fEsc(post.profiles?.display_name || "member")} · ${fDate(post.created_at)}</p>
+        <h2 class="forum-title">${fEsc(post.title)}</h2>
+        <p class="fine-print forum-meta">${fEsc(post.category)} · ${fEsc(post.profiles?.display_name || "member")} · ${fDate(post.created_at)}</p>
         ${post.image_path ? `<img class="listing-photo" src="${fEsc(photoUrl(post.image_path))}" alt="Photo of ${fEsc(post.title)}">` : ""}
         ${isListing ? `<p><strong>${post.price == null ? "No price listed" : "$" + Number(post.price).toFixed(2) + " CAD"}</strong>${post.location ? " · " + fEsc(post.location) : ""}${post.condition ? " · " + fEsc(post.condition) : ""}${post.status === "sold" ? " · <strong>SOLD</strong>" : ""}</p>` : ""}
         <p class="forum-text">${fEsc(post.body)}</p>
@@ -407,7 +407,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
           ${!readOnly && state.user ? '<button class="quiz-start" id="report-post" type="button">Report</button>' : ""}
         </div>
       </section>
-      <section class="content-block"><h2>${isListing ? "Questions and replies" : "Replies"}</h2>${replyHtml}
+      <section class="content-block forum-post"><h2>${isListing ? "Questions and replies" : "Replies"}</h2>${replyHtml}
         ${canPost() ? `<form id="reply-form" class="forum-form"><label>Your reply<textarea name="body" required maxlength="3000" rows="4"></textarea></label>
           <div class="forum-actions"><button class="quiz-submit" type="submit">Reply</button></div><p class="forum-msg" role="status"></p></form>` : `<p class="fine-print">${readOnly ? "Replies are not available yet." : "Sign in to reply."}</p>`}
       </section>`;

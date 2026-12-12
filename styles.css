@@ -644,9 +644,17 @@ h1, h2, h3, p { margin-top: 0; }
 .forum-pages button:disabled { opacity: .5; cursor: default; }
 .forum-msg { color: var(--safety) !important; }
 .forum-row { width: 100%; font: inherit; text-align: left; cursor: pointer; background: none; color: inherit; }
-.forum-reply { padding: 12px 0; border-top: 1px solid var(--line); }
-.forum-reply small, .forum-text { color: var(--muted); }
-.forum-text { white-space: pre-wrap; color: #d4d2ca !important; }
+.forum-reply { padding: 18px 0; border-top: 1px solid var(--line); }
+.forum-reply small { display: block; margin-bottom: 6px; color: var(--muted); font-size: 14px; }
+/* Post and reply bodies: large, high-contrast text with a comfortable line length for easy reading. */
+.forum-text { max-width: 68ch; margin: 18px 0 20px !important; white-space: pre-wrap; overflow-wrap: anywhere; color: #ebe7dd !important; font-size: 18px !important; line-height: 1.8 !important; letter-spacing: .005em; }
+.forum-reply .forum-text { margin: 0 !important; font-size: 17px !important; }
+.content-block .forum-title { max-width: 30ch; font-size: clamp(24px, 3vw, 30px); line-height: 1.2; }
+.forum-post .forum-meta { font-size: 14px !important; }
+@media (max-width: 650px) {
+  .forum-text { font-size: 17px !important; line-height: 1.75 !important; }
+  .forum-reply .forum-text { font-size: 16px !important; }
+}
 .link-button { padding: 0; border: 0; background: none; color: var(--safety); font: inherit; text-decoration: underline; cursor: pointer; }
 .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
 .market-card { display: grid; gap: 4px; padding: 0 0 10px; border: 1px solid var(--line); background: var(--panel-soft); color: var(--paper); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
