@@ -712,6 +712,24 @@ h1, h2, h3, p { margin-top: 0; }
   #forum-root .content-block:not(.forum-post) > p:not(.fine-print) { font-size: 16px; }
   #forum-root .resource-link.forum-row strong { font-size: 18px; }
 }
+/* Forum readability: brighter secondary text, a matching reply form, and a compact header on phones. */
+#forum-root .resource-link.forum-row small, #forum-root .market-card > small, #forum-root .forum-reply small, #forum-root .forum-post .fine-print { color: #f2efe8 !important; }
+#forum-root .forum-post .forum-form { margin-top: 24px; }
+#forum-root .forum-post .forum-form label { font-size: 18px; color: #fff; }
+#forum-root .forum-post .forum-form textarea { min-height: 120px; font-size: 18px; line-height: 1.5; }
+#forum-root .forum-post .forum-form .quiz-submit { font-size: 18px; }
+@media (max-width: 650px) {
+  #forum-root .forum-post { --pad: 18px; }
+  .forum-post-bar { margin-bottom: 14px; gap: 10px; }
+  .forum-badge { font-size: 12px; letter-spacing: .1em; }
+  .forum-badge small { font-size: 12px; }
+  .forum-badge .brand-mark { width: 34px; height: 34px; font-size: 18px; }
+  .forum-back { min-height: 40px; padding: 8px 12px; font-size: 13px; }
+  #forum-root .forum-eyebrow { margin-bottom: 8px; font-size: 12px; }
+  .content-block .forum-title { font-size: 28px; margin-bottom: 8px; }
+  #forum-root .forum-meta { font-size: 15px; }
+  #forum-root .forum-replies-title { font-size: 22px; }
+}
 .link-button { padding: 0; border: 0; background: none; color: var(--safety); font: inherit; text-decoration: underline; cursor: pointer; }
 .market-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
 .market-card { display: grid; gap: 4px; padding: 0 0 10px; border: 1px solid var(--line); background: var(--panel-soft); color: var(--paper); font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
