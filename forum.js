@@ -256,6 +256,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
 
   async function showTab() {
     const version = ++viewVersion;
+    root.classList?.remove("is-reading");
     root.querySelectorAll("[data-forum-tab]").forEach((a) => a.setAttribute("aria-current", a.dataset.forumTab === state.tab ? "page" : "false"));
     body.innerHTML = '<p class="fine-print">Loading…</p>';
     const isListing = state.tab === "listing";
@@ -324,6 +325,7 @@ async function initForum(root, trade, { readOnly = false } = {}) {
 
   function showNewPost(prefill = {}) {
     viewVersion++;
+    root.classList?.remove("is-reading");
     const kind = state.tab;
     const isListing = kind === "listing";
     const categories = (isListing ? listingCategories : (trade.forumTopics || forumTopics)).map((c) => `<option>${fEsc(c)}</option>`).join("");
@@ -380,22 +382,29 @@ async function initForum(root, trade, { readOnly = false } = {}) {
     const { data: post, error } = await db.from("posts").select("*,profiles(display_name)")
       .eq("id", id).eq("trade", trade.id).neq("status", "removed").maybeSingle();
     if (version !== viewVersion) return;
-    if (error || !post) { body.innerHTML = '<div class="empty-state">That post is not available.</div>'; return; }
+    if (error || !post) { root.classList?.remove("is-reading"); body.innerHTML = '<div class="empty-state">That post is not available.</div>'; return; }
     const { data: replies, error: repliesError } = await db.from("replies")
       .select("id,body,user_id,created_at,profiles(display_name)").eq("post_id", id).order("created_at");
     if (version !== viewVersion) return;
-    if (repliesError) { body.innerHTML = `<div class="empty-state">${fEsc(repliesError.message)}</div>`; return; }
+    if (repliesError) { root.classList?.remove("is-reading"); body.innerHTML = `<div class="empty-state">${fEsc(repliesError.message)}</div>`; return; }
     const mine = state.user && post.user_id === state.user.id;
     const isListing = post.kind === "listing";
     const replyHtml = (replies || []).map((r) => `
-      <div class="forum-reply"><small>${fEsc(r.profiles?.display_name || "member")} · ${fDate(r.created_at)}${state.user && (r.user_id === state.user.id || state.isAdmin) ? ` · <button class="link-button" data-del-reply="${r.id}" type="button">Delete</button>` : ""}</small>
-      <p>${fEsc(r.body)}</p></div>`).join("") || '<p class="fine-print">No replies yet.</p>';
+      <div class="forum-reply"><small><strong>${fEsc(r.profiles?.display_name || "member")}</strong> · ${fDate(r.created_at)}${state.user && (r.user_id === state.user.id || state.isAdmin) ? ` · <button class="link-button" data-del-reply="${r.id}" type="button">Delete</button>` : ""}</small>
+      <p class="forum-text">${fEsc(r.body)}</p></div>`).join("") || '<p class="fine-print">No replies yet.</p>';
 
+    root.classList?.add("is-reading");
     body.innerHTML = `
-      <section class="content-block">
-        <button class="link-button" id="back-list" type="button">← Back</button>
-        <h2>${fEsc(post.title)}</h2>
-        <p class="fine-print">${fEsc(post.category)} · ${fEsc(post.profiles?.display_name || "member")} · ${fDate(post.created_at)}</p>
+      <section class="content-block forum-post forum-post-main">
+        <div class="forum-post-head">
+          <div class="forum-post-bar">
+            <span class="forum-badge"><span class="brand-mark" aria-hidden="true">A</span><span>ApprenticeHub forum<small>${fEsc(trade.name || trade.short)}</small></span></span>
+            <button class="forum-back" id="back-list" type="button">← Back to ${isListing ? "listings" : "discussions"}</button>
+          </div>
+          <p class="eyebrow forum-eyebrow">${fEsc(post.category)}</p>
+          <h2 class="forum-title">${fEsc(post.title)}</h2>
+          <p class="forum-meta">Posted by <strong>${fEsc(post.profiles?.display_name || "member")}</strong> · ${fDate(post.created_at)}</p>
+        </div>
         ${post.image_path ? `<img class="listing-photo" src="${fEsc(photoUrl(post.image_path))}" alt="Photo of ${fEsc(post.title)}">` : ""}
         ${isListing ? `<p><strong>${post.price == null ? "No price listed" : "$" + Number(post.price).toFixed(2) + " CAD"}</strong>${post.location ? " · " + fEsc(post.location) : ""}${post.condition ? " · " + fEsc(post.condition) : ""}${post.status === "sold" ? " · <strong>SOLD</strong>" : ""}</p>` : ""}
         <p class="forum-text">${fEsc(post.body)}</p>
@@ -407,12 +416,13 @@ async function initForum(root, trade, { readOnly = false } = {}) {
           ${!readOnly && state.user ? '<button class="quiz-start" id="report-post" type="button">Report</button>' : ""}
         </div>
       </section>
-      <section class="content-block"><h2>${isListing ? "Questions and replies" : "Replies"}</h2>${replyHtml}
+      <section class="content-block forum-post"><h2 class="forum-replies-title">${isListing ? "Questions and replies" : "Replies"} <span class="forum-count">${(replies || []).length}</span></h2>${replyHtml}
         ${canPost() ? `<form id="reply-form" class="forum-form"><label>Your reply<textarea name="body" required maxlength="3000" rows="4"></textarea></label>
           <div class="forum-actions"><button class="quiz-submit" type="submit">Reply</button></div><p class="forum-msg" role="status"></p></form>` : `<p class="fine-print">${readOnly ? "Replies are not available yet." : "Sign in to reply."}</p>`}
       </section>`;
 
     body.querySelector("#back-list").addEventListener("click", showTab);
+    root.scrollIntoView?.({ block: "start" });
     body.querySelector("#mark-sold")?.addEventListener("click", async () => { await db.from("posts").update({ status: "sold" }).eq("id", id); showPost(id); });
     body.querySelector("#delete-post")?.addEventListener("click", async () => {
       if (confirm("Delete this post?")) { if (post.image_path) await db.storage.from("listing-photos").remove([post.image_path]);
