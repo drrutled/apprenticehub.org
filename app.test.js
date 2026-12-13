@@ -66,6 +66,23 @@ test("school pathway and directory are easy to find and returning from a trade r
   assert.equal(scrolled, true);
 });
 
+test("starter tool guides are discoverable and their homepage anchor works from a trade", () => {
+  const html = fs.readFileSync(`${__dirname}/index.html`, "utf8");
+  assert.match(html, /href="#tool-guides"/);
+  assert.ok(html.indexOf('id="tool-guides"') < html.indexOf('id="browse"'));
+  for (const trade of ["electrician", "plumbing", "sheet-metal"]) {
+    assert.ok(html.includes(`href="#trade/${trade}/tools"`), trade);
+  }
+  assert.match(html, /Some guide links are affiliate links/);
+  const site = openSite({ getItem: () => null });
+  let scrolled = false;
+  site.element("tool-guides").scrollIntoView = () => { scrolled = true; };
+  site.element("home-view").hidden = true;
+  site.navigate("#tool-guides");
+  assert.equal(site.element("home-view").hidden, false);
+  assert.equal(scrolled, true);
+});
+
 test("the partnership link opens a prefilled email inquiry", () => {
   const site = openSite({ getItem: () => null });
   assert.equal(site.element("partner-link").href, "mailto:info@apprenticehub.org?subject=ApprenticeHub%20partnership%20inquiry");

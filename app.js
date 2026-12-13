@@ -476,9 +476,9 @@ function renderDetail(trade, section = "overview") {
     `<a class="tile" href="${base}/${id}"><strong>${title}</strong><span>${text}</span><span class="tile-arrow" aria-hidden="true">→</span></a>`).join("");
   const tiles = isSheetMetal ? `<section class="guide-shortcuts" aria-labelledby="guide-shortcuts-title">
     <h2 id="guide-shortcuts-title">Choose your next step</h2>
-    <div class="tile-grid">${renderGuideLinks(guideLinks.slice(0, 3))}</div>
+    <div class="tile-grid">${renderGuideLinks(guideLinks.slice(0, 4))}</div>
     <details class="guide-more"><summary>More learning and trade resources</summary>
-      <div class="tile-grid">${renderGuideLinks(guideLinks.slice(3))}</div>
+      <div class="tile-grid">${renderGuideLinks(guideLinks.slice(4))}</div>
     </details>
   </section>` : "";
   const insight = tradeInsights[trade.id];
@@ -857,7 +857,7 @@ function showCurrentRoute() {
     loadRecentTrade();
     document.title = "ApprenticeHub - Find your trade";
     setPageMeta("ApprenticeHub - Find your trade", defaultDescription);
-    if (returningHome && ["#home-view", "#school", "#browse", "#start-here", "#about", "#test-yourself"].includes(window.location.hash)) {
+    if (returningHome && ["#home-view", "#tool-guides", "#school", "#browse", "#start-here", "#about", "#test-yourself"].includes(window.location.hash)) {
       document.getElementById(window.location.hash.slice(1))?.scrollIntoView?.({ block: "start" });
     }
   }
