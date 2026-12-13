@@ -22,7 +22,7 @@ A Canada-wide skilled-trades resource directory, with a full guide for every Red
 - "Jobs and pay" panel on each trade guide (`jobs-wages.js`): live Job Bank links for the chosen province, plus real median wages once `wage-data.js` is generated. Run `node scripts/build-wage-data.js wages.csv 2025` with the Job Bank wages open-data CSV; trades are matched through `data/trade-noc.json`. Trades without a NOC code show links only.
 - "Get hired" (`#hired`, `hired.js`): resume checklist, an employer script, where to look, and funding links. It quotes no grant amounts or deadlines; links go to official sources.
 - Entry test practice (`#entrance`, `entrance.js`): 12 general math, measurement, mechanical and reading questions with explanations. Not an official test.
-- Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links.
+- Starter tool checklists, trade overviews, union resources, Job Bank searches, and federal funding links. The homepage and trade overviews link to buying guides; some guide links are affiliate links.
 - Responsive layout with no framework; the optional community features load the Supabase client.
 
 On phones, the homepage uses a compact navigation, shorter cards and larger tap targets while keeping the full trade content available.

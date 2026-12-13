@@ -723,7 +723,7 @@ h1, h2, h3, p { margin-top: 0; }
 .tile-arrow { position: absolute; top: 18px; right: 16px; color: var(--safety); font-size: 18px; }
 .guide-shortcuts { margin-bottom: 24px; }
 .guide-shortcuts h2 { font-size: 20px; }
-.guide-shortcuts > .tile-grid { margin-bottom: 12px; }
+.guide-shortcuts > .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 12px; }
 .guide-more { border: 1px solid var(--line); background: var(--panel); }
 .guide-more summary { padding: 16px 18px; color: var(--paper); font-weight: 700; cursor: pointer; }
 .guide-more summary:hover, .guide-more summary:focus-visible { color: var(--safety); outline-color: var(--safety); }
@@ -769,7 +769,7 @@ h1, h2, h3, p { margin-top: 0; }
 }
 @media (max-width: 650px) {
   .detail-province { flex: auto; width: 100%; }
-  .tile-grid, .tool-grid { grid-template-columns: 1fr; }
+  .tile-grid, .tool-grid, .guide-shortcuts > .tile-grid { grid-template-columns: 1fr; }
   .matching-columns { grid-template-columns: 1fr; }
   .learning-stages { grid-template-columns: 1fr; }
   .ref-table { display: block; overflow-x: auto; }
@@ -1617,7 +1617,7 @@ body.swipe-mode #quiz-view { padding: 0; margin: 0; max-width: none; }
 .entrance-review li.wrong { border-left-color: #e5484d; }
 .entrance-review span { color: #c3c4c0; font-size: 14px; }
 
-#school, #start-here, #browse, #about, #test-yourself { scroll-margin-top: calc(var(--header-h, 76px) + 12px); }
+#tool-guides, #school, #start-here, #browse, #about, #test-yourself { scroll-margin-top: calc(var(--header-h, 76px) + 12px); }
 
 .hero-school { order: 2; margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .hero-school a { color: var(--paper); }
